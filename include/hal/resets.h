@@ -1,18 +1,18 @@
 #ifndef _HAL_RESETS_H_
 #define _HAL_RESETS_H_
 
-/* 
+/*
  *  RP2040 Subsystem resets LL driver
  *  Martin Kopka 2022
- * 
+ *
  *  The reset controller allows software control of the resets to all of the peripherals that are not critical to boot the processor in RP2040. This includes:
- * 
+ *
  * • USB Controller
  * • PIO
  * • Peripherals such as UART, I2C, SPI, PWM, Timer, ADC
  * • PLLs
  * • IO and Pad registers
- * 
+ *
  * Every peripheral reset by the reset controller is held in reset at power-up. It is up to software to deassert the reset of peripherals it intends to use.
 */
 
@@ -26,7 +26,7 @@ static inline void resets_reset_block(uint32_t block) {
     set_bits(RESETS->RESET, block);
 }
 
-//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // brings specified hardware block (or multiple blocks) out of reset
 static inline void resets_unreset_block(uint32_t block) {
@@ -37,7 +37,7 @@ static inline void resets_unreset_block(uint32_t block) {
     while (bit_is_clear(RESETS->RESET_DONE, block));
 }
 
-//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // resets specified hardware block (or multiple blocks) and then brings it out of reset
 static inline void resets_reset_and_unreset_block(uint32_t block) {
@@ -46,7 +46,7 @@ static inline void resets_reset_and_unreset_block(uint32_t block) {
     resets_unreset_block(block);
 }
 
-//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // returns true if specified hardware block (or multiple blocks) is in reset, false otherwise
 static inline bool resets_is_get_block_reset(uint32_t block) {
@@ -54,7 +54,7 @@ static inline bool resets_is_get_block_reset(uint32_t block) {
     return bit_is_set(RESETS->RESET, block);
 }
 
-//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // enables the watchdog to reset specified hardware block (or multiple blocks)
 static inline void resets_enable_block_watchdog_reset(uint32_t block) {
@@ -62,16 +62,16 @@ static inline void resets_enable_block_watchdog_reset(uint32_t block) {
     set_bits(RESETS->WDSEL, block);
 }
 
-//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 static inline void resets_disable_block_watchdog_reset(uint32_t block) {
 
     clear_bits(RESETS->WDSEL, block);
 }
 
-//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-static inline uint32_t resets_block_pointer_to_resets_bit(void *block_pointer) {
+static inline uint32_t resets_block_pointer_to_resets_bit(const void *block_pointer) {
 
     // if (block_pointer == USBCTRL) return RESETS_USBCTRL; // not implemented yet
     if (block_pointer == UART1) return RESETS_UART1;
@@ -102,26 +102,26 @@ static inline uint32_t resets_block_pointer_to_resets_bit(void *block_pointer) {
     return (1 << 31);   // unknown block pointer
 }
 
-//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // resets the specified peripheral by its pointer
-static inline void resets_reset_peripheral(void *peripheral_pointer) {
+static inline void resets_reset_peripheral(const void *peripheral_pointer) {
 
     resets_reset_block(resets_block_pointer_to_resets_bit(peripheral_pointer));
 }
 
-//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // brings the specified peripheral out of reset by its pointer
-static inline void resets_unreset_peripheral(void *peripheral_pointer) {
+static inline void resets_unreset_peripheral(const void *peripheral_pointer) {
 
     resets_unreset_block(resets_block_pointer_to_resets_bit(peripheral_pointer));
 }
 
-//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // resets and brings the specified peripheral out of reset by its pointer
-static inline void resets_reset_and_unreset_peripheral(void *peripheral_pointer) {
+static inline void resets_reset_and_unreset_peripheral(const void *peripheral_pointer) {
 
     resets_reset_and_unreset_block(resets_block_pointer_to_resets_bit(peripheral_pointer));
 }

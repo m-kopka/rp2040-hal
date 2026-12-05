@@ -25,6 +25,7 @@
 #define XIP_SRAM_BASE               ((XIP_BASE) + 0x05000000)
 #define XIP_SRAM_END                ((XIP_BASE) + 0x05004000)
 #define XIP_SSI_BASE                ((XIP_BASE) + 0x08000000)
+#define FLASH_BASE                  XIP_BASE
 
 //---- SRAM ------------------------------------------------------------------------------------------------------------------------------------------------------
 

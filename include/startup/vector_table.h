@@ -23,7 +23,7 @@ uint32_t *vector_table[] __attribute__((section(".vector_table"))) = {
     0,                                      // (reserved)
     0,                                      // (reserved)
     0,                                      // (reserved)
-    (uint32_t*)SVCall_Handler,              // System Service call via SWI instruction
+    (uint32_t*)SVC_Handler,                 // System Service call via SWI instruction
     0,                                      // (reserved)
     0,                                      // (reserved)
     (uint32_t*)PendSV_Handler,              // Pendable request for system service

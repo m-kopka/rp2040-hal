@@ -13,7 +13,7 @@
 void          Reset_Handler();          // Reset Handler
 void ISR_WEAK NMI_Handler();            // Non maskable interrupt
 void ISR_WEAK HardFault_Handler();      // All class of fault
-void ISR_WEAK SVCall_Handler();         // System Service call via SWI instruction
+void ISR_WEAK SVC_Handler();            // System Service call via SWI instruction
 void ISR_WEAK PendSV_Handler();         // Pendable request for system service
 void ISR_WEAK SysTick_Handler();        // System tick timer
 
