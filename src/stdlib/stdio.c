@@ -4,8 +4,20 @@
 */
 
 #include "stdlib/stdio.h"
+#include <stdint.h>
 
-//---- INTERNAL FUNCTIONS ----------------------------------------------------------------------------------------------------------------------------------------
+//---- CONSTANTS -------------------------------------------------------------------------------------------------------------------------------------------------
+
+typedef enum {
+
+    STATE_DEFAULT,      // waiting for %, else printing characters
+    STATE_FLAGS,        // reading flags
+    STATE_WIDTH,        // reading width
+    STATE_SPECIFIER     // parsing specifier (arg data type)
+
+} printf_state_t;
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 typedef enum {
 
@@ -19,19 +31,12 @@ typedef enum {
 
 } printf_integer_flag_t;
 
+//---- INTERNAL FUNCTIONS ----------------------------------------------------------------------------------------------------------------------------------------
+
 void __printf_integer(uint32_t num, uint8_t base, uint32_t flags, uint8_t width);
 void __printf_int_milli(int value, uint8_t dec_places);
 
 //---- FUNCTIONS -------------------------------------------------------------------------------------------------------------------------------------------------
-
-typedef enum {
-
-    STATE_DEFAULT,      // waiting for %, else printing characters
-    STATE_FLAGS,        // reading flags
-    STATE_WIDTH,        // reading width
-    STATE_SPECIFIER     // parsing specifier (arg data type)
-
-} printf_state_t;
 
 // writes the string pointed by format to the standard output
 int printf(const char *format, ...) {
@@ -40,6 +45,9 @@ int printf(const char *format, ...) {
     printf_state_t state = STATE_DEFAULT;
     uint8_t width = 0;
     printf_integer_flag_t int_flags = 0;
+
+    char string_buffer[128];        // buffer continuous chains of normal characters and send them at once using puts() instead of putc() for each one
+    uint8_t string_buffer_pos = 0;
 
     while (*format != '\0') {
 
@@ -50,10 +58,18 @@ int printf(const char *format, ...) {
                 switch (*format) {
 
                     // format specifier start, start parsing it
-                    case '%': state = STATE_FLAGS; break;
+                    case '%': {
 
-                    // normal character
-                    default: putc(*format); break;
+                        // print the buffered string
+                        string_buffer[string_buffer_pos] = '\0';
+                        string_buffer_pos = 0;
+                        puts(string_buffer);
+
+                        state = STATE_FLAGS;
+                    } break;
+
+                    // normal character, append it to the buffer
+                    default: string_buffer[string_buffer_pos++] = *format; break;
                 }
 
             } break;
@@ -77,11 +93,11 @@ int printf(const char *format, ...) {
 
                     // left-pads the number with zeroes (0) instead of spaces when padding is specified (see width sub-specifier).
                     case '0': int_flags |= PRINTF_INT_FLAG_PAD_WITH_ZEROS; break;
-                    
+
                     // no valid flag specified, don't consume the format character
                     default: {
-                        
-                        format--; 
+
+                        format--;
                         state = STATE_WIDTH;
 
                     } break;
@@ -112,7 +128,7 @@ int printf(const char *format, ...) {
                 switch (*format) {
 
                     // Signed decimal integer
-                    case 'd': 
+                    case 'd':
                     case 'i': __printf_integer((uint32_t)*argp, 10, int_flags | PRINTF_INT_FLAG_SIGNED, width); break;
 
                     // unsigned decimal integer
@@ -162,6 +178,13 @@ int printf(const char *format, ...) {
         format++;
     }
 
+    // if a string was parsed, print it
+    if (string_buffer_pos > 0) {
+
+        string_buffer[string_buffer_pos] = '\0';
+        puts(string_buffer);
+    }
+
     return (0);
 }
 
@@ -186,8 +209,8 @@ void __printf_integer(uint32_t num, uint8_t base, uint32_t flags, uint8_t width)
 		digit = num % base;
         num /= base;
 
-		if (digit < 0xA) output[i++] = '0' + digit;
-		else if (flags & PRINTF_INT_FLAG_UPPERCASE) output[i++] = 'A' + digit - 0xA;
+        if (digit < 0xA) output[i++] = '0' + digit;
+        else if (flags & PRINTF_INT_FLAG_UPPERCASE) output[i++] = 'A' + digit - 0xA;
         else output[i++] = 'a' + digit - 0xA;
 
 	} while ((num != 0) && (i < (32 - 1)));
@@ -219,9 +242,9 @@ void __printf_integer(uint32_t num, uint8_t base, uint32_t flags, uint8_t width)
     for (i = 0; i < rear_padding_size; i++) putc(' ');
 }
 
-//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-// divides a number by 1000, converts it to string and sends it via DEBUG_UART with selected number of decimal places
+// divides a number by 1000, converts it to string and sends it via putc() with selected number of decimal places, with proper rounding
 void __printf_int_milli(int value, uint8_t dec_places) {
 
     char string[16];        // stores the string generated from the input integer
@@ -232,14 +255,17 @@ void __printf_int_milli(int value, uint8_t dec_places) {
     while (remainder > 0 || i < 3) {    // iterate while there are digits left or the decimal part isn't complete
 
         int digit = remainder % 10;     // get last digit
-        remainder /= 10;
+        remainder /= 10;                // remove last digit
 
         // convert the current digit to a character and append it to the buffer; skip if the digit is ignored (dec_places setting)
         if (++i > 3 - dec_places) string[buff_index++] = digit + '0';
 
+        // if this is the last skipped digit and is >= 5, increase the first printed digit by one (round up)
+        else if ((i == 3 - dec_places) && (digit >= 5)) remainder++;
+
         // append a decimal point after the decimal part is finished
-        if (i == 3) string[buff_index++] = '.';
-    }        
+        if ((i == 3) && (dec_places > 0)) string[buff_index++] = '.';
+    }
 
     if (value < 1000) string[buff_index++] = '0';        // if the value doesn't have an integer part, append a zero
 
