@@ -38,7 +38,14 @@ typedef struct {
 
 // Indicates the number of ticks / 2 (see errata RP2040-E1) before a watchdog reset will be triggered
 #define WATCHDOG_CTRL_TIME_LSB      0
-#define WATCHDOG_CTRL_TIME_MASK     0x00000fff
+#define WATCHDOG_CTRL_TIME_MASK     0x00ffffff
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+// WATCHDOG: LOAD register
+// Load the watchdog timer. The maximum setting is 0xffffff which corresponds to 0xffffff / 2 ticks before triggering a watchdog reset (see errata RP2040-E1)
+#define WATCHDOG_LOAD_LSB           0
+#define WATCHDOG_LOAD_MASK          0x00ffffff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -61,7 +68,7 @@ typedef struct {
 
 // Total number of clk_tick cycles before the next tick
 #define WATCHDOG_TICK_CYCLES_LSB    0
-#define WATCHDOG_TICK_CYCLES_MASK   0x00000ff
+#define WATCHDOG_TICK_CYCLES_MASK   0x000001ff
 
 //================================================================================================================================================================
 

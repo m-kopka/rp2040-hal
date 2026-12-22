@@ -68,7 +68,7 @@ typedef struct {
 
 typedef struct {
 
-    CLOCKS_CLOCK_t CLK[CLK_COUNT];
+    CLOCKS_CLOCK_t CLK[CLK_COUNT];     // clock generators, index with enum clock_instance (clk_peri has no DIV register)
     CLOCKS_RESUS_t RESUS;
     CLOCKS_FC_t FC0;
     reg_t WAKE_EN0;        // enable clock in wake mode
@@ -90,7 +90,16 @@ typedef struct {
 
 // CLOCKS: CLK_CTRL register
 // Clock control, can be changed on-the-fly (except for auxsrc)
-#define CLOCKS_CLK_CTRL_NUDGE           _BIT(20)        // An edge on this signal shifts the phase of the output by 1 cycle of the input clock. This can be done at any time
+/* CAUTION: the clock generators do not all implement the same fields:
+ *  clk_gpout0-3: NUDGE, PHASE, DC50, ENABLE, KILL, AUXSRC[8:5]
+ *  clk_ref:      AUXSRC[6:5], SRC[1:0]
+ *  clk_sys:      AUXSRC[7:5], SRC[0]
+ *  clk_peri:     ENABLE, KILL, AUXSRC[7:5]
+ *  clk_usb:      NUDGE, PHASE, ENABLE, KILL, AUXSRC[7:5]
+ *  clk_adc:      NUDGE, PHASE, ENABLE, KILL, AUXSRC[7:5]
+ *  clk_rtc:      NUDGE, PHASE, DC50, ENABLE, KILL, AUXSRC[7:5]
+ * The masks below cover the widest variant, the unused bits are reserved and read as 0 */
+#define CLK_CTRL_NUDGE          _BIT(20)        // An edge on this signal shifts the phase of the output by 1 cycle of the input clock. This can be done at any time
 
 // This delays the enable signal by up to 3 cycles of the input clock. This must be set before the clock is enabled to have any effect
 #define CLK_CTRL_PHASE1         _BIT(17)
@@ -103,6 +112,7 @@ typedef struct {
 #define CLK_CTRL_KILL           _BIT(10)        // Asynchronously kills the clock generator
 
 // Selects the auxiliary clock source, will glitch when switching
+// CAUTION: the AUXSRC values differ for every clock generator, the values below are for clk_gpout0-3 (see enum clock_auxsrc_t in hal/clocks.h for the others)
 #define CLK_CTRL_AUXSRC3        _BIT(8)
 #define CLK_CTRL_AUXSRC2        _BIT(7)
 #define CLK_CTRL_AUXSRC1        _BIT(6)
@@ -121,14 +131,16 @@ typedef struct {
 #define CLK_CTRL_AUXSRC_VAL_CLK_RTC         (0x09 << CLK_CTRL_AUXSRC_LSB)
 #define CLK_CTRL_AUXSRC_VAL_CLK_REF         (0x0a << CLK_CTRL_AUXSRC_LSB)
 
-// Selects the clock source glitchlessly, can be changed on-the-fly
+// Selects the clock source glitchlessly, can be changed on-the-fly. Only clk_ref and clk_sys have a glitchless mux
 #define CLK_CTRL_SRC1           _BIT(1)
 #define CLK_CTRL_SRC0           _BIT(0)
 #define CLK_CTRL_SRC_LSB        0
 #define CLK_CTRL_SRC_MASK       (CLK_CTRL_SRC1 | CLK_CTRL_SRC0)
-#define CLK_CTRL_SRC_VAL_ROSC_CLKSRC_PH     (0x0 << CLK_CTRL_SRC_LSB)
-#define CLK_CTRL_SRC_VAL_CLKSRC_CLK_REF_AUX (0x1 << CLK_CTRL_SRC_LSB)
-#define CLK_CTRL_SRC_VAL_XOSC_CLKSRC        (0x2 << CLK_CTRL_SRC_LSB)
+#define CLK_CTRL_SRC_VAL_ROSC_CLKSRC_PH     (0x0 << CLK_CTRL_SRC_LSB)    // clk_ref
+#define CLK_CTRL_SRC_VAL_CLKSRC_CLK_REF_AUX (0x1 << CLK_CTRL_SRC_LSB)    // clk_ref
+#define CLK_CTRL_SRC_VAL_XOSC_CLKSRC        (0x2 << CLK_CTRL_SRC_LSB)    // clk_ref
+#define CLK_CTRL_SRC_VAL_CLK_REF            (0x0 << CLK_CTRL_SRC_LSB)    // clk_sys
+#define CLK_CTRL_SRC_VAL_CLKSRC_CLK_SYS_AUX (0x1 << CLK_CTRL_SRC_LSB)    // clk_sys
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -136,6 +148,7 @@ typedef struct {
 // Clock divisor, can be changed on-the-fly
 
 // Integer component of the divisor, 0 → divide by 2^16
+// CAUTION: clk_ref, clk_usb and clk_adc only implement INT[9:8] and no FRAC (divide by 1 - 4), clk_peri has no divider
 #define CLK_DIV_INT_LSB       8
 #define CLK_DIV_INT_MASK      0xffffff00
 
@@ -161,8 +174,38 @@ typedef struct {
 
 //================================================================================================================================================================
 
+// CLOCKS: FC0_REF_KHZ register
+// Reference clock frequency in kHz
+#define FC0_REF_KHZ_LSB         0
+#define FC0_REF_KHZ_MASK        0x000fffff
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+// CLOCKS: FC0_MIN_KHZ and FC0_MAX_KHZ registers
+// Minimum / maximum pass frequency in kHz. This is optional. Set MIN to 0 and MAX to 0x1ffffff if you are not using the pass/fail flags
+#define FC0_MIN_MAX_KHZ_LSB     0
+#define FC0_MIN_MAX_KHZ_MASK    0x01ffffff
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+// CLOCKS: FC0_DELAY register
+// Delays the start of frequency counting to allow the mux to settle. Delay is measured in multiples of the reference clock period
+#define FC0_DELAY_LSB           0
+#define FC0_DELAY_MASK          0x00000007
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+// CLOCKS: FC0_INTERVAL register
+// The test interval is 0.98us * 2**interval, but let's call it 1us * 2**interval. The default gives a test interval of 250us
+#define FC0_INTERVAL_LSB        0
+#define FC0_INTERVAL_MASK       0x0000000f
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 // CLOCKS: FC0_SRC register
 // Clock sent to frequency counter, set to 0 when not required Writing to this register initiates the frequency count
+#define FC0_SRC_LSB                             0
+#define FC0_SRC_MASK                            0x000000ff
 #define FC0_SRC_VAL_NULL                        (0x00)
 #define FC0_SRC_VAL_PLL_SYS_CLKSRC_PRIMARY      (0x01)
 #define FC0_SRC_VAL_PLL_USB_CLKSRC_PRIMARY      (0x02)
@@ -198,12 +241,14 @@ typedef struct {
 #define FC0_RESULT_KHZ_LSB      5
 #define FC0_RESULT_KHZ_MASK     0x3fffffe0
 
-
+// fractional part of the result (technical assumption: [1/32 kHz], 5 bit fraction below KHZ)
 #define FC0_RESULT_FRAC_LSB     0
 #define FC0_RESULT_FRAC_MASK    0x0000001f
 
 //================================================================================================================================================================
 
+// CLOCKS: WAKE_EN0, SLEEP_EN0 and ENABLED0 registers
+// enable clock in wake mode / enable clock in sleep mode / indicates the state of the clock enable
 #define EN0_CLK_SYS_SRAM3               _BIT(31)
 #define EN0_CLK_SYS_SRAM2               _BIT(30)
 #define EN0_CLK_SYS_SRAM1               _BIT(29)
@@ -237,6 +282,7 @@ typedef struct {
 #define EN0_CLK_ADC_ADC                 _BIT( 1)
 #define EN0_CLK_SYS_CLOCKS              _BIT( 0)
 
+// CLOCKS: WAKE_EN1, SLEEP_EN1 and ENABLED1 registers
 #define EN1_CLK_SYS_XOSC                _BIT(14)
 #define EN1_CLK_SYS_XIP                 _BIT(13)
 #define EN1_CLK_SYS_WATCHDOG            _BIT(12)
@@ -255,7 +301,8 @@ typedef struct {
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-#define INT_CLK_SYS_RESUS       _BIT(0)
+// CLOCKS: INTR, INTE, INTF and INTS registers
+#define INT_CLK_SYS_RESUS       _BIT(0)     // clk_sys resus interrupt
 
 //================================================================================================================================================================
 

@@ -72,7 +72,9 @@ typedef struct {
     reg_t DIV_REMAINDER;       // Divider result remainder
     reg_t DIV_CSR;             // Control and status register for divider.
 
-    SIO_INTERP_t INTERP[2];
+    uint32_t _RESERVED_1;
+
+    SIO_INTERP_t INTERP[2];    // interpolator 0 and 1
 
     reg_t SPINLOCK[32];        // Spinlock register
 
@@ -81,6 +83,22 @@ typedef struct {
 #define SIO ((SIO_t*)SIO_BASE)       // SIO register block
 
 //==== REGISTER BIT DEFINITIONS ==================================================================================================================================
+
+// SIO: GPIO_IN, GPIO_OUT, GPIO_OE registers and their SET / CLR / XOR aliases
+// one bit per GPIO (bit n → GPIO n)
+#define SIO_GPIO_MASK           0x3fffffff      // GPIO0 - GPIO29
+
+// SIO: GPIO_HI_IN, GPIO_HI_OUT, GPIO_HI_OE registers and their SET / CLR / XOR aliases
+// one bit per QSPI pin
+#define SIO_GPIO_HI_SCLK        _BIT(0)
+#define SIO_GPIO_HI_SS          _BIT(1)
+#define SIO_GPIO_HI_SD0         _BIT(2)
+#define SIO_GPIO_HI_SD1         _BIT(3)
+#define SIO_GPIO_HI_SD2         _BIT(4)
+#define SIO_GPIO_HI_SD3         _BIT(5)
+#define SIO_GPIO_HI_MASK        0x0000003f
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // SIO: FIFO_ST register
 // Status register for inter-core FIFOs (mailboxes).
@@ -103,7 +121,8 @@ typedef struct {
 #define SIO_INTERP_CTRL_LANE_OVERF              _BIT(25)
 #define SIO_INTERP_CTRL_LANE_OVERF1             _BIT(24)
 #define SIO_INTERP_CTRL_LANE_OVERF0             _BIT(23)
-#define SIO_INTERP_CTRL_LANE_BLEND              _BIT(21)
+#define SIO_INTERP_CTRL_LANE_CLAMP              _BIT(22)    // INTERP1 LANE0 only: clamp the LANE0 result between BASE0 (lower) and BASE1 (upper)
+#define SIO_INTERP_CTRL_LANE_BLEND              _BIT(21)    // INTERP0 LANE0 only: blend mode
 
 #define SIO_INTERP_CTRL_LANE_FORCE_MSB_LSB      19
 #define SIO_INTERP_CTRL_LANE_FORCE_MSB_MASK     0x00180000
@@ -121,6 +140,13 @@ typedef struct {
 
 #define SIO_INTERP_CTRL_LANE_SHIFT_LSB          0
 #define SIO_INTERP_CTRL_LANE_SHIFT_MASK         0x0000001f
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+// SIO: INTERPx_ACCUM0_ADD and INTERPx_ACCUM1_ADD registers
+// Values written here are atomically added to ACCUMx. Reading yields the lane's raw shift and mask value (BASEx not added)
+#define SIO_INTERP_ACCUM_ADD_LSB                0
+#define SIO_INTERP_ACCUM_ADD_MASK               0x00ffffff
 
 //================================================================================================================================================================
 

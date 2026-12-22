@@ -46,7 +46,7 @@ typedef struct {
 #define IO_BANK0_GPIO_STATUS_IRQTOPROC       _BIT(26)        // interrupt to processors, after override is applied
 #define IO_BANK0_GPIO_STATUS_IRQFROMPAD      _BIT(24)        // interrupt from pad before override is applied
 #define IO_BANK0_GPIO_STATUS_INTOPERI        _BIT(19)        // input signal to peripheral, after override is applied
-#define IO_BANK0_GPIO_STATUS_INTFROMPAD      _BIT(17)        // input signal from pad, before override is applied
+#define IO_BANK0_GPIO_STATUS_INFROMPAD       _BIT(17)        // input signal from pad, before override is applied
 #define IO_BANK0_GPIO_STATUS_OETOPAD         _BIT(13)        // output enable to pad after register override is applied
 #define IO_BANK0_GPIO_STATUS_OEFROMPERI      _BIT(12)        // output enable from selected peripheral, before register override is applied
 #define IO_BANK0_GPIO_STATUS_OUTTOPAD        _BIT( 9)        // output signal to pad after register override is applied
@@ -56,17 +56,39 @@ typedef struct {
 
 // IO_BANK0: GPIO_CTRL register
 // GPIO control including function select and overrides.
-#define IO_BANK0_GPIO_CTRL_IRQOVER_LSB      28
-#define IO_BANK0_GPIO_CTRL_IRQOVER_MASK     0x30000000
+// interrupt override
+#define IO_BANK0_GPIO_CTRL_IRQOVER_LSB          28
+#define IO_BANK0_GPIO_CTRL_IRQOVER_MASK         0x30000000
+#define IO_BANK0_GPIO_CTRL_IRQOVER_VAL_NORMAL   (0x0 << IO_BANK0_GPIO_CTRL_IRQOVER_LSB)     // don't invert the interrupt
+#define IO_BANK0_GPIO_CTRL_IRQOVER_VAL_INVERT   (0x1 << IO_BANK0_GPIO_CTRL_IRQOVER_LSB)     // invert the interrupt
+#define IO_BANK0_GPIO_CTRL_IRQOVER_VAL_LOW      (0x2 << IO_BANK0_GPIO_CTRL_IRQOVER_LSB)     // drive interrupt low
+#define IO_BANK0_GPIO_CTRL_IRQOVER_VAL_HIGH     (0x3 << IO_BANK0_GPIO_CTRL_IRQOVER_LSB)     // drive interrupt high
 
-#define IO_BANK0_GPIO_CTRL_INOVER_LSB       16
-#define IO_BANK0_GPIO_CTRL_INOVER_MASK      0x00030000
+// peripheral input override
+#define IO_BANK0_GPIO_CTRL_INOVER_LSB           16
+#define IO_BANK0_GPIO_CTRL_INOVER_MASK          0x00030000
+#define IO_BANK0_GPIO_CTRL_INOVER_VAL_NORMAL    (0x0 << IO_BANK0_GPIO_CTRL_INOVER_LSB)      // don't invert the peri input
+#define IO_BANK0_GPIO_CTRL_INOVER_VAL_INVERT    (0x1 << IO_BANK0_GPIO_CTRL_INOVER_LSB)      // invert the peri input
+#define IO_BANK0_GPIO_CTRL_INOVER_VAL_LOW       (0x2 << IO_BANK0_GPIO_CTRL_INOVER_LSB)      // drive peri input low
+#define IO_BANK0_GPIO_CTRL_INOVER_VAL_HIGH      (0x3 << IO_BANK0_GPIO_CTRL_INOVER_LSB)      // drive peri input high
 
-#define IO_BANK0_GPIO_CTRL_OEOVER_LSB       12
-#define IO_BANK0_GPIO_CTRL_OEOVER_MASK      0x00003000
+// output enable override
+#define IO_BANK0_GPIO_CTRL_OEOVER_LSB           12
+#define IO_BANK0_GPIO_CTRL_OEOVER_MASK          0x00003000
+#define IO_BANK0_GPIO_CTRL_OEOVER_VAL_NORMAL    (0x0 << IO_BANK0_GPIO_CTRL_OEOVER_LSB)      // drive output enable from peripheral signal selected by funcsel
+#define IO_BANK0_GPIO_CTRL_OEOVER_VAL_INVERT    (0x1 << IO_BANK0_GPIO_CTRL_OEOVER_LSB)      // drive output enable from inverse of peripheral signal selected by funcsel
+#define IO_BANK0_GPIO_CTRL_OEOVER_VAL_DISABLE   (0x2 << IO_BANK0_GPIO_CTRL_OEOVER_LSB)      // disable output
+#define IO_BANK0_GPIO_CTRL_OEOVER_VAL_ENABLE    (0x3 << IO_BANK0_GPIO_CTRL_OEOVER_LSB)      // enable output
 
-#define IO_BANK0_GPIO_CTRL_OUTOVER_LSB      8
-#define IO_BANK0_GPIO_CTRL_OUTOVER_MASK     0x00000300
+// output override
+#define IO_BANK0_GPIO_CTRL_OUTOVER_LSB          8
+#define IO_BANK0_GPIO_CTRL_OUTOVER_MASK         0x00000300
+#define IO_BANK0_GPIO_CTRL_OUTOVER_VAL_NORMAL   (0x0 << IO_BANK0_GPIO_CTRL_OUTOVER_LSB)     // drive output from peripheral signal selected by funcsel
+#define IO_BANK0_GPIO_CTRL_OUTOVER_VAL_INVERT   (0x1 << IO_BANK0_GPIO_CTRL_OUTOVER_LSB)     // drive output from inverse of peripheral signal selected by funcsel
+#define IO_BANK0_GPIO_CTRL_OUTOVER_VAL_LOW      (0x2 << IO_BANK0_GPIO_CTRL_OUTOVER_LSB)     // drive output low
+#define IO_BANK0_GPIO_CTRL_OUTOVER_VAL_HIGH     (0x3 << IO_BANK0_GPIO_CTRL_OUTOVER_LSB)     // drive output high
+
+// function select (see the GPIO function table in the datasheet, 0x1f = NULL)
 
 #define IO_BANK0_GPIO_CTRL_FUNCSEL_LSB      0
 #define IO_BANK0_GPIO_CTRL_FUNCSEL_MASK     0x0000001f
@@ -84,6 +106,9 @@ typedef struct {
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+// IO_BANK0: INTR0-3, PROCx_INTE0-3, PROCx_INTF0-3, PROCx_INTS0-3, DORMANT_WAKE_INTE0-3, DORMANT_WAKE_INTF0-3 and DORMANT_WAKE_INTS0-3 registers
+// 4 bits per GPIO, 8 GPIOs per register. The EDGE bits latch and are cleared by writing 1 to INTRx, the LEVEL bits follow the pin
+// IO_BANK0_n_GPIOx_* → register index n = x / 8
 #define IO_BANK0_0_GPIO7_EDGE_HIGH       _BIT(31)
 #define IO_BANK0_0_GPIO7_EDGE_LOW        _BIT(30)
 #define IO_BANK0_0_GPIO7_LEVEL_HIGH      _BIT(29)

@@ -55,8 +55,11 @@ typedef struct {
 // Crystal Oscillator Status
 #define XOSC_STATUS_STABLE      _BIT(31)    // Oscillator is running and stable
 #define XOSC_STATUS_BADWRITE    _BIT(24)    // An invalid value has been written to CTRL_ENABLE or CTRL_FREQ_RANGE or DORMANT
-#define XOSC_STATUS_ENABLED     _BIT(31)    // Oscillator is enabled but not necessarily running and stable, resets to 0
-#define XOSC_STATUS_FREQ_RANGE  _BIT( 0)    // The current frequency range setting, always reads 0 0x0 → 1_15MHZ
+#define XOSC_STATUS_ENABLED     _BIT(12)    // Oscillator is enabled but not necessarily running and stable, resets to 0
+
+// The current frequency range setting, always reads 0 0x0 → 1_15MHZ
+#define XOSC_STATUS_FREQ_RANGE_LSB      0
+#define XOSC_STATUS_FREQ_RANGE_MASK     0x00000003
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -74,6 +77,13 @@ typedef struct {
 // in multiples of 256*xtal_period. The reset value of 0xc4 corresponds to approx 50 000 cycles.
 #define XOSC_STARTUP_DELAY_LSB      0
 #define XOSC_STARTUP_DELAY_MASK     0x00003fff
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+// XOSC: COUNT register
+// A down counter running at the XOSC frequency which counts to zero and stops. To start the counter write a non-zero value. Can be used for short software pauses when setting up time sensitive hardware.
+#define XOSC_COUNT_LSB      0
+#define XOSC_COUNT_MASK     0x000000ff
 
 //================================================================================================================================================================
 

@@ -38,11 +38,11 @@ typedef struct {
 */
 #define ADC_CS_RROBIN_LSB       16
 #define ADC_CS_RROBIN_MASK      0x001f0000
-#define ADC_CD_RROBIN_VAL_ADC4  _BIT(20)
-#define ADC_CD_RROBIN_VAL_ADC3  _BIT(19)
-#define ADC_CD_RROBIN_VAL_ADC2  _BIT(18)
-#define ADC_CD_RROBIN_VAL_ADC1  _BIT(17)
-#define ADC_CD_RROBIN_VAL_ADC0  _BIT(16)
+#define ADC_CS_RROBIN_VAL_ADC4  _BIT(20)
+#define ADC_CS_RROBIN_VAL_ADC3  _BIT(19)
+#define ADC_CS_RROBIN_VAL_ADC2  _BIT(18)
+#define ADC_CS_RROBIN_VAL_ADC1  _BIT(17)
+#define ADC_CS_RROBIN_VAL_ADC0  _BIT(16)
 
 // Select analog mux input. Updated automatically in round- robin mode.
 #define ADC_CS_AINSEL_LSB       12
@@ -60,6 +60,13 @@ typedef struct {
 #define ADC_CS_START_ONCE       _BIT( 2)    // Start a single conversion. Self-clearing. Ignored if start_many is asserted.
 #define ADC_CS_TS_EN            _BIT( 1)    // Power on temperature sensor. 1 - enabled. 0 - disabled.
 #define ADC_CS_EN               _BIT( 0)    // Power on ADC and enable its clock. 1 - enabled. 0 - disabled.
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+// ADC: RESULT register
+// Result of most recent ADC conversion
+#define ADC_RESULT_LSB          0
+#define ADC_RESULT_MASK         0x00000fff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 

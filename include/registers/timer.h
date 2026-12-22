@@ -39,10 +39,24 @@ typedef struct {
 
 //==== REGISTER BIT DEFINITIONS ==================================================================================================================================
 
+// TIMER: ARMED register
+// Indicates the armed/disarmed status of each alarm. A write to the corresponding ALARMx register arms the alarm. Alarms automatically disarm upon firing, but writing ones here will disarm immediately without waiting to fire.
+#define TIMER_ARMED_ALARM3      _BIT(3)
+#define TIMER_ARMED_ALARM2      _BIT(2)
+#define TIMER_ARMED_ALARM1      _BIT(1)
+#define TIMER_ARMED_ALARM0      _BIT(0)
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 // TIMER: DBGPAUSE register
 // Set bits high to enable pause when the corresponding debug ports are active
 #define TIMER_DBGPAUSE_DBG1     _BIT(2)     // Pause when processor 1 is in debug mode
 #define TIMER_DBGPAUSE_DBG0     _BIT(1)     // Pause when processor 0 is in debug mode
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+// TIMER: PAUSE register
+#define TIMER_PAUSE_PAUSE       _BIT(0)     // Set high to pause the timer
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 

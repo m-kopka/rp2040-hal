@@ -14,10 +14,10 @@
 
 typedef struct {
 
-    reg_t VOLTAGE_SELECT;
-    reg_t GPIO[IO_BANK0_GPIO_COUNT];
-    reg_t SWCLK;
-    reg_t SWD;
+    reg_t VOLTAGE_SELECT;               // Voltage select. Per bank control
+    reg_t GPIO[IO_BANK0_GPIO_COUNT];    // Pad control register
+    reg_t SWCLK;                        // Pad control register (same bit definitions as GPIO)
+    reg_t SWD;                          // Pad control register (same bit definitions as GPIO)
 
 } PADS_BANK0_t;
 
@@ -25,14 +25,20 @@ typedef struct {
 
 //==== REGISTER BIT DEFINITIONS ==================================================================================================================================
 
-// PADS_BANK0: GPIOx registers
+// PADS_BANK0: VOLTAGE_SELECT register
+// Voltage select. Per bank control
+#define PADS_BANK0_VOLTAGE_SELECT_1V8   _BIT(0)     // 0 = 3v3 (DVDD >= 2V5), 1 = 1v8 (DVDD <= 1V8)
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+// PADS_BANK0: GPIOx, SWCLK and SWD registers
 // Pad control register
 #define PADS_BANK0_GPIO_OD      _BIT(7)     // Output disable. Has priority over output enable from peripherals
 #define PADS_BANK0_GPIO_IE      _BIT(6)     // Input enable
 
 // Drive strength
 #define PADS_BANK0_GPIO_DRIVE_LSB           4 
-#define PADS_BANK0_GPIO_DRIVE_MASK          0x000000030
+#define PADS_BANK0_GPIO_DRIVE_MASK          0x00000030
 #define PADS_BANK0_GPIO_DRIVE_VALUE_2MA     0x0
 #define PADS_BANK0_GPIO_DRIVE_VALUE_4MA     0x1
 #define PADS_BANK0_GPIO_DRIVE_VALUE_8MA     0x2

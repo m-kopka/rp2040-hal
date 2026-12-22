@@ -31,6 +31,14 @@ typedef struct DMA_channel_t {
 
 } DMA_channel_t;
 
+typedef struct DMA_channel_debug_t {
+
+    reg_t DBG_CTDREQ;           // Read: get channel DREQ counter (how many accesses the DMA expects it can perform on the peripheral without overflow/underflow). Write any value: clears the counter
+    reg_t DBG_TCR;              // Read to get channel TRANS_COUNT reload value, i.e. the length of the next transfer
+     uint32_t _RESERVED[14];
+
+} DMA_channel_debug_t;
+
 typedef struct {
 
     DMA_channel_t CH[12];               // DMA Channel n register block
@@ -43,7 +51,7 @@ typedef struct {
     reg_t INTE1;                        // Interrupt Enables for IRQ 1
     reg_t INTF1;                        // Force Interrupts for IRQ 1
     reg_t INTS1;                        // Interrupt Status (masked) for IRQ 1
-    reg_t TIMER[4];                     // Pacing (X/Y) Fractional Timer
+    reg_t PACING_TIMER[4];              // Pacing (X/Y) Fractional Timer 0-3 (TIMER0-3 in the datasheet, renamed because TIMER is the timer register block macro)
     reg_t MULTI_CHAN_TRIGGER;           // Trigger one or more channels simultaneously
     reg_t SNIFF_CTRL;                   // Sniffer Control
     reg_t SNIFF_DATA;                   // Data accumulator for sniff hardware
@@ -51,6 +59,8 @@ typedef struct {
     reg_t FIFO_LEVELS;                  // Debug RAF, WAF, TDF levels
     reg_t CHAN_ABORT;                   // Abort an in-progress transfer sequence on one or more channels
     reg_t N_CHANNELS;                   // Number of Channels
+     uint32_t _RESERVED_2[237];
+    DMA_channel_debug_t CH_DBG[12];     // DMA Channel n debug registers
 
 } DMA_t;
 
@@ -204,6 +214,10 @@ typedef struct {
 // DMA: N_CHANNELS register (read-only)
 #define DMA_N_CHANNELS_LSB            0
 #define DMA_N_CHANNELS_MASK           0x0000001f
+
+// DMA channel debug register: DBG_CTDREQ
+#define DMA_DBG_CTDREQ_LSB            0
+#define DMA_DBG_CTDREQ_MASK           0x0000003f
 
 //================================================================================================================================================================
 

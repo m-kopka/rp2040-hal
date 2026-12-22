@@ -18,10 +18,12 @@ typedef struct {
 
 } VREG_t;
 
-#define VREG ((RESETS_t*)VREG_AND_CHIP_RESET_BASES_BASE)       // VREG_AND_CHIP_RESET register block
+#define VREG_AND_CHIP_RESET ((VREG_t*)VREG_AND_CHIP_RESET_BASE)       // VREG_AND_CHIP_RESET register block (not named VREG, that would clash with the VREG register member)
 
 //==== REGISTER BIT DEFINITIONS ==================================================================================================================================
 
+// VREG: VREG register
+// Voltage regulator control and status
 #define VREG_VREG_ROK           _BIT(12)    // regulation status 0=not in regulation, 1=in regulation
 
 /* output voltage select 
@@ -59,6 +61,9 @@ typedef struct {
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+// VREG: BOD register
+// Brown-out detection control
+
 /* threshold select
 0000 - 0.473V
 0001 - 0.516V
@@ -86,7 +91,7 @@ typedef struct {
 #define VREG_BOD_VSEL_VAL_0V516 (VREG_BOD_VSEL0)
 #define VREG_BOD_VSEL_VAL_0V559 (VREG_BOD_VSEL1)
 #define VREG_BOD_VSEL_VAL_0V602 (VREG_BOD_VSEL1 | VREG_BOD_VSEL0)
-#define VREG_BOD_VSEL_VAL_0V645 (VREG_BOD_VSEL2 | )
+#define VREG_BOD_VSEL_VAL_0V645 (VREG_BOD_VSEL2)
 #define VREG_BOD_VSEL_VAL_0V688 (VREG_BOD_VSEL2 | VREG_BOD_VSEL0)
 #define VREG_BOD_VSEL_VAL_0V731 (VREG_BOD_VSEL2 | VREG_BOD_VSEL1)
 #define VREG_BOD_VSEL_VAL_0V774 (VREG_BOD_VSEL2 | VREG_BOD_VSEL1 | VREG_BOD_VSEL0)
@@ -94,7 +99,7 @@ typedef struct {
 #define VREG_BOD_VSEL_VAL_0V860 (VREG_BOD_VSEL3 | VREG_BOD_VSEL0)
 #define VREG_BOD_VSEL_VAL_0V903 (VREG_BOD_VSEL3 | VREG_BOD_VSEL1)
 #define VREG_BOD_VSEL_VAL_0V946 (VREG_BOD_VSEL3 | VREG_BOD_VSEL1 | VREG_BOD_VSEL0)
-#define VREG_BOD_VSEL_VAL_0V989 (VREG_BOD_VSEL3 | VREG_BOD_VSEL2 | )
+#define VREG_BOD_VSEL_VAL_0V989 (VREG_BOD_VSEL3 | VREG_BOD_VSEL2)
 #define VREG_BOD_VSEL_VAL_1V032 (VREG_BOD_VSEL3 | VREG_BOD_VSEL2 | VREG_BOD_VSEL0)
 #define VREG_BOD_VSEL_VAL_1V075 (VREG_BOD_VSEL3 | VREG_BOD_VSEL2 | VREG_BOD_VSEL1)
 #define VREG_BOD_VSEL_VAL_1V118 (VREG_BOD_VSEL3 | VREG_BOD_VSEL2 | VREG_BOD_VSEL1 | VREG_BOD_VSEL0)
@@ -103,10 +108,12 @@ typedef struct {
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-#define VREG_CHIP_RESET_PSM_RESTART_F_LAG   _BIT(24)    // This is set by psm_restart from the debugger. Its purpose is to branch bootcode to a safe mode when the debugger has issued a psm_restart in order to recover from a boot lock-up. In the safe mode the debugger can repair the boot code, clear this flag then reboot the processor.
-#define VREG_CHIP_HAD_PSM_RESTART           _BIT(20)    // Last reset was from the debug port
-#define VREG_CHIP_HAD_RUN                   _BIT(16)    // Last reset was from the RUN pin
-#define VREG_CHIP_HAD_POR                   _BIT( 8)    // Last reset was from the power-on reset or brown-out detection blocks
+// VREG: CHIP_RESET register
+// Chip reset control and status
+#define VREG_CHIP_RESET_PSM_RESTART_FLAG    _BIT(24)    // This is set by psm_restart from the debugger. Its purpose is to branch bootcode to a safe mode when the debugger has issued a psm_restart in order to recover from a boot lock-up. In the safe mode the debugger can repair the boot code, clear this flag then reboot the processor.
+#define VREG_CHIP_RESET_HAD_PSM_RESTART     _BIT(20)    // Last reset was from the debug port
+#define VREG_CHIP_RESET_HAD_RUN             _BIT(16)    // Last reset was from the RUN pin
+#define VREG_CHIP_RESET_HAD_POR             _BIT( 8)    // Last reset was from the power-on reset or brown-out detection blocks
 
 //================================================================================================================================================================
 

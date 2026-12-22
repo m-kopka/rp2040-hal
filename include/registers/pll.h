@@ -37,7 +37,7 @@ typedef struct {
 
 // Divides the PLL input reference clock.
 #define PLL_CS_REFDIV_LSB   0
-#define PLL_CS_REFDIV_MASK  0x0000001f
+#define PLL_CS_REFDIV_MASK  0x0000003f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -51,9 +51,10 @@ typedef struct {
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// PLL: FBDIV_INT register [11:0] (RW)
-// Feedback divisor (note: this PLL does not support fractional division)
-#define PLL_FBDIV_INT   _REG(PLL_SYS_BASE + 0x08)
+// PLL: FBDIV_INT register
+// Feedback divisor (note: this PLL does not support fractional division), valid range 16 - 320
+#define PLL_FBDIV_INT_LSB   0
+#define PLL_FBDIV_INT_MASK  0x00000fff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 

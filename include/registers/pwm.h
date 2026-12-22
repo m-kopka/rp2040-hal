@@ -46,8 +46,13 @@ typedef struct {
 #define PWM_CSR_PH_ADV          _BIT(7)     // Advance the phase of the counter by 1 count, while it is running
 #define PWM_CSR_PH_RET          _BIT(6)     // Retard the phase of the counter by 1 count, while it is running
 
-#define PWM_CSR_DIVMODE_LSB     4
-#define PWM_CSR_DIVMODE_MASK    0x00000030
+// clock divider mode
+#define PWM_CSR_DIVMODE_LSB         4
+#define PWM_CSR_DIVMODE_MASK        0x00000030
+#define PWM_CSR_DIVMODE_VAL_DIV     (0x0 << PWM_CSR_DIVMODE_LSB)    // Free-running counting at rate dictated by fractional divider
+#define PWM_CSR_DIVMODE_VAL_LEVEL   (0x1 << PWM_CSR_DIVMODE_LSB)    // Fractional divider operation is gated by the PWM B pin
+#define PWM_CSR_DIVMODE_VAL_RISE    (0x2 << PWM_CSR_DIVMODE_LSB)    // Counter advances with each rising edge of the PWM B pin
+#define PWM_CSR_DIVMODE_VAL_FALL    (0x3 << PWM_CSR_DIVMODE_LSB)    // Counter advances with each falling edge of the PWM B pin
 
 #define PWM_CSR_B_INV           _BIT(3)     // Invert output B
 #define PWM_CSR_A_INV           _BIT(2)     // Invert output A
@@ -66,6 +71,13 @@ typedef struct {
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+// PWM: CTR register
+// Direct access to the PWM counter
+#define PWM_CTR_LSB         0
+#define PWM_CTR_MASK        0x0000ffff
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 // PWM: CC register
 // Counter compare values
 #define PWM_CC_B_LSB        16
@@ -76,8 +88,15 @@ typedef struct {
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// PWM: EN register
-// This register aliases the CSR_EN bits for all channels.
+// PWM: TOP register
+// Counter wrap value
+#define PWM_TOP_LSB         0
+#define PWM_TOP_MASK        0x0000ffff
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+// PWM: EN, INTR, INTE, INTF and INTS registers
+// EN aliases the CSR_EN bits for all channels, the interrupt registers have one wrap interrupt bit per channel
 #define PWM_CH7     _BIT(7)
 #define PWM_CH6     _BIT(6)
 #define PWM_CH5     _BIT(5)

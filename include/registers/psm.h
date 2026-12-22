@@ -23,6 +23,8 @@ typedef struct {
 
 //==== REGISTER BIT DEFINITIONS ==================================================================================================================================
 
+// PSM: FRCE_ON, FRCE_OFF, WDSEL and DONE registers
+// one bit per power-on state machine stage
 #define PSM_PROC1                   _BIT(16)
 #define PSM_PROC0                   _BIT(15)
 #define PSM_SIO                     _BIT(14)
@@ -43,4 +45,4 @@ typedef struct {
 
 //================================================================================================================================================================
 
-#endif /* _REG_WATCHDOG_H_ */
+#endif /* _REG_PSM_H_ */

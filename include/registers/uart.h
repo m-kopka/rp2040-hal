@@ -25,8 +25,11 @@ typedef struct {
     reg_t IMSC;                // Interrupt Mask Set/Clear Register
     reg_t RIS;                 // Raw Interrupt Status Register
     reg_t MIS;                 // Masked Interrupt Status Register
-    reg_t ICR;                 // Interrupt Clear Registe
+    reg_t ICR;                 // Interrupt Clear Register
     reg_t DMACR;               // DMA Control Register
+     uint32_t _RESERVED_2[997];
+    reg_t PERIPHID[4];         // Peripheral identification registers 0-3 (read-only)
+    reg_t PCELLID[4];          // PrimeCell identification registers 0-3 (read-only)
 
 } UART_t;
 
@@ -74,6 +77,27 @@ typedef struct {
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+// UART: ILPR register
+// IrDA Low-Power Counter Register
+#define UART_ILPR_ILPDVSR_LSB       0
+#define UART_ILPR_ILPDVSR_MASK      0x000000ff
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+// UART: IBRD register
+// Integer Baud Rate Register. Baud rate divisor = UARTCLK / (16 * baud rate) = IBRD + FBRD / 64
+#define UART_IBRD_BAUD_DIVINT_LSB       0
+#define UART_IBRD_BAUD_DIVINT_MASK      0x0000ffff
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+// UART: FBRD register
+// Fractional Baud Rate Register. CAUTION: IBRD and FBRD are only latched into the UART by a write to LCR_H
+#define UART_FBRD_BAUD_DIVFRAC_LSB      0
+#define UART_FBRD_BAUD_DIVFRAC_MASK     0x0000003f
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 // UART: LCR_H register
 // Line Control Register
 
@@ -93,7 +117,7 @@ typedef struct {
 #define UART_LCR_H_STP2     _BIT(3)     // Two stop bits select
 #define UART_LCR_H_EPS      _BIT(2)     // Even parity select
 #define UART_LCR_H_PEN      _BIT(1)     // Parity enable
-#define UART_LCR_H_BRK      _BIT(1)     // Send break
+#define UART_LCR_H_BRK      _BIT(0)     // Send break
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -156,7 +180,7 @@ typedef struct {
 #define UART_RIS_TXRIS          _BIT( 5)    // Transmit interrupt status
 #define UART_RIS_RXRIS          _BIT( 4)    // Receive interrupt status
 #define UART_RIS_DSRRMIS        _BIT( 3)    // nUARTDSR modem interrupt status
-#define UART_RIS_DCDDRMIS       _BIT( 2)    // nUARTDCD modem interrupt status
+#define UART_RIS_DCDRMIS        _BIT( 2)    // nUARTDCD modem interrupt status
 #define UART_RIS_CTSRMIS        _BIT( 1)    // nUARTCTS modem interrupt status
 #define UART_RIS_RIRMIS         _BIT( 0)    // UARTRI modem interrupt status
 
@@ -173,7 +197,7 @@ typedef struct {
 #define UART_MIS_TXMIS          _BIT( 5)    // Transmit masked interrupt status
 #define UART_MIS_RXMIS          _BIT( 4)    // Receive masked interrupt status
 #define UART_MIS_DSRMMIS        _BIT( 3)    // nUARTDSR modem masked interrupt status
-#define UART_MIS_DCDDMMIS       _BIT( 2)    // nUARTDCD modem masked interrupt status
+#define UART_MIS_DCDMMIS        _BIT( 2)    // nUARTDCD modem masked interrupt status
 #define UART_MIS_CTSMMIS        _BIT( 1)    // nUARTCTS modem masked interrupt status
 #define UART_MIS_RIMMIS         _BIT( 0)    // nUARTRI modem masked interrupt status
 
@@ -190,7 +214,7 @@ typedef struct {
 #define UART_ICR_TXIC          _BIT( 5)    // Transmit interrupt clear
 #define UART_ICR_RXIC          _BIT( 4)    // Receive interrupt clear
 #define UART_ICR_DSRMIC        _BIT( 3)    // nUARTDSR modem interrupt clear
-#define UART_ICR_DCDDMIC       _BIT( 2)    // nUARTDCD modem interrupt clear
+#define UART_ICR_DCDMIC        _BIT( 2)    // nUARTDCD modem interrupt clear
 #define UART_ICR_CTSMIC        _BIT( 1)    // nUARTCTS modem interrupt clear
 #define UART_ICR_RIMIC         _BIT( 0)    // nUARTRI modem interrupt clear
 
