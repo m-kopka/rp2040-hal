@@ -1,7 +1,8 @@
 #ifndef _REG_UART_H_
 #define _REG_UART_H_
 
-/*  RP2040 UART register definitions
+/*
+ *  RP2040 UART register definitions
  *  Martin Kopka 2022
 */
 

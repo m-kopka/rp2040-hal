@@ -1,7 +1,8 @@
 #ifndef _RP2040_H_
 #define _RP2040_H_
 
-/*  RP2040 Register definitions
+/*
+ *  RP2040 Register definitions
  *  Martin Kopka 2022
 */
 

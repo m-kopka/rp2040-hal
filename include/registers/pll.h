@@ -4,7 +4,7 @@
 /*
  *  RP2040 PLL register definitions
  *  Martin Kopka 2022
- * 
+ *
  *  The PLL is designed to take a reference clock, and multiply it using a VCO (Voltage Controlled Oscillator) with a feedback loop.
  *  The VCO must run at high frequencies (between 400 and 1600 MHz), so there are two dividers, known as post dividers that can divide the VCO frequency before it is distributed to the clock generators on the chip.
  *  There are two PLLs in RP2040. They are:

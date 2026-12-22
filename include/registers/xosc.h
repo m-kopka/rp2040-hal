@@ -4,8 +4,8 @@
 /*
  *  RP2040 XOSC register definitions
  *  Martin Kopka 2022
- * 
- *  The Crystal Oscillator (XOSC) uses an external crystal to produce an accurate reference clock. 
+ *
+ *  The Crystal Oscillator (XOSC) uses an external crystal to produce an accurate reference clock.
  *  The RP2040 supports 1MHz to 15MHz crystals.
  *  The reference clock is distributed to the PLLs, which can be used to multiply the XOSC frequency to provide accurate high speed clocks.
  *  For example, they can generate a 48MHz clock which meets the frequency accuracy requirement of the USB interface and a 133MHz maximum speed system clock.

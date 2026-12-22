@@ -4,7 +4,7 @@
 /*
  *  RP2040 Address Map
  *  Martin Kopka 2022
- * 
+ *
  *  This file contains base addresses for memory blocks an memory-mapped hardware registers.
  *  extracted from the datasheet section 2.2 Address Map (page 24)
 */

@@ -2,9 +2,9 @@
 #define _HAL_XOSC_H_
 
 /*
- *  RP2040 XOSC LL Driver
+ *  RP2040 XOSC LL Driver
  *  Martin Kopka 2022
- */
+*/
 
 #include "rp2040.h"
 

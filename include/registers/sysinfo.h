@@ -1,7 +1,8 @@
 #ifndef _REG_SYSINFO_H_
 #define _REG_SYSINFO_H_
 
-/*  RP2040 SYSINFO register definitions
+/*
+ *  RP2040 SYSINFO register definitions
  *  Martin Kopka 2026
 */
 

@@ -1,6 +1,11 @@
 #ifndef _HAL_DIVIDER_H_
 #define _HAL_DIVIDER_H_
 
+/*
+ *  RP2040 hardware divider LL Driver
+ *  Martin Kopka 2022
+*/
+
 #include "rp2040.h"
 
 //---- FUNCTIONS -------------------------------------------------------------------------------------------------------------------------------------------------

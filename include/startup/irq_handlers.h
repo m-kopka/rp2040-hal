@@ -1,7 +1,8 @@
 #ifndef _IRQ_HANDLERS_H_
 #define _IRQ_HANDLERS_H_
 
-/*  RP2040 IRQ Handler prototypes
+/*
+ *  RP2040 IRQ Handler prototypes
  *  Martin Kopka 2022
 */
 

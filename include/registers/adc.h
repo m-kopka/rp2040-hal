@@ -1,7 +1,7 @@
 #ifndef _REG_ADC_H_
 #define _REG_ADC_H_
 
-/* 
+/*
  *  RP2040 ADC register definitions
  *  Martin Kopka 2022
 */

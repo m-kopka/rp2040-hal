@@ -4,7 +4,7 @@
 /*
  *  RP2040 Watchdog LL driver
  *  Martin Kopka 2022
- */
+*/
 
 #include "rp2040.h"
 

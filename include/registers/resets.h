@@ -11,7 +11,7 @@
  *  • Peripherals such as UART, I2C, SPI, PWM, Timer, ADC
  *  • PLLs
  *  • IO and Pad registers
- * 
+ *
  *  Every peripheral reset by the reset controller is held in reset at power-up. It is up to software to deassert the reset of peripherals it intends to use.
 */
 

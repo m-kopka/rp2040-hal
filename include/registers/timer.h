@@ -4,7 +4,7 @@
 /*
  *  RP2040 Timer register definitions
  *  Martin Kopka 2022
- * 
+ *
  *  The system timer peripheral on RP2040 provides a global microsecond timebase for the system, and generates interrupts based on this timebase.
  *  It supports the following features:
  *  • A single 64-bit counter, incrementing once per microsecond

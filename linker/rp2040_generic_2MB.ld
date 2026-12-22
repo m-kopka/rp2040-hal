@@ -1,5 +1,6 @@
 
-/*  RP2040 linker script memory config definition for generic projects
+/*
+ *  RP2040 linker script memory config definition for generic projects
  *  Martin Kopka 2026
  *
  *  for use with 2MB external FLASH chips such as W25Q16

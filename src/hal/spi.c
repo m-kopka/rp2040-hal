@@ -1,3 +1,9 @@
+
+/*
+ *  RP2040 SPI LL Driver
+ *  Martin Kopka 2024
+*/
+
 #include "hal/spi.h"
 #include "hal/resets.h"
 #include "hal/clocks.h"

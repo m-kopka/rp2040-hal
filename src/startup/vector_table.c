@@ -1,5 +1,6 @@
 
-/*  RP2040 Vector table
+/*
+ *  RP2040 Vector table
  *  Martin Kopka 2022
 */
 

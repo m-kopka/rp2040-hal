@@ -1,3 +1,9 @@
+
+/*
+ *  RP2040 I2C LL Driver
+ *  Martin Kopka 2024
+*/
+
 #include "hal/i2c.h"
 #include "hal/resets.h"
 #include "hal/clocks.h"

@@ -1,3 +1,9 @@
+
+/*
+ *  RP2040 hardware divider LL Driver
+ *  Martin Kopka 2022
+*/
+
 .syntax unified
 .cpu cortex-m0plus
 .thumb

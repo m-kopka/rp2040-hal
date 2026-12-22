@@ -1,7 +1,8 @@
 #ifndef _REG_TBMAN_H_
 #define _REG_TBMAN_H_
 
-/*  RP2040 TBMAN (testbench manager) register definitions
+/*
+ *  RP2040 TBMAN (testbench manager) register definitions
  *  Martin Kopka 2026
 */
 

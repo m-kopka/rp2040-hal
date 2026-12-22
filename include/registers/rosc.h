@@ -4,10 +4,10 @@
 /*
  *  RP2040 ROSC register definitions
  *  Martin Kopka 2024
- * 
- *  The Ring Oscillator (ROSC) is an on-chip oscillator built from a ring of inverters. 
+ *
+ *  The Ring Oscillator (ROSC) is an on-chip oscillator built from a ring of inverters.
  *  It requires no external components and is started automatically during RP2040 power up.
- *  It provides the clock to the cores during boot. 
+ *  It provides the clock to the cores during boot.
 */
 
 #include "registers/address_map.h"

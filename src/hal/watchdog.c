@@ -1,3 +1,9 @@
+
+/*
+ *  RP2040 Watchdog LL driver
+ *  Martin Kopka 2022
+*/
+
 #include "hal/watchdog.h"
 
 uint32_t load_value;     // load value for the watchdog countdown

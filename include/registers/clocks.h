@@ -4,8 +4,8 @@
 /*
  *  RP2040 Clock register defintions
  *  Martin Kopka 2022
- * 
- *  The clocks block provides independent clocks to on-chip and external components. 
+ *
+ *  The clocks block provides independent clocks to on-chip and external components.
  *  It takes inputs from a variety of clock sources allowing the user to trade off performance against cost, board area and power consumption.
  *  From these sources it uses multiple clock generators to provide the required clocks.
 */

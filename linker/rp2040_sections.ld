@@ -1,5 +1,6 @@
 
-/*  RP2040 linker script section definitions
+/*
+ *  RP2040 linker script section definitions
  *  Martin Kopka 2022
 */
 

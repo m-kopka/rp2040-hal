@@ -7,13 +7,13 @@
  *
  *  The reset controller allows software control of the resets to all of the peripherals that are not critical to boot the processor in RP2040. This includes:
  *
- * • USB Controller
- * • PIO
- * • Peripherals such as UART, I2C, SPI, PWM, Timer, ADC
- * • PLLs
- * • IO and Pad registers
+ *  • USB Controller
+ *  • PIO
+ *  • Peripherals such as UART, I2C, SPI, PWM, Timer, ADC
+ *  • PLLs
+ *  • IO and Pad registers
  *
- * Every peripheral reset by the reset controller is held in reset at power-up. It is up to software to deassert the reset of peripherals it intends to use.
+ *  Every peripheral reset by the reset controller is held in reset at power-up. It is up to software to deassert the reset of peripherals it intends to use.
 */
 
 #include "rp2040.h"
