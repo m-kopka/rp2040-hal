@@ -77,7 +77,8 @@ static inline void pwm_set_wrap(uint8_t slice, uint16_t wrap) {
 // sets the duty cycle of the specified PWM slice and channel
 static inline void pwm_set_duty(uint8_t slice, enum pwm_channel channel, uint16_t duty) {
 
-    write_masked(PWM->CH[slice].CC, duty, 0xffff << (channel * 16), channel * 16);
+    // channel A is CC[15:0], channel B is CC[31:16]
+    write_masked(PWM->CH[slice].CC, (uint32_t)duty << (channel * PWM_CC_B_Pos), PWM_CC_A_Msk << (channel * PWM_CC_B_Pos));
 }
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 

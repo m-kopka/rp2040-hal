@@ -37,15 +37,15 @@ typedef struct {
 #define WATCHDOG_CTRL_PAUSE_JTAG    _BIT(24)    // Pause the watchdog timer when JTAG is accessing the bus fabric
 
 // Indicates the number of ticks / 2 (see errata RP2040-E1) before a watchdog reset will be triggered
-#define WATCHDOG_CTRL_TIME_LSB      0
-#define WATCHDOG_CTRL_TIME_MASK     0x00ffffff
+#define WATCHDOG_CTRL_TIME_Pos      0
+#define WATCHDOG_CTRL_TIME_Msk      0x00ffffff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // WATCHDOG: LOAD register
 // Load the watchdog timer. The maximum setting is 0xffffff which corresponds to 0xffffff / 2 ticks before triggering a watchdog reset (see errata RP2040-E1)
-#define WATCHDOG_LOAD_LSB           0
-#define WATCHDOG_LOAD_MASK          0x00ffffff
+#define WATCHDOG_LOAD_Pos           0
+#define WATCHDOG_LOAD_Msk           0x00ffffff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -60,15 +60,15 @@ typedef struct {
 // Controls the tick generator
 
 // Count down timer: the remaining number clk_tick cycles before the next tick is generated
-#define WATCHDOG_TICK_COUNT_LSB     11
-#define WATCHDOG_TICK_COUNT_MASK    0x000ff800
+#define WATCHDOG_TICK_COUNT_Pos     11
+#define WATCHDOG_TICK_COUNT_Msk     0x000ff800
 
 #define WATCHDOG_TICK_RUNNING       _BIT(10)        // Is the tick generator running?
 #define WATCHDOG_TICK_ENABLE        _BIT( 9)        // start / stop tick generation
 
 // Total number of clk_tick cycles before the next tick
-#define WATCHDOG_TICK_CYCLES_LSB    0
-#define WATCHDOG_TICK_CYCLES_MASK   0x000001ff
+#define WATCHDOG_TICK_CYCLES_Pos    0
+#define WATCHDOG_TICK_CYCLES_Msk    0x000001ff
 
 //================================================================================================================================================================
 

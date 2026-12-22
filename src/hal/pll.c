@@ -46,8 +46,8 @@ void pll_init(PLL_t *pll, uint16_t vco_fbdiv, uint8_t post_div1, uint8_t post_di
 	while (bit_is_clear(pll->CS, PLL_CS_LOCK));
 
     // set PLL post dividers
-	write_masked(pll->PRIM, post_div1, PLL_PRIM_POSTDIV1_MASK, PLL_PRIM_POSTDIV1_LSB);
-	write_masked(pll->PRIM, post_div2, PLL_PRIM_POSTDIV2_MASK, PLL_PRIM_POSTDIV2_LSB);
+	write_field(pll->PRIM, post_div1, PLL_PRIM_POSTDIV1);
+	write_field(pll->PRIM, post_div2, PLL_PRIM_POSTDIV2);
 
 	// enable power for post dividers
     clear_bits(pll->PWR, PLL_PWR_POSTDIVPD);

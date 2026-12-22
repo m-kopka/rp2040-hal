@@ -98,16 +98,16 @@ typedef struct {
 // Bytes 0-3 of the SETUP packet from the host
 
 // wValue
-#define USB_SETUP_PACKET_LOW_WVALUE_LSB     16
-#define USB_SETUP_PACKET_LOW_WVALUE_MASK    0xffff0000
+#define USB_SETUP_PACKET_LOW_WVALUE_Pos     16
+#define USB_SETUP_PACKET_LOW_WVALUE_Msk     0xffff0000
 
 // bRequest
-#define USB_SETUP_PACKET_LOW_BREQUEST_LSB     8
-#define USB_SETUP_PACKET_LOW_BREQUEST_MASK    0x0000ff00
+#define USB_SETUP_PACKET_LOW_BREQUEST_Pos     8
+#define USB_SETUP_PACKET_LOW_BREQUEST_Msk     0x0000ff00
 
 // bmRequestType
-#define USB_SETUP_PACKET_LOW_BMREQUESTTYPE_LSB     0
-#define USB_SETUP_PACKET_LOW_BMREQUESTTYPE_MASK    0x000000ff
+#define USB_SETUP_PACKET_LOW_BMREQUESTTYPE_Pos     0
+#define USB_SETUP_PACKET_LOW_BMREQUESTTYPE_Msk     0x000000ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -115,12 +115,12 @@ typedef struct {
 // Bytes 4-7 of the setup packet from the host
 
 // wLength
-#define USB_SETUP_PACKET_HIGH_WLENGTH_LSB     16
-#define USB_SETUP_PACKET_HIGH_WLENGTH_MASK    0xffff0000
+#define USB_SETUP_PACKET_HIGH_WLENGTH_Pos     16
+#define USB_SETUP_PACKET_HIGH_WLENGTH_Msk     0xffff0000
 
 // wIndex
-#define USB_SETUP_PACKET_HIGH_WINDEX_LSB     0
-#define USB_SETUP_PACKET_HIGH_WINDEX_MASK    0x0000ffff
+#define USB_SETUP_PACKET_HIGH_WINDEX_Pos     0
+#define USB_SETUP_PACKET_HIGH_WINDEX_Msk     0x0000ffff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -133,23 +133,23 @@ typedef struct {
 #define USB_EP_CTRL_INTERRUPT_PER_DOUBLE_BUFF    _BIT(28)    // Trigger an interrupt each time both buffers are done. Only valid in double buffered mode
 
 // Endpoint type
-#define USB_EP_CTRL_ENDPOINT_TYPE_LSB                26
-#define USB_EP_CTRL_ENDPOINT_TYPE_MASK               0x0c000000
-#define USB_EP_CTRL_ENDPOINT_TYPE_VAL_CONTROL        (0x0 << USB_EP_CTRL_ENDPOINT_TYPE_LSB)
-#define USB_EP_CTRL_ENDPOINT_TYPE_VAL_ISOCHRONOUS    (0x1 << USB_EP_CTRL_ENDPOINT_TYPE_LSB)
-#define USB_EP_CTRL_ENDPOINT_TYPE_VAL_BULK           (0x2 << USB_EP_CTRL_ENDPOINT_TYPE_LSB)
-#define USB_EP_CTRL_ENDPOINT_TYPE_VAL_INTERRUPT      (0x3 << USB_EP_CTRL_ENDPOINT_TYPE_LSB)
+#define USB_EP_CTRL_ENDPOINT_TYPE_Pos                26
+#define USB_EP_CTRL_ENDPOINT_TYPE_Msk                0x0c000000
+#define USB_EP_CTRL_ENDPOINT_TYPE_Val_CONTROL        (0x0 << USB_EP_CTRL_ENDPOINT_TYPE_Pos)
+#define USB_EP_CTRL_ENDPOINT_TYPE_Val_ISOCHRONOUS    (0x1 << USB_EP_CTRL_ENDPOINT_TYPE_Pos)
+#define USB_EP_CTRL_ENDPOINT_TYPE_Val_BULK           (0x2 << USB_EP_CTRL_ENDPOINT_TYPE_Pos)
+#define USB_EP_CTRL_ENDPOINT_TYPE_Val_INTERRUPT      (0x3 << USB_EP_CTRL_ENDPOINT_TYPE_Pos)
 
 // Host: polling interval of an interrupt endpoint [ms - 1], e.g. 9 polls every 10 ms (host mode only, overlaps INTERRUPT_ON_STALL/NAK)
-#define USB_EP_CTRL_HOST_INTERRUPT_INTERVAL_LSB     16
-#define USB_EP_CTRL_HOST_INTERRUPT_INTERVAL_MASK    0x03ff0000
+#define USB_EP_CTRL_HOST_INTERRUPT_INTERVAL_Pos     16
+#define USB_EP_CTRL_HOST_INTERRUPT_INTERVAL_Msk     0x03ff0000
 
 #define USB_EP_CTRL_INTERRUPT_ON_STALL    _BIT(17)    // Trigger an interrupt if a STALL is sent. Intended for debug only
 #define USB_EP_CTRL_INTERRUPT_ON_NAK      _BIT(16)    // Trigger an interrupt if a NAK is sent. Intended for debug only
 
 // 64 byte aligned buffer address for this EP (bits 0-5 are ignored). Relative to the start of the DPRAM
-#define USB_EP_CTRL_BUFFER_ADDRESS_LSB     0
-#define USB_EP_CTRL_BUFFER_ADDRESS_MASK    0x0000ffff
+#define USB_EP_CTRL_BUFFER_ADDRESS_Pos     0
+#define USB_EP_CTRL_BUFFER_ADDRESS_Msk     0x0000ffff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -163,18 +163,18 @@ typedef struct {
 #define USB_BUF_CTRL_PID_1     _BIT(29)    // The data pid of buffer 1 (0 = DATA0, 1 = DATA1)
 
 // The number of bytes buffer 1 is offset from buffer 0 in Isochronous mode. Only valid in double buffered mode for an Isochronous endpoint
-#define USB_BUF_CTRL_DOUBLE_BUFFER_ISO_OFFSET_LSB         27
-#define USB_BUF_CTRL_DOUBLE_BUFFER_ISO_OFFSET_MASK        0x18000000
-#define USB_BUF_CTRL_DOUBLE_BUFFER_ISO_OFFSET_VAL_128     (0x0 << USB_BUF_CTRL_DOUBLE_BUFFER_ISO_OFFSET_LSB)
-#define USB_BUF_CTRL_DOUBLE_BUFFER_ISO_OFFSET_VAL_256     (0x1 << USB_BUF_CTRL_DOUBLE_BUFFER_ISO_OFFSET_LSB)
-#define USB_BUF_CTRL_DOUBLE_BUFFER_ISO_OFFSET_VAL_512     (0x2 << USB_BUF_CTRL_DOUBLE_BUFFER_ISO_OFFSET_LSB)
-#define USB_BUF_CTRL_DOUBLE_BUFFER_ISO_OFFSET_VAL_1024    (0x3 << USB_BUF_CTRL_DOUBLE_BUFFER_ISO_OFFSET_LSB)
+#define USB_BUF_CTRL_DOUBLE_BUFFER_ISO_OFFSET_Pos         27
+#define USB_BUF_CTRL_DOUBLE_BUFFER_ISO_OFFSET_Msk         0x18000000
+#define USB_BUF_CTRL_DOUBLE_BUFFER_ISO_OFFSET_Val_128     (0x0 << USB_BUF_CTRL_DOUBLE_BUFFER_ISO_OFFSET_Pos)
+#define USB_BUF_CTRL_DOUBLE_BUFFER_ISO_OFFSET_Val_256     (0x1 << USB_BUF_CTRL_DOUBLE_BUFFER_ISO_OFFSET_Pos)
+#define USB_BUF_CTRL_DOUBLE_BUFFER_ISO_OFFSET_Val_512     (0x2 << USB_BUF_CTRL_DOUBLE_BUFFER_ISO_OFFSET_Pos)
+#define USB_BUF_CTRL_DOUBLE_BUFFER_ISO_OFFSET_Val_1024    (0x3 << USB_BUF_CTRL_DOUBLE_BUFFER_ISO_OFFSET_Pos)
 
 #define USB_BUF_CTRL_AVAILABLE_1    _BIT(26)    // Buffer 1 is available for the controller. Cleared by the controller when the buffer has been used
 
 // The length of the data in buffer 1
-#define USB_BUF_CTRL_LENGTH_1_LSB     16
-#define USB_BUF_CTRL_LENGTH_1_MASK    0x03ff0000
+#define USB_BUF_CTRL_LENGTH_1_Pos     16
+#define USB_BUF_CTRL_LENGTH_1_Msk     0x03ff0000
 
 #define USB_BUF_CTRL_FULL_0         _BIT(15)    // Buffer 0 is full. Set by the processor for an IN transfer, set by the controller when an OUT transfer has filled the buffer
 #define USB_BUF_CTRL_LAST_0         _BIT(14)    // Buffer 0 is the last buffer of the transfer
@@ -184,8 +184,8 @@ typedef struct {
 #define USB_BUF_CTRL_AVAILABLE_0    _BIT(10)    // Buffer 0 is available for the controller. Cleared by the controller when the buffer has been used
 
 // The length of the data in buffer 0
-#define USB_BUF_CTRL_LENGTH_0_LSB     0
-#define USB_BUF_CTRL_LENGTH_0_MASK    0x000003ff
+#define USB_BUF_CTRL_LENGTH_0_Pos     0
+#define USB_BUF_CTRL_LENGTH_0_Msk     0x000003ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -193,12 +193,12 @@ typedef struct {
 // Device address and endpoint control
 
 // Device endpoint to send data to. Only valid for HOST mode
-#define USB_ADDR_ENDP_ENDPOINT_LSB     16
-#define USB_ADDR_ENDP_ENDPOINT_MASK    0x000f0000
+#define USB_ADDR_ENDP_ENDPOINT_Pos     16
+#define USB_ADDR_ENDP_ENDPOINT_Msk     0x000f0000
 
 // In device mode, the address that the device should respond to. Set in response to a SET_ADDR setup packet from the host. In host mode set to the address of the device to communicate with
-#define USB_ADDR_ENDP_ADDRESS_LSB     0
-#define USB_ADDR_ENDP_ADDRESS_MASK    0x0000007f
+#define USB_ADDR_ENDP_ADDRESS_Pos     0
+#define USB_ADDR_ENDP_ADDRESS_Msk     0x0000007f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -209,12 +209,12 @@ typedef struct {
 #define USB_ADDR_ENDP_INT_INTEP_DIR         _BIT(25)    // Direction of the interrupt endpoint. In=0, Out=1
 
 // Endpoint number of the interrupt endpoint
-#define USB_ADDR_ENDP_INT_ENDPOINT_LSB     16
-#define USB_ADDR_ENDP_INT_ENDPOINT_MASK    0x000f0000
+#define USB_ADDR_ENDP_INT_ENDPOINT_Pos     16
+#define USB_ADDR_ENDP_INT_ENDPOINT_Msk     0x000f0000
 
 // Device address
-#define USB_ADDR_ENDP_INT_ADDRESS_LSB     0
-#define USB_ADDR_ENDP_INT_ADDRESS_MASK    0x0000007f
+#define USB_ADDR_ENDP_INT_ADDRESS_Pos     0
+#define USB_ADDR_ENDP_INT_ADDRESS_Msk     0x0000007f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -230,16 +230,16 @@ typedef struct {
 // USB: SOF_WR register
 // Set the SOF (Start of Frame) frame number in the host controller. The SOF packet is sent every 1ms and the host will increment the frame number by 1 each time
 
-#define USB_SOF_WR_COUNT_LSB     0
-#define USB_SOF_WR_COUNT_MASK    0x000007ff
+#define USB_SOF_WR_COUNT_Pos     0
+#define USB_SOF_WR_COUNT_Msk     0x000007ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // USB: SOF_RD register
 // Read the last SOF (Start of Frame) frame number seen. In device mode the last SOF received from the host. In host mode the last SOF sent by the host
 
-#define USB_SOF_RD_COUNT_LSB     0
-#define USB_SOF_RD_COUNT_MASK    0x000007ff
+#define USB_SOF_RD_COUNT_Pos     0
+#define USB_SOF_RD_COUNT_Msk     0x000007ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -294,19 +294,19 @@ typedef struct {
 #define USB_SIE_STATUS_SUSPENDED          _BIT( 4)    // Bus in suspended state. Valid for device and host. Host and device will go into suspend if neither Keep Alive / SOF frames are enabled
 
 // USB bus line state
-#define USB_SIE_STATUS_LINE_STATE_LSB     2
-#define USB_SIE_STATUS_LINE_STATE_MASK    0x0000000c
+#define USB_SIE_STATUS_LINE_STATE_Pos     2
+#define USB_SIE_STATUS_LINE_STATE_Msk     0x0000000c
 
 #define USB_SIE_STATUS_VBUS_DETECTED    _BIT( 0)    // Device: VBUS Detected
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // Host: device speed. Write 1s to clear
-#define USB_SIE_STATUS_SPEED_LSB                    8
-#define USB_SIE_STATUS_SPEED_MASK                   0x00000300
-#define USB_SIE_STATUS_SPEED_VAL_DISCONNECTED       (0x0 << USB_SIE_STATUS_SPEED_LSB)
-#define USB_SIE_STATUS_SPEED_VAL_LS                 (0x1 << USB_SIE_STATUS_SPEED_LSB)
-#define USB_SIE_STATUS_SPEED_VAL_FS                 (0x2 << USB_SIE_STATUS_SPEED_LSB)
+#define USB_SIE_STATUS_SPEED_Pos                    8
+#define USB_SIE_STATUS_SPEED_Msk                    0x00000300
+#define USB_SIE_STATUS_SPEED_Val_DISCONNECTED       (0x0 << USB_SIE_STATUS_SPEED_Pos)
+#define USB_SIE_STATUS_SPEED_Val_LS                 (0x1 << USB_SIE_STATUS_SPEED_Pos)
+#define USB_SIE_STATUS_SPEED_Val_FS                 (0x2 << USB_SIE_STATUS_SPEED_Pos)
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -314,8 +314,8 @@ typedef struct {
 // interrupt endpoint control register
 
 // Host: Enable interrupt endpoint 1 -> 15
-#define USB_INT_EP_CTRL_INT_EP_ACTIVE_LSB     1
-#define USB_INT_EP_CTRL_INT_EP_ACTIVE_MASK    0x0000fffe
+#define USB_INT_EP_CTRL_INT_EP_ACTIVE_Pos     1
+#define USB_INT_EP_CTRL_INT_EP_ACTIVE_Msk     0x0000fffe
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -332,12 +332,12 @@ typedef struct {
 // Used by the host controller. Sets the wait time in microseconds before trying again if the device replies with a NAK
 
 // NAK polling interval for a full speed device
-#define USB_NAK_POLL_DELAY_FS_LSB     16
-#define USB_NAK_POLL_DELAY_FS_MASK    0x03ff0000
+#define USB_NAK_POLL_DELAY_FS_Pos     16
+#define USB_NAK_POLL_DELAY_FS_Msk     0x03ff0000
 
 // NAK polling interval for a low speed device
-#define USB_NAK_POLL_DELAY_LS_LSB     0
-#define USB_NAK_POLL_DELAY_LS_MASK    0x000003ff
+#define USB_NAK_POLL_DELAY_LS_Pos     0
+#define USB_NAK_POLL_DELAY_LS_Msk     0x000003ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -415,12 +415,12 @@ typedef struct {
 // Used to adjust trim values of USB phy pull down resistors
 
 // Value to drive to USB PHY DM pulldown resistor trim control Experimental data suggests that the reset value will work, but this register allows adjustment if required
-#define USB_USBPHY_TRIM_DM_PULLDN_TRIM_LSB     8
-#define USB_USBPHY_TRIM_DM_PULLDN_TRIM_MASK    0x00001f00
+#define USB_USBPHY_TRIM_DM_PULLDN_TRIM_Pos     8
+#define USB_USBPHY_TRIM_DM_PULLDN_TRIM_Msk     0x00001f00
 
 // Value to drive to USB PHY DP pulldown resistor trim control Experimental data suggests that the reset value will work, but this register allows adjustment if required
-#define USB_USBPHY_TRIM_DP_PULLDN_TRIM_LSB     0
-#define USB_USBPHY_TRIM_DP_PULLDN_TRIM_MASK    0x0000001f
+#define USB_USBPHY_TRIM_DP_PULLDN_TRIM_Pos     0
+#define USB_USBPHY_TRIM_DP_PULLDN_TRIM_Msk     0x0000001f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 

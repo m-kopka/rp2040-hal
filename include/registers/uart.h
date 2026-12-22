@@ -47,8 +47,8 @@ typedef struct {
 #define UART_DR_FE      _BIT( 8)        // Framing error
 
 // Receive (read) data character. Transmit (write) data character
-#define UART_DR_DATA_LSB    0
-#define UART_DR_DATA_MASK   0x000000ff
+#define UART_DR_DATA_Pos    0
+#define UART_DR_DATA_Msk    0x000000ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -79,22 +79,22 @@ typedef struct {
 
 // UART: ILPR register
 // IrDA Low-Power Counter Register
-#define UART_ILPR_ILPDVSR_LSB       0
-#define UART_ILPR_ILPDVSR_MASK      0x000000ff
+#define UART_ILPR_ILPDVSR_Pos       0
+#define UART_ILPR_ILPDVSR_Msk       0x000000ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // UART: IBRD register
 // Integer Baud Rate Register. Baud rate divisor = UARTCLK / (16 * baud rate) = IBRD + FBRD / 64
-#define UART_IBRD_BAUD_DIVINT_LSB       0
-#define UART_IBRD_BAUD_DIVINT_MASK      0x0000ffff
+#define UART_IBRD_BAUD_DIVINT_Pos       0
+#define UART_IBRD_BAUD_DIVINT_Msk       0x0000ffff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // UART: FBRD register
 // Fractional Baud Rate Register. CAUTION: IBRD and FBRD are only latched into the UART by a write to LCR_H
-#define UART_FBRD_BAUD_DIVFRAC_LSB      0
-#define UART_FBRD_BAUD_DIVFRAC_MASK     0x0000003f
+#define UART_FBRD_BAUD_DIVFRAC_Pos      0
+#define UART_FBRD_BAUD_DIVFRAC_Msk      0x0000003f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -104,14 +104,12 @@ typedef struct {
 #define UART_LCR_H_SPS      _BIT(7)     // Stick parity select
 
 // Word length. These bits indicate the number of data bits transmitted or received in a frame as follows: b11 = 8 bits b10 = 7 bits b01 = 6 bits b00 = 5 bits.
-#define UART_LCR_H_WLEN1            (_BIT(6))
-#define UART_LCR_H_WLEN0            (_BIT(5))
-#define UART_LCR_H_WLEN_LSB         5
-#define UART_LCR_H_WLEN_MASK        0x00000060
-#define UART_LCR_H_WLEN_VAL_5BITS   (0)
-#define UART_LCR_H_WLEN_VAL_6BITS   (UART_LCR_H_WLEN0)
-#define UART_LCR_H_WLEN_VAL_7BITS   (UART_LCR_H_WLEN1)
-#define UART_LCR_H_WLEN_VAL_8BITS   (UART_LCR_H_WLEN1 | UART_LCR_H_WLEN0)
+#define UART_LCR_H_WLEN_Pos         5
+#define UART_LCR_H_WLEN_Msk         0x00000060
+#define UART_LCR_H_WLEN_Val_5BITS   (0x0 << UART_LCR_H_WLEN_Pos)
+#define UART_LCR_H_WLEN_Val_6BITS   (0x1 << UART_LCR_H_WLEN_Pos)
+#define UART_LCR_H_WLEN_Val_7BITS   (0x2 << UART_LCR_H_WLEN_Pos)
+#define UART_LCR_H_WLEN_Val_8BITS   (0x3 << UART_LCR_H_WLEN_Pos)
 
 #define UART_LCR_H_FEN      _BIT(4)     // Enable FIFOs
 #define UART_LCR_H_STP2     _BIT(3)     // Two stop bits select
@@ -143,12 +141,12 @@ typedef struct {
 // Interrupt FIFO Level Select Register
 
 // Receive interrupt FIFO level select
-#define UART_IFLS_RXIFLSEL_LSB      3
-#define UART_IFLS_RXIFLSEL_MASK     0x00000038
+#define UART_IFLS_RXIFLSEL_Pos      3
+#define UART_IFLS_RXIFLSEL_Msk      0x00000038
 
 // Transmit interrupt FIFO level select
-#define UART_IFLS_TXIFLSEL_LSB      0
-#define UART_IFLS_TXIFLSEL_MASK     0x00000007
+#define UART_IFLS_TXIFLSEL_Pos      0
+#define UART_IFLS_TXIFLSEL_Msk      0x00000007
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 

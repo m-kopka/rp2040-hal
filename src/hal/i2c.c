@@ -19,7 +19,7 @@ void i2c_init(I2C_t *i2c, uint32_t baudrate, uint8_t sda_pin, uint8_t scl_pin) {
     gpio_set_function(scl_pin, GPIO_FUNC_I2C);
 
     i2c->ENABLE = 0;
-    i2c->CON = I2C_CON_IC_SLAVE_DISABLE | I2C_CON_IC_RESTART_EN | I2C_CON_SPEED_VAL_FAST | I2C_CON_MASTER_MODE;
+    i2c->CON = I2C_CON_IC_SLAVE_DISABLE | I2C_CON_IC_RESTART_EN | I2C_CON_SPEED_Val_FAST | I2C_CON_MASTER_MODE;
 
     uint32_t freq_in = fc0_get_hz(fc0_clk_sys);
     uint32_t period = (freq_in + baudrate / 2) / baudrate;
@@ -30,7 +30,7 @@ void i2c_init(I2C_t *i2c, uint32_t baudrate, uint8_t sda_pin, uint8_t scl_pin) {
     i2c->FS_SCL_HCNT = hcnt;                        // SCL high clock period (Fast Speed)
     i2c->FS_SCL_LCNT = lcnt;                        // SCL low clock period (Fast Speed)
     i2c->FS_SPKLEN = lcnt < 16 ? 1 : lcnt / 16;     // Spike length = low clock period / 16
-    write_masked(i2c->SDA_HOLD, sda_tx_hold_count, 0xffff, 0);  // Data hold time
+    write_field(i2c->SDA_HOLD, sda_tx_hold_count, I2C_SDA_HOLD_IC_SDA_TX_HOLD);  // Data hold time
 
     i2c->ENABLE = 1;
 }

@@ -134,13 +134,13 @@ static inline void dma_init_channel(enum dma_channel_t channel, dma_config_t *co
     if (config->sniff_enable) control_register |= DMA_CTRL_SNIFF_EN;
     if (config->byte_swap) control_register |= DMA_CTRL_BSWAP;
     if (config->quiet_irq) control_register |= DMA_CTRL_IRQ_QUIET;
-    control_register |= (config->transfer_request_signal << DMA_CTRL_TREQ_SEL_LSB);
-    control_register |= (config->chain_to << DMA_CTRL_CHAIN_TO_LSB);
+    control_register |= field_value(config->transfer_request_signal, DMA_CTRL_TREQ_SEL);
+    control_register |= field_value(config->chain_to, DMA_CTRL_CHAIN_TO);
     if (config->ring_is_at_write_address) control_register |= DMA_CTRL_RING_SEL;
-    control_register |= (config->ring_size << DMA_CTRL_RING_SIZE_LSB);
+    control_register |= field_value(config->ring_size, DMA_CTRL_RING_SIZE);
     if (config->increment_write_address) control_register |= DMA_CTRL_INCR_WRITE;
     if (config->increment_read_address) control_register |= DMA_CTRL_INCR_READ;
-    control_register |= (config->data_size << DMA_CTRL_DATA_SIZE_LSB);
+    control_register |= field_value(config->data_size, DMA_CTRL_DATA_SIZE);
     if (config->high_priority) control_register |= DMA_CTRL_HIGH_PRIORITY;
     if (config->enable) control_register |= DMA_CTRL_EN;
 

@@ -37,24 +37,22 @@ typedef struct {
 // Control register 0
 
 // Serial clock rate. F_sck = F_sspclk / (CPSDVSR * (1 + SCR))
-#define SPI_SSPCR0_SCR_LSB      8
-#define SPI_SSPCR0_SCR_MASK     0x0000ff00
+#define SPI_SSPCR0_SCR_Pos      8
+#define SPI_SSPCR0_SCR_Msk      0x0000ff00
 
 #define SPI_SSPCR0_SPH          _BIT(7)     // SSPCLKOUT phase, applicable to Motorola SPI frame format only
 #define SPI_SSPCR0_SPO          _BIT(6)     // SSPCLKOUT polarity, applicable to Motorola SPI frame format only
 
 // Frame format
-#define SPI_SSPCR0_FRF1         _BIT(5)
-#define SPI_SSPCR0_FRF0         _BIT(4)
-#define SPI_SSPCR0_FRF_LSB      4
-#define SPI_SSPCR0_FRF_MASK     (SPI_SSPCR0_FRF1 | SPI_SSPCR0_FRF0)
-#define SPI_SSPCR0_FRF_VAL_MOTOROLA             (0)
-#define SPI_SSPCR0_FRF_VAL_TI                   (SPI_SSPCR0_FRF0)
-#define SPI_SSPCR0_FRF_VAL_NATIONAL_MICROWIRE   (SPI_SSPCR0_FRF1)
+#define SPI_SSPCR0_FRF_Pos      4
+#define SPI_SSPCR0_FRF_Msk      0x00000030
+#define SPI_SSPCR0_FRF_Val_MOTOROLA             (0x0 << SPI_SSPCR0_FRF_Pos)
+#define SPI_SSPCR0_FRF_Val_TI                   (0x1 << SPI_SSPCR0_FRF_Pos)
+#define SPI_SSPCR0_FRF_Val_NATIONAL_MICROWIRE   (0x2 << SPI_SSPCR0_FRF_Pos)
 
 // Data Size Select: 0011 → 4-bit data ... 1111 → 16-bit data (value = number of bits - 1, values 0000 - 0010 reserved)
-#define SPI_SSPCR0_DSS_LSB      0
-#define SPI_SSPCR0_DSS_MASK     0x0000000f
+#define SPI_SSPCR0_DSS_Pos      0
+#define SPI_SSPCR0_DSS_Msk      0x0000000f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -70,8 +68,8 @@ typedef struct {
 
 // SPI: SSPDR register
 // Data register. Values less than 16 bits must be right-justified when written, received data is right-justified on read
-#define SPI_SSPDR_DATA_LSB      0
-#define SPI_SSPDR_DATA_MASK     0x0000ffff
+#define SPI_SSPDR_DATA_Pos      0
+#define SPI_SSPDR_DATA_Msk      0x0000ffff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -88,8 +86,8 @@ typedef struct {
 
 // SPI: SSPCPSR register
 // Clock prescale register. Must be an even number from 2 to 254, the LSB always reads 0
-#define SPI_SSPCPSR_CPSDVSR_LSB     0
-#define SPI_SSPCPSR_CPSDVSR_MASK    0x000000ff
+#define SPI_SSPCPSR_CPSDVSR_Pos     0
+#define SPI_SSPCPSR_CPSDVSR_Msk     0x000000ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 

@@ -91,7 +91,7 @@ static volatile void clocks_set_enable(enum clock_instance clk, bool enabled) {
 // selects the glitchless mux source of a clock
 static volatile void clocks_set_source(enum clock_instance clk, enum clock_src_t src) {
 
-	write_masked(CLOCKS->CLK[clk].CTRL, src, CLK_CTRL_SRC_MASK, CLK_CTRL_SRC_LSB);
+	write_field(CLOCKS->CLK[clk].CTRL, src, CLK_CTRL_SRC);
     while (CLOCKS->CLK[clk].SELECTED != (1 << src));
 }
 
@@ -101,7 +101,7 @@ static volatile void clocks_set_source(enum clock_instance clk, enum clock_src_t
 // Switching a running clock will generate glitches, that could corrupt the state of the peripheral's logic
 static volatile void clocks_set_aux_source(enum clock_instance clk, enum clock_auxsrc_t auxsrc) {
 
-    write_masked(CLOCKS->CLK[clk].CTRL, auxsrc, CLK_CTRL_AUXSRC_MASK, CLK_CTRL_AUXSRC_LSB);
+    write_field(CLOCKS->CLK[clk].CTRL, auxsrc, CLK_CTRL_AUXSRC);
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------

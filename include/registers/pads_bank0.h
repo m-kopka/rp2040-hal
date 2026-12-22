@@ -37,12 +37,12 @@ typedef struct {
 #define PADS_BANK0_GPIO_IE      _BIT(6)     // Input enable
 
 // Drive strength
-#define PADS_BANK0_GPIO_DRIVE_LSB           4 
-#define PADS_BANK0_GPIO_DRIVE_MASK          0x00000030
-#define PADS_BANK0_GPIO_DRIVE_VALUE_2MA     0x0
-#define PADS_BANK0_GPIO_DRIVE_VALUE_4MA     0x1
-#define PADS_BANK0_GPIO_DRIVE_VALUE_8MA     0x2
-#define PADS_BANK0_GPIO_DRIVE_VALUE_12MA    0x3
+#define PADS_BANK0_GPIO_DRIVE_Pos           4 
+#define PADS_BANK0_GPIO_DRIVE_Msk           0x00000030
+#define PADS_BANK0_GPIO_DRIVE_Val_2MA       (0x0 << PADS_BANK0_GPIO_DRIVE_Pos)
+#define PADS_BANK0_GPIO_DRIVE_Val_4MA       (0x1 << PADS_BANK0_GPIO_DRIVE_Pos)
+#define PADS_BANK0_GPIO_DRIVE_Val_8MA       (0x2 << PADS_BANK0_GPIO_DRIVE_Pos)
+#define PADS_BANK0_GPIO_DRIVE_Val_12MA      (0x3 << PADS_BANK0_GPIO_DRIVE_Pos)
 
 #define PADS_BANK0_GPIO_PUE         _BIT(3)     // Pull up enable
 #define PADS_BANK0_GPIO_PDE         _BIT(2)     // Pull down enable

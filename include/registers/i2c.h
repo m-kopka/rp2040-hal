@@ -12,52 +12,52 @@
 
 typedef struct {
 
-    reg_t CON;                 // I2C Control Register
-    reg_t TAR;                 // I2C Target Address Register
-    reg_t SAR;                 // I2C Slave Address Register
+    reg_t CON;                  // I2C Control Register
+    reg_t TAR;                  // I2C Target Address Register
+    reg_t SAR;                  // I2C Slave Address Register
     uint32_t _RESERVED_0;
-    reg_t DATA_CMD;            // I2C Rx/Tx Data Buffer and Command Register
-    reg_t SS_SCL_HCNT;         // Standard Speed I2C Clock SCL High Count Register
-    reg_t SS_SCL_LCNT;         // Standard Speed I2C Clock SCL Low Count Register
-    reg_t FS_SCL_HCNT;         // Fast Mode or Fast Mode Plus I2C Clock SCL High Count Register
-    reg_t FS_SCL_LCNT;         // Fast Mode or Fast Mode Plus I2C Clock SCL Low Count Register
+    reg_t DATA_CMD;             // I2C Rx/Tx Data Buffer and Command Register
+    reg_t SS_SCL_HCNT;          // Standard Speed I2C Clock SCL High Count Register
+    reg_t SS_SCL_LCNT;          // Standard Speed I2C Clock SCL Low Count Register
+    reg_t FS_SCL_HCNT;          // Fast Mode or Fast Mode Plus I2C Clock SCL High Count Register
+    reg_t FS_SCL_LCNT;          // Fast Mode or Fast Mode Plus I2C Clock SCL Low Count Register
     uint32_t _RESERVED_1[2];
-    reg_t INTR_STAT;           // I2C Interrupt Status Register
-    reg_t INTR_MASK;           // I2C Interrupt Mask Register
-    reg_t RAW_INTR_STAT;       // I2C Raw Interrupt Status Register
-    reg_t RX_TL;               // I2C Receive FIFO Threshold Register
-    reg_t TX_TL;               // I2C Transmit FIFO Threshold Register
-    reg_t CLR_INTR;            // Clear Combined and Individual Interrupt Register
-    reg_t CLR_RX_UNDER;        // Clear RX_UNDER Interrupt Register
-    reg_t CLR_RX_OVER;         // Clear RX_OVER Interrupt Register
-    reg_t CLR_TX_OVER;         // Clear TX_OVER Interrupt Register
-    reg_t CLR_RD_REQ;          // Clear RD_REQ Interrupt Register
-    reg_t CLR_TX_ABRT;         // Clear TX_ABRT Interrupt Register
-    reg_t CLR_RX_DONE;         // Clear RX_DONE Interrupt Register
-    reg_t CLR_ACTIVITY;        // Clear ACTIVITY Interrupt Register
-    reg_t CLR_STOP_DET;        // Clear STOP_DET Interrupt Register
-    reg_t CLR_START_DET;       // Clear START_DET Interrupt Register
-    reg_t CLR_GEN_CALL;        // Clear GEN_CALL Interrupt Register
-    reg_t ENABLE;              // I2C ENABLE Register
-    reg_t STATUS;              // I2C STATUS Register
-    reg_t TXFLR;               // I2C Transmit FIFO Level Register
-    reg_t RXFLR;               // I2C Receive FIFO Level Register
-    reg_t SDA_HOLD;            // I2C SDA Hold Time Length Register
-    reg_t TX_ABRT_SOURCE;      // I2C Transmit Abort Source Register
-    reg_t SLV_DATA_NACK_ONLY;  // Generate Slave Data NACK Register
-    reg_t DMA_CR;              // DMA Control Register
-    reg_t DMA_TDLR;            // DMA Transmit Data Level Register
-    reg_t DMA_RDLR;            // DMA Transmit Data Level Register
-    reg_t SDA_SETUP;           // I2C SDA Setup Register
-    reg_t ACK_GENERAL_CALL;    // I2C ACK General Call Register
-    reg_t ENABLE_STATUS;       // I2C Enable Status Register
-    reg_t FS_SPKLEN;           // I2C SS, FS or FM+ spike suppression limit
+    reg_t INTR_STAT;            // I2C Interrupt Status Register
+    reg_t INTR_MASK;            // I2C Interrupt Mask Register
+    reg_t RAW_INTR_STAT;        // I2C Raw Interrupt Status Register
+    reg_t RX_TL;                // I2C Receive FIFO Threshold Register
+    reg_t TX_TL;                // I2C Transmit FIFO Threshold Register
+    reg_t CLR_INTR;             // Clear Combined and Individual Interrupt Register
+    reg_t CLR_RX_UNDER;         // Clear RX_UNDER Interrupt Register
+    reg_t CLR_RX_OVER;          // Clear RX_OVER Interrupt Register
+    reg_t CLR_TX_OVER;          // Clear TX_OVER Interrupt Register
+    reg_t CLR_RD_REQ;           // Clear RD_REQ Interrupt Register
+    reg_t CLR_TX_ABRT;          // Clear TX_ABRT Interrupt Register
+    reg_t CLR_RX_DONE;          // Clear RX_DONE Interrupt Register
+    reg_t CLR_ACTIVITY;         // Clear ACTIVITY Interrupt Register
+    reg_t CLR_STOP_DET;         // Clear STOP_DET Interrupt Register
+    reg_t CLR_START_DET;        // Clear START_DET Interrupt Register
+    reg_t CLR_GEN_CALL;         // Clear GEN_CALL Interrupt Register
+    reg_t ENABLE;               // I2C ENABLE Register
+    reg_t STATUS;               // I2C STATUS Register
+    reg_t TXFLR;                // I2C Transmit FIFO Level Register
+    reg_t RXFLR;                // I2C Receive FIFO Level Register
+    reg_t SDA_HOLD;             // I2C SDA Hold Time Length Register
+    reg_t TX_ABRT_SOURCE;       // I2C Transmit Abort Source Register
+    reg_t SLV_DATA_NACK_ONLY;   // Generate Slave Data NACK Register
+    reg_t DMA_CR;               // DMA Control Register
+    reg_t DMA_TDLR;             // DMA Transmit Data Level Register
+    reg_t DMA_RDLR;             // DMA Transmit Data Level Register
+    reg_t SDA_SETUP;            // I2C SDA Setup Register
+    reg_t ACK_GENERAL_CALL;     // I2C ACK General Call Register
+    reg_t ENABLE_STATUS;        // I2C Enable Status Register
+    reg_t FS_SPKLEN;            // I2C SS, FS or FM+ spike suppression limit
     uint32_t _RESERVED_2;
-    reg_t CLR_RESTART_DET;     // Clear RESTART_DET Interrupt Register 
+    reg_t CLR_RESTART_DET;      // Clear RESTART_DET Interrupt Register
     uint32_t _RESERVED_3[18];
-    reg_t COMP_PARAM_1;        // Component Parameter Register 1
-    reg_t COMP_VERSION;        // I2C Component Version Register
-    reg_t COMP_TYPE;           // I2C Component Type Register
+    reg_t COMP_PARAM_1;         // Component Parameter Register 1
+    reg_t COMP_VERSION;         // I2C Component Version Register
+    reg_t COMP_TYPE;            // I2C Component Type Register
 
 } I2C_t;
 
@@ -78,13 +78,11 @@ typedef struct {
 #define I2C_CON_IC_10BITADDR_MASTER         _BIT(4)
 #define I2C_CON_IC_10BITADDR_SLAVE          _BIT(3)
 
-#define I2C_CON_SPEED1              _BIT(2)
-#define I2C_CON_SPEED0              _BIT(1)
-#define I2C_CON_SPEED_LSB           1
-#define I2C_CON_SPEED_MASK          (I2C_CON_SPEED1 | I2C_CON_SPEED0)
-#define I2C_CON_SPEED_VAL_STANDARD  (I2C_CON_SPEED0)
-#define I2C_CON_SPEED_VAL_FAST      (I2C_CON_SPEED1)
-#define I2C_CON_SPEED_VAL_HIGH      (I2C_CON_SPEED1 | I2C_CON_SPEED0)
+#define I2C_CON_SPEED_Pos           1
+#define I2C_CON_SPEED_Msk           0x00000006
+#define I2C_CON_SPEED_Val_STANDARD  (0x1 << I2C_CON_SPEED_Pos)
+#define I2C_CON_SPEED_Val_FAST      (0x2 << I2C_CON_SPEED_Pos)
+#define I2C_CON_SPEED_Val_HIGH      (0x3 << I2C_CON_SPEED_Pos)
 
 #define I2C_CON_MASTER_MODE     _BIT(0)
 
@@ -96,8 +94,8 @@ typedef struct {
 #define I2C_CON_TAR_SPECIAL         _BIT(11)
 #define I2C_CON_TAR_GC_OR_START     _BIT(10)
 
-#define I2C_CON_TAR_IC_TAR_LSB      0
-#define I2C_CON_TAR_IC_TAR_MASK     0x000003ff
+#define I2C_CON_TAR_IC_TAR_Pos      0
+#define I2C_CON_TAR_IC_TAR_Msk      0x000003ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -109,8 +107,8 @@ typedef struct {
 #define I2C_DATA_CMD_STOP               _BIT(9)
 #define I2C_DATA_CMD_CMD                _BIT(8)
 
-#define I2C_DATA_CMD_DAT_LSB    0
-#define I2C_DATA_CMD_DAT_MASK   0x000000ff
+#define I2C_DATA_CMD_DAT_Pos    0
+#define I2C_DATA_CMD_DAT_Msk    0x000000ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -157,30 +155,30 @@ typedef struct {
 
 // I2C: SAR register
 // I2C Slave Address Register. Can be written only when the I2C interface is disabled (ENABLE_ENABLE = 0)
-#define I2C_SAR_IC_SAR_LSB          0
-#define I2C_SAR_IC_SAR_MASK         0x000003ff
+#define I2C_SAR_IC_SAR_Pos          0
+#define I2C_SAR_IC_SAR_Msk          0x000003ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // I2C: SS_SCL_HCNT, SS_SCL_LCNT, FS_SCL_HCNT and FS_SCL_LCNT registers
 // SCL clock high / low period count for standard speed and fast mode (plus) [ic_clk cycles]
 // can be written only when the I2C interface is disabled. HCNT must be > IC_FS_SPKLEN + 5, LCNT must be > IC_FS_SPKLEN + 7
-#define I2C_SCL_CNT_LSB             0
-#define I2C_SCL_CNT_MASK            0x0000ffff
+#define I2C_SCL_CNT_Pos             0
+#define I2C_SCL_CNT_Msk             0x0000ffff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // I2C: RX_TL and TX_TL registers
 // Receive / transmit FIFO threshold level. RX_FULL is raised when RX FIFO level > RX_TL, TX_EMPTY is raised when TX FIFO level <= TX_TL
-#define I2C_TL_LSB                  0
-#define I2C_TL_MASK                 0x000000ff
+#define I2C_TL_Pos                  0
+#define I2C_TL_Msk                  0x000000ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // I2C: TXFLR and RXFLR registers
 // Transmit / receive FIFO level. Contains the number of valid data entries in the FIFO (FIFO depth 16)
-#define I2C_FLR_LSB                 0
-#define I2C_FLR_MASK                0x0000001f
+#define I2C_FLR_Pos                 0
+#define I2C_FLR_Msk                 0x0000001f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -191,12 +189,12 @@ typedef struct {
 // I2C SDA Hold Time Length Register The bits [15:0] of this register are used to control the hold time of SDA during transmit in both slave and master mode (after SCL goes
 
 // Sets the required SDA hold time in units of ic_clk period, when DW_apb_i2c acts as a receiver
-#define I2C_SDA_HOLD_IC_SDA_RX_HOLD_LSB     16
-#define I2C_SDA_HOLD_IC_SDA_RX_HOLD_MASK    0x00ff0000
+#define I2C_SDA_HOLD_IC_SDA_RX_HOLD_Pos     16
+#define I2C_SDA_HOLD_IC_SDA_RX_HOLD_Msk     0x00ff0000
 
 // Sets the required SDA hold time in units of ic_clk period, when DW_apb_i2c acts as a transmitter
-#define I2C_SDA_HOLD_IC_SDA_TX_HOLD_LSB     0
-#define I2C_SDA_HOLD_IC_SDA_TX_HOLD_MASK    0x0000ffff
+#define I2C_SDA_HOLD_IC_SDA_TX_HOLD_Pos     0
+#define I2C_SDA_HOLD_IC_SDA_TX_HOLD_Msk     0x0000ffff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -204,8 +202,8 @@ typedef struct {
 // I2C Transmit Abort Source Register. Indicates the source of the TX_ABRT bit. Except for bit 9 it is cleared whenever CLR_TX_ABRT or CLR_INTR is read
 
 // Number of TX FIFO data commands which are flushed due to TX_ABRT interrupt. It is cleared whenever I2C is disabled
-#define I2C_TX_ABRT_SOURCE_TX_FLUSH_CNT_LSB     23
-#define I2C_TX_ABRT_SOURCE_TX_FLUSH_CNT_MASK    0xff800000
+#define I2C_TX_ABRT_SOURCE_TX_FLUSH_CNT_Pos     23
+#define I2C_TX_ABRT_SOURCE_TX_FLUSH_CNT_Msk     0xff800000
 
 #define I2C_TX_ABRT_SOURCE_ABRT_USER_ABRT          _BIT(16)    // Master has detected the transfer abort (ENABLE_ABORT)
 #define I2C_TX_ABRT_SOURCE_ABRT_SLVRD_INTX         _BIT(15)    // Slave: processor responded to a slave read request by writing a read command (CMD = 1) to DATA_CMD
@@ -246,8 +244,8 @@ typedef struct {
 // DMA Transmit Data Level Register
 
 // Transmit Data Level. dma_tx_req is generated when the number of entries in the TX FIFO <= DMATDL
-#define I2C_DMA_TDLR_DMATDL_LSB     0
-#define I2C_DMA_TDLR_DMATDL_MASK    0x0000000f
+#define I2C_DMA_TDLR_DMATDL_Pos     0
+#define I2C_DMA_TDLR_DMATDL_Msk     0x0000000f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -255,8 +253,8 @@ typedef struct {
 // I2C Receive Data Level Register
 
 // Receive Data Level. dma_rx_req is generated when the number of entries in the RX FIFO >= DMARDL + 1
-#define I2C_DMA_RDLR_DMARDL_LSB     0
-#define I2C_DMA_RDLR_DMARDL_MASK    0x0000000f
+#define I2C_DMA_RDLR_DMARDL_Pos     0
+#define I2C_DMA_RDLR_DMARDL_Msk     0x0000000f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -264,8 +262,8 @@ typedef struct {
 // I2C SDA Setup Register This register controls the amount of time delay (in terms of number of ic_clk clock periods) introduced in the rising edge of SCL - relative to
 
 // SDA setup time in ic_clk periods (used when servicing a read request as slave-transmitter), minimum value 2
-#define I2C_SDA_SETUP_SDA_SETUP_LSB     0
-#define I2C_SDA_SETUP_SDA_SETUP_MASK    0x000000ff
+#define I2C_SDA_SETUP_SDA_SETUP_Pos     0
+#define I2C_SDA_SETUP_SDA_SETUP_Msk     0x000000ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -289,8 +287,8 @@ typedef struct {
 // I2C SS, FS or FM+ spike suppression limit This register is used to store the duration, measured in ic_clk cycles, of the longest spike that is filtered out by the spike
 
 // Duration of the longest spike that is filtered out by the spike suppression logic [ic_clk cycles], must be >= 1
-#define I2C_FS_SPKLEN_IC_FS_SPKLEN_LSB     0
-#define I2C_FS_SPKLEN_IC_FS_SPKLEN_MASK    0x000000ff
+#define I2C_FS_SPKLEN_IC_FS_SPKLEN_Pos     0
+#define I2C_FS_SPKLEN_IC_FS_SPKLEN_Msk     0x000000ff
 
 //================================================================================================================================================================
 

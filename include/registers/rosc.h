@@ -38,22 +38,22 @@ typedef struct {
 /* On power-up this field is initialised to ENABLE
  * The system clock must be switched to another source before setting this field to DISABLE otherwise the chip will lock up
  * The 12-bit code is intended to give some protection against accidental writes. An invalid setting will enable the oscillator.*/
-#define ROSC_CTRL_ENABLE_LSB                12
-#define ROSC_CTRL_ENABLE_MASK               0x00fff000
-#define ROSC_CTRL_ENABLE_VALUE_DISABLE      0xd1e
-#define ROSC_CTRL_ENABLE_VALUE_ENABLE       0xfab
+#define ROSC_CTRL_ENABLE_Pos                12
+#define ROSC_CTRL_ENABLE_Msk                0x00fff000
+#define ROSC_CTRL_ENABLE_Val_DISABLE        (0xd1e << ROSC_CTRL_ENABLE_Pos)
+#define ROSC_CTRL_ENABLE_Val_ENABLE         (0xfab << ROSC_CTRL_ENABLE_Pos)
 
 /* Controls the number of delay stages in the ROSC ring
  * LOW uses stages 0 to 7, MEDIUM uses stages 2 to 7, HIGH uses stages 4 to 7
  * TOOHIGH uses stages 6 to 7 and should not be used because its frequency exceeds design specifications
  * The clock output will not glitch when changing the range up one step at a time. The clock output will glitch when changing the range down.
  * Note: the values here are gray coded which is why HIGH comes before TOOHIGH */
-#define ROSC_CTRL_FREQ_RANGE_LSB            0
-#define ROSC_CTRL_FREQ_RANGE_MASK           0x00000fff
-#define ROSC_CTRL_FREQ_RANGE_VALUE_LOW      0xfa4
-#define ROSC_CTRL_FREQ_RANGE_VALUE_MEDIUM   0xfa5
-#define ROSC_CTRL_FREQ_RANGE_VALUE_HIGH     0xfa7
-#define ROSC_CTRL_FREQ_RANGE_VALUE_TOOHIGH  0xfa6
+#define ROSC_CTRL_FREQ_RANGE_Pos            0
+#define ROSC_CTRL_FREQ_RANGE_Msk            0x00000fff
+#define ROSC_CTRL_FREQ_RANGE_Val_LOW        (0xfa4 << ROSC_CTRL_FREQ_RANGE_Pos)
+#define ROSC_CTRL_FREQ_RANGE_Val_MEDIUM     (0xfa5 << ROSC_CTRL_FREQ_RANGE_Pos)
+#define ROSC_CTRL_FREQ_RANGE_Val_HIGH       (0xfa7 << ROSC_CTRL_FREQ_RANGE_Pos)
+#define ROSC_CTRL_FREQ_RANGE_Val_TOOHIGH    (0xfa6 << ROSC_CTRL_FREQ_RANGE_Pos)
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -64,41 +64,41 @@ typedef struct {
  * FREQA: DS0 - DS3, FREQB: DS4 - DS7 */
 
 // Set to 0x9696 to apply the settings. Any other value in this field will set all drive strengths to 0
-#define ROSC_FREQ_PASSWD_LSB                16
-#define ROSC_FREQ_PASSWD_MASK               0xffff0000
-#define ROSC_FREQ_PASSWD_VALUE_PASS         0x9696
+#define ROSC_FREQ_PASSWD_Pos                16
+#define ROSC_FREQ_PASSWD_Msk                0xffff0000
+#define ROSC_FREQ_PASSWD_Val_PASS           (0x9696 << ROSC_FREQ_PASSWD_Pos)
 
 // Stage 3 (FREQA) or stage 7 (FREQB) drive strength
-#define ROSC_FREQ_DS3_DS7_LSB               12
-#define ROSC_FREQ_DS3_DS7_MASK              0x00007000
+#define ROSC_FREQ_DS3_DS7_Pos               12
+#define ROSC_FREQ_DS3_DS7_Msk               0x00007000
 
 // Stage 2 (FREQA) or stage 6 (FREQB) drive strength
-#define ROSC_FREQ_DS2_DS6_LSB               8
-#define ROSC_FREQ_DS2_DS6_MASK              0x00000700
+#define ROSC_FREQ_DS2_DS6_Pos               8
+#define ROSC_FREQ_DS2_DS6_Msk               0x00000700
 
 // Stage 1 (FREQA) or stage 5 (FREQB) drive strength
-#define ROSC_FREQ_DS1_DS5_LSB               4
-#define ROSC_FREQ_DS1_DS5_MASK              0x00000070
+#define ROSC_FREQ_DS1_DS5_Pos               4
+#define ROSC_FREQ_DS1_DS5_Msk               0x00000070
 
 // Stage 0 (FREQA) or stage 4 (FREQB) drive strength
-#define ROSC_FREQ_DS0_DS4_LSB               0
-#define ROSC_FREQ_DS0_DS4_MASK              0x00000007
+#define ROSC_FREQ_DS0_DS4_Pos               0
+#define ROSC_FREQ_DS0_DS4_Msk               0x00000007
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // ROSC: DORMANT register
 // Ring Oscillator pause control. On power-up this field is initialised to WAKE, an invalid write will also select WAKE
 // CAUTION: setup the irq before selecting dormant mode
-#define ROSC_DORMANT_VALUE_DORMANT          0x636f6d61
-#define ROSC_DORMANT_VALUE_WAKE             0x77616b65
+#define ROSC_DORMANT_Val_DORMANT            0x636f6d61
+#define ROSC_DORMANT_Val_WAKE               0x77616b65
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // ROSC: DIV register
 // Controls the output divider. Set to 0xaa0 + div where div = 0 divides by 32, div = 1-31 divides by div, any other value sets div=31. This register resets to div=16.
-#define ROSC_DIV_LSB                        0
-#define ROSC_DIV_MASK                       0x00000fff
-#define ROSC_DIV_VALUE_PASS                 0xaa0
+#define ROSC_DIV_Pos                        0
+#define ROSC_DIV_Msk                        0x00000fff
+#define ROSC_DIV_Val_PASS                   (0xaa0 << ROSC_DIV_Pos)
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -106,16 +106,16 @@ typedef struct {
 // Controls the phase shifted output
 
 // set to 0xaa, any other value enables the output with shift=0
-#define ROSC_PHASE_PASSWD_LSB               4
-#define ROSC_PHASE_PASSWD_MASK              0x00000ff0
-#define ROSC_PHASE_PASSWD_VALUE_PASS        0xaa
+#define ROSC_PHASE_PASSWD_Pos               4
+#define ROSC_PHASE_PASSWD_Msk               0x00000ff0
+#define ROSC_PHASE_PASSWD_Val_PASS          (0xaa << ROSC_PHASE_PASSWD_Pos)
 
 #define ROSC_PHASE_ENABLE       _BIT(3)     // enable the phase-shifted output, this can be changed on-the-fly
 #define ROSC_PHASE_FLIP         _BIT(2)     // invert the phase-shifted output, this is ignored when div=1
 
 // phase shift the phase-shifted output by SHIFT input clocks, this can be changed on-the-fly, must be set to 0 before setting div=1
-#define ROSC_PHASE_SHIFT_LSB                0
-#define ROSC_PHASE_SHIFT_MASK               0x00000003
+#define ROSC_PHASE_SHIFT_Pos                0
+#define ROSC_PHASE_SHIFT_Msk                0x00000003
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -136,8 +136,8 @@ typedef struct {
 
 // ROSC: COUNT register
 // A down counter running at the ROSC frequency which counts to zero and stops. To start the counter write a non-zero value. Can be used for short software pauses when setting up time sensitive hardware.
-#define ROSC_COUNT_LSB                      0
-#define ROSC_COUNT_MASK                     0x000000ff
+#define ROSC_COUNT_Pos                      0
+#define ROSC_COUNT_Msk                      0x000000ff
 
 //================================================================================================================================================================
 

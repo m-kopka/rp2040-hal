@@ -15,12 +15,12 @@ void SysTick_Handler(void);        // System tick timer
 
 //---- RP2040 interrupts -----------------------------------------------------------------------------------------------------------------------------------------
 
-void Timer0_Handler(void);         // Timer alarm 0
-void Timer1_Handler(void);         // Timer alarm 1
-void Timer2_Handler(void);         // Timer alarm 2
-void Timer3_Handler(void);         // Timer alarm 3
-void PWM_Handler(void);            // PWM interrupt
-void USB_CTRL_Handler(void);       // USB interrupt
+void TIMER0_Handler(void);         // Timer alarm 0
+void TIMER1_Handler(void);         // Timer alarm 1
+void TIMER2_Handler(void);         // Timer alarm 2
+void TIMER3_Handler(void);         // Timer alarm 3
+void PWM_WRAP_Handler(void);       // PWM interrupt
+void USBCTRL_Handler(void);        // USB interrupt
 void XIP_Handler(void);            // XIP interrupt
 void PIO0_0_Handler(void);         // PIO0 interrupt 0
 void PIO0_1_Handler(void);         // PIO0 interrupt 1
@@ -28,11 +28,11 @@ void PIO1_0_Handler(void);         // PIO1 interrupt 0
 void PIO1_1_Handler(void);         // PIO1 interrupt 1
 void DMA0_Handler(void);           // DMA0 interrupt
 void DMA1_Handler(void);           // DMA1 interrupt
-void IO_Bank0_Handler(void);       // IO_BANK0 interrupt
+void IO_BANK0_Handler(void);       // IO_BANK0 interrupt
 void IO_QSPI_Handler(void);        // IO_QSPI interrupt
-void SIO_Proc0_Handler(void);      // SIO_PROC0 interrupt
-void SIO_Proc1_Handler(void);      // SIO_PROC1 interrupt
-void Clocks_Handler(void);         // CLOCK interrupt
+void SIO_PROC0_Handler(void);      // SIO_PROC0 interrupt
+void SIO_PROC1_Handler(void);      // SIO_PROC1 interrupt
+void CLOCKS_Handler(void);         // CLOCK interrupt
 void SPI0_Handler(void);           // SPI0 interrupt
 void SPI1_Handler(void);           // SPI1 interrupt
 void UART0_Handler(void);          // UART0 interrupt

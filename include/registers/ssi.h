@@ -59,41 +59,41 @@ typedef struct {
 #define SSI_CTRLR0_SSTE    _BIT(24)    // Slave select toggle enable
 
 // SPI frame format
-#define SSI_CTRLR0_SPI_FRF_LSB         21
-#define SSI_CTRLR0_SPI_FRF_MASK        0x00600000
-#define SSI_CTRLR0_SPI_FRF_VAL_STD     (0x0 << SSI_CTRLR0_SPI_FRF_LSB)
-#define SSI_CTRLR0_SPI_FRF_VAL_DUAL    (0x1 << SSI_CTRLR0_SPI_FRF_LSB)
-#define SSI_CTRLR0_SPI_FRF_VAL_QUAD    (0x2 << SSI_CTRLR0_SPI_FRF_LSB)
+#define SSI_CTRLR0_SPI_FRF_Pos         21
+#define SSI_CTRLR0_SPI_FRF_Msk         0x00600000
+#define SSI_CTRLR0_SPI_FRF_Val_STD     (0x0 << SSI_CTRLR0_SPI_FRF_Pos)
+#define SSI_CTRLR0_SPI_FRF_Val_DUAL    (0x1 << SSI_CTRLR0_SPI_FRF_Pos)
+#define SSI_CTRLR0_SPI_FRF_Val_QUAD    (0x2 << SSI_CTRLR0_SPI_FRF_Pos)
 
 // Data frame size in 32b transfer mode Value of n -> n+1 clocks per frame
-#define SSI_CTRLR0_DFS_32_LSB     16
-#define SSI_CTRLR0_DFS_32_MASK    0x001f0000
+#define SSI_CTRLR0_DFS_32_Pos     16
+#define SSI_CTRLR0_DFS_32_Msk     0x001f0000
 
 // Control frame size Value of n -> n+1 clocks per frame
-#define SSI_CTRLR0_CFS_LSB     12
-#define SSI_CTRLR0_CFS_MASK    0x0000f000
+#define SSI_CTRLR0_CFS_Pos     12
+#define SSI_CTRLR0_CFS_Msk     0x0000f000
 
 #define SSI_CTRLR0_SRL       _BIT(11)    // Shift register loop (test mode)
 #define SSI_CTRLR0_SLV_OE    _BIT(10)    // Slave output enable
 
 // Transfer mode
-#define SSI_CTRLR0_TMOD_LSB                8
-#define SSI_CTRLR0_TMOD_MASK               0x00000300
-#define SSI_CTRLR0_TMOD_VAL_TX_AND_RX      (0x0 << SSI_CTRLR0_TMOD_LSB)
-#define SSI_CTRLR0_TMOD_VAL_TX_ONLY        (0x1 << SSI_CTRLR0_TMOD_LSB)
-#define SSI_CTRLR0_TMOD_VAL_RX_ONLY        (0x2 << SSI_CTRLR0_TMOD_LSB)
-#define SSI_CTRLR0_TMOD_VAL_EEPROM_READ    (0x3 << SSI_CTRLR0_TMOD_LSB)
+#define SSI_CTRLR0_TMOD_Pos                8
+#define SSI_CTRLR0_TMOD_Msk                0x00000300
+#define SSI_CTRLR0_TMOD_Val_TX_AND_RX      (0x0 << SSI_CTRLR0_TMOD_Pos)
+#define SSI_CTRLR0_TMOD_Val_TX_ONLY        (0x1 << SSI_CTRLR0_TMOD_Pos)
+#define SSI_CTRLR0_TMOD_Val_RX_ONLY        (0x2 << SSI_CTRLR0_TMOD_Pos)
+#define SSI_CTRLR0_TMOD_Val_EEPROM_READ    (0x3 << SSI_CTRLR0_TMOD_Pos)
 
 #define SSI_CTRLR0_SCPOL    _BIT( 7)    // Serial clock polarity
 #define SSI_CTRLR0_SCPH     _BIT( 6)    // Serial clock phase
 
 // Frame format (0 = Motorola SPI, the only format usable with the QSPI flash)
-#define SSI_CTRLR0_FRF_LSB     4
-#define SSI_CTRLR0_FRF_MASK    0x00000030
+#define SSI_CTRLR0_FRF_Pos     4
+#define SSI_CTRLR0_FRF_Msk     0x00000030
 
 // Data frame size
-#define SSI_CTRLR0_DFS_LSB     0
-#define SSI_CTRLR0_DFS_MASK    0x0000000f
+#define SSI_CTRLR0_DFS_Pos     0
+#define SSI_CTRLR0_DFS_Msk     0x0000000f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -101,8 +101,8 @@ typedef struct {
 // Master Control register 1
 
 // Number of data frames
-#define SSI_CTRLR1_NDF_LSB     0
-#define SSI_CTRLR1_NDF_MASK    0x0000ffff
+#define SSI_CTRLR1_NDF_Pos     0
+#define SSI_CTRLR1_NDF_Msk     0x0000ffff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -133,8 +133,8 @@ typedef struct {
 // Baud rate. F_sck = clk_sys / SCKDV, SCKDV holds an even value 2 - 65534, 0 disables SCK
 
 // SSI clock divider
-#define SSI_BAUDR_SCKDV_LSB     0
-#define SSI_BAUDR_SCKDV_MASK    0x0000ffff
+#define SSI_BAUDR_SCKDV_Pos     0
+#define SSI_BAUDR_SCKDV_Msk     0x0000ffff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -142,8 +142,8 @@ typedef struct {
 // TX FIFO threshold level
 
 // Transmit FIFO threshold
-#define SSI_TXFTLR_TFT_LSB     0
-#define SSI_TXFTLR_TFT_MASK    0x000000ff
+#define SSI_TXFTLR_TFT_Pos     0
+#define SSI_TXFTLR_TFT_Msk     0x000000ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -151,8 +151,8 @@ typedef struct {
 // RX FIFO threshold level
 
 // Receive FIFO threshold
-#define SSI_RXFTLR_RFT_LSB     0
-#define SSI_RXFTLR_RFT_MASK    0x000000ff
+#define SSI_RXFTLR_RFT_Pos     0
+#define SSI_RXFTLR_RFT_Msk     0x000000ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -160,8 +160,8 @@ typedef struct {
 // TX FIFO level
 
 // Transmit FIFO level
-#define SSI_TXFLR_TFTFL_LSB     0
-#define SSI_TXFLR_TFTFL_MASK    0x000000ff
+#define SSI_TXFLR_TFTFL_Pos     0
+#define SSI_TXFLR_TFTFL_Msk     0x000000ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -169,8 +169,8 @@ typedef struct {
 // RX FIFO level
 
 // Receive FIFO level
-#define SSI_RXFLR_RXTFL_LSB     0
-#define SSI_RXFLR_RXTFL_MASK    0x000000ff
+#define SSI_RXFLR_RXTFL_Pos     0
+#define SSI_RXFLR_RXTFL_Msk     0x000000ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -235,8 +235,8 @@ typedef struct {
 // DMA TX data level
 
 // Transmit data watermark level
-#define SSI_DMATDLR_DMATDL_LSB     0
-#define SSI_DMATDLR_DMATDL_MASK    0x000000ff
+#define SSI_DMATDLR_DMATDL_Pos     0
+#define SSI_DMATDLR_DMATDL_Msk     0x000000ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -244,8 +244,8 @@ typedef struct {
 // DMA RX data level
 
 // Receive data watermark level (DMARDLR+1)
-#define SSI_DMARDLR_DMARDL_LSB     0
-#define SSI_DMARDLR_DMARDL_MASK    0x000000ff
+#define SSI_DMARDLR_DMARDL_Pos     0
+#define SSI_DMARDLR_DMARDL_Msk     0x000000ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -253,8 +253,8 @@ typedef struct {
 // RX sample delay
 
 // RXD sample delay (in SCLK cycles)
-#define SSI_RX_SAMPLE_DLY_RSD_LSB     0
-#define SSI_RX_SAMPLE_DLY_RSD_MASK    0x000000ff
+#define SSI_RX_SAMPLE_DLY_RSD_Pos     0
+#define SSI_RX_SAMPLE_DLY_RSD_Msk     0x000000ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -262,35 +262,35 @@ typedef struct {
 // SPI control
 
 // SPI Command to send in XIP mode (INST_L = 8-bit) or to append to Address (INST_L = 0-bit)
-#define SSI_SPI_CTRLR0_XIP_CMD_LSB     24
-#define SSI_SPI_CTRLR0_XIP_CMD_MASK    0xff000000
+#define SSI_SPI_CTRLR0_XIP_CMD_Pos     24
+#define SSI_SPI_CTRLR0_XIP_CMD_Msk     0xff000000
 
 #define SSI_SPI_CTRLR0_SPI_RXDS_EN    _BIT(18)    // Read data strobe enable
 #define SSI_SPI_CTRLR0_INST_DDR_EN    _BIT(17)    // Instruction DDR transfer enable
 #define SSI_SPI_CTRLR0_SPI_DDR_EN     _BIT(16)    // SPI DDR transfer enable
 
 // Wait cycles between control frame transmit and data reception (in SCLK cycles)
-#define SSI_SPI_CTRLR0_WAIT_CYCLES_LSB     11
-#define SSI_SPI_CTRLR0_WAIT_CYCLES_MASK    0x0000f800
+#define SSI_SPI_CTRLR0_WAIT_CYCLES_Pos     11
+#define SSI_SPI_CTRLR0_WAIT_CYCLES_Msk     0x0000f800
 
 // Instruction length (0/4/8/16b)
-#define SSI_SPI_CTRLR0_INST_L_LSB         8
-#define SSI_SPI_CTRLR0_INST_L_MASK        0x00000300
-#define SSI_SPI_CTRLR0_INST_L_VAL_NONE    (0x0 << SSI_SPI_CTRLR0_INST_L_LSB)
-#define SSI_SPI_CTRLR0_INST_L_VAL_4B      (0x1 << SSI_SPI_CTRLR0_INST_L_LSB)
-#define SSI_SPI_CTRLR0_INST_L_VAL_8B      (0x2 << SSI_SPI_CTRLR0_INST_L_LSB)
-#define SSI_SPI_CTRLR0_INST_L_VAL_16B     (0x3 << SSI_SPI_CTRLR0_INST_L_LSB)
+#define SSI_SPI_CTRLR0_INST_L_Pos         8
+#define SSI_SPI_CTRLR0_INST_L_Msk         0x00000300
+#define SSI_SPI_CTRLR0_INST_L_Val_NONE    (0x0 << SSI_SPI_CTRLR0_INST_L_Pos)
+#define SSI_SPI_CTRLR0_INST_L_Val_4B      (0x1 << SSI_SPI_CTRLR0_INST_L_Pos)
+#define SSI_SPI_CTRLR0_INST_L_Val_8B      (0x2 << SSI_SPI_CTRLR0_INST_L_Pos)
+#define SSI_SPI_CTRLR0_INST_L_Val_16B     (0x3 << SSI_SPI_CTRLR0_INST_L_Pos)
 
 // Address length (0b-60b in 4b increments)
-#define SSI_SPI_CTRLR0_ADDR_L_LSB     2
-#define SSI_SPI_CTRLR0_ADDR_L_MASK    0x0000003c
+#define SSI_SPI_CTRLR0_ADDR_L_Pos     2
+#define SSI_SPI_CTRLR0_ADDR_L_Msk     0x0000003c
 
 // Address and instruction transfer format
-#define SSI_SPI_CTRLR0_TRANS_TYPE_LSB         0
-#define SSI_SPI_CTRLR0_TRANS_TYPE_MASK        0x00000003
-#define SSI_SPI_CTRLR0_TRANS_TYPE_VAL_1C1A    (0x0 << SSI_SPI_CTRLR0_TRANS_TYPE_LSB)
-#define SSI_SPI_CTRLR0_TRANS_TYPE_VAL_1C2A    (0x1 << SSI_SPI_CTRLR0_TRANS_TYPE_LSB)
-#define SSI_SPI_CTRLR0_TRANS_TYPE_VAL_2C2A    (0x2 << SSI_SPI_CTRLR0_TRANS_TYPE_LSB)
+#define SSI_SPI_CTRLR0_TRANS_TYPE_Pos         0
+#define SSI_SPI_CTRLR0_TRANS_TYPE_Msk         0x00000003
+#define SSI_SPI_CTRLR0_TRANS_TYPE_Val_1C1A    (0x0 << SSI_SPI_CTRLR0_TRANS_TYPE_Pos)
+#define SSI_SPI_CTRLR0_TRANS_TYPE_Val_1C2A    (0x1 << SSI_SPI_CTRLR0_TRANS_TYPE_Pos)
+#define SSI_SPI_CTRLR0_TRANS_TYPE_Val_2C2A    (0x2 << SSI_SPI_CTRLR0_TRANS_TYPE_Pos)
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -298,8 +298,8 @@ typedef struct {
 // TX drive edge
 
 // TXD drive edge
-#define SSI_TXD_DRIVE_EDGE_TDE_LSB     0
-#define SSI_TXD_DRIVE_EDGE_TDE_MASK    0x000000ff
+#define SSI_TXD_DRIVE_EDGE_TDE_Pos     0
+#define SSI_TXD_DRIVE_EDGE_TDE_Msk     0x000000ff
 
 //================================================================================================================================================================
 

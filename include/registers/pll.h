@@ -36,8 +36,8 @@ typedef struct {
 #define PLL_CS_BYPASS       _BIT(8)         // Passes the reference clock to the output instead of the divided VCO
 
 // Divides the PLL input reference clock.
-#define PLL_CS_REFDIV_LSB   0
-#define PLL_CS_REFDIV_MASK  0x0000003f
+#define PLL_CS_REFDIV_Pos   0
+#define PLL_CS_REFDIV_Msk   0x0000003f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -53,8 +53,8 @@ typedef struct {
 
 // PLL: FBDIV_INT register
 // Feedback divisor (note: this PLL does not support fractional division), valid range 16 - 320
-#define PLL_FBDIV_INT_LSB   0
-#define PLL_FBDIV_INT_MASK  0x00000fff
+#define PLL_FBDIV_INT_Pos   0
+#define PLL_FBDIV_INT_Msk   0x00000fff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -64,12 +64,12 @@ typedef struct {
 */
 
 // divide by 1-7
-#define PLL_PRIM_POSTDIV1_LSB       16
-#define PLL_PRIM_POSTDIV1_MASK      0x00070000
+#define PLL_PRIM_POSTDIV1_Pos       16
+#define PLL_PRIM_POSTDIV1_Msk       0x00070000
 
 // divide by 1-7
-#define PLL_PRIM_POSTDIV2_LSB       12
-#define PLL_PRIM_POSTDIV2_MASK      0x00007000
+#define PLL_PRIM_POSTDIV2_Pos       12
+#define PLL_PRIM_POSTDIV2_Msk       0x00007000
 
 //================================================================================================================================================================
 

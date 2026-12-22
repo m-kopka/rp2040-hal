@@ -78,16 +78,16 @@ typedef struct {
 // the fields are 4 bits wide, bit n of each field controls state machine n
 
 // Restart a state machine's clock divider from an initial phase of 0. Writing 1 to several bits at once synchronises their dividers. Self-clearing
-#define PIO_CTRL_CLKDIV_RESTART_LSB     8
-#define PIO_CTRL_CLKDIV_RESTART_MASK    0x00000f00
+#define PIO_CTRL_CLKDIV_RESTART_Pos     8
+#define PIO_CTRL_CLKDIV_RESTART_Msk     0x00000f00
 
 // Write 1 to instantly clear internal SM state (shift counters, ISR, OSR, delay counter, stalled instruction). Does not affect the PC, FIFOs or X/Y. Self-clearing
-#define PIO_CTRL_SM_RESTART_LSB     4
-#define PIO_CTRL_SM_RESTART_MASK    0x000000f0
+#define PIO_CTRL_SM_RESTART_Pos     4
+#define PIO_CTRL_SM_RESTART_Msk     0x000000f0
 
 // Enable/disable each of the four state machines by writing 1/0 to each of these four bits
-#define PIO_CTRL_SM_ENABLE_LSB     0
-#define PIO_CTRL_SM_ENABLE_MASK    0x0000000f
+#define PIO_CTRL_SM_ENABLE_Pos     0
+#define PIO_CTRL_SM_ENABLE_Msk     0x0000000f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -96,20 +96,20 @@ typedef struct {
 // the fields are 4 bits wide, bit n of each field belongs to state machine n
 
 // State machine TX FIFO is empty
-#define PIO_FSTAT_TXEMPTY_LSB     24
-#define PIO_FSTAT_TXEMPTY_MASK    0x0f000000
+#define PIO_FSTAT_TXEMPTY_Pos     24
+#define PIO_FSTAT_TXEMPTY_Msk     0x0f000000
 
 // State machine TX FIFO is full
-#define PIO_FSTAT_TXFULL_LSB     16
-#define PIO_FSTAT_TXFULL_MASK    0x000f0000
+#define PIO_FSTAT_TXFULL_Pos     16
+#define PIO_FSTAT_TXFULL_Msk     0x000f0000
 
 // State machine RX FIFO is empty
-#define PIO_FSTAT_RXEMPTY_LSB     8
-#define PIO_FSTAT_RXEMPTY_MASK    0x00000f00
+#define PIO_FSTAT_RXEMPTY_Pos     8
+#define PIO_FSTAT_RXEMPTY_Msk     0x00000f00
 
 // State machine RX FIFO is full
-#define PIO_FSTAT_RXFULL_LSB     0
-#define PIO_FSTAT_RXFULL_MASK    0x0000000f
+#define PIO_FSTAT_RXFULL_Pos     0
+#define PIO_FSTAT_RXFULL_Msk     0x0000000f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -118,20 +118,20 @@ typedef struct {
 // the fields are 4 bits wide, bit n of each field belongs to state machine n
 
 // State machine has stalled on empty TX FIFO during a blocking PULL, or an OUT with autopull enabled. Write 1 to clear
-#define PIO_FDEBUG_TXSTALL_LSB     24
-#define PIO_FDEBUG_TXSTALL_MASK    0x0f000000
+#define PIO_FDEBUG_TXSTALL_Pos     24
+#define PIO_FDEBUG_TXSTALL_Msk     0x0f000000
 
 // TX FIFO overflow (i.e. write-on-full by the system) has occurred. Write 1 to clear. The data is dropped
-#define PIO_FDEBUG_TXOVER_LSB     16
-#define PIO_FDEBUG_TXOVER_MASK    0x000f0000
+#define PIO_FDEBUG_TXOVER_Pos     16
+#define PIO_FDEBUG_TXOVER_Msk     0x000f0000
 
 // RX FIFO underflow (i.e. read-on-empty by the system) has occurred. Write 1 to clear. The returned data is undefined
-#define PIO_FDEBUG_RXUNDER_LSB     8
-#define PIO_FDEBUG_RXUNDER_MASK    0x00000f00
+#define PIO_FDEBUG_RXUNDER_Pos     8
+#define PIO_FDEBUG_RXUNDER_Msk     0x00000f00
 
 // State machine has stalled on full RX FIFO during a blocking PUSH, or an IN with autopush enabled. Also set by a nonblocking PUSH to a full FIFO (data dropped). Write 1 to clear
-#define PIO_FDEBUG_RXSTALL_LSB     0
-#define PIO_FDEBUG_RXSTALL_MASK    0x0000000f
+#define PIO_FDEBUG_RXSTALL_Pos     0
+#define PIO_FDEBUG_RXSTALL_Msk     0x0000000f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -139,44 +139,44 @@ typedef struct {
 // FIFO levels
 
 // number of words in the RX FIFO of state machine 3
-#define PIO_FLEVEL_RX3_LSB     28
-#define PIO_FLEVEL_RX3_MASK    0xf0000000
+#define PIO_FLEVEL_RX3_Pos     28
+#define PIO_FLEVEL_RX3_Msk     0xf0000000
 
 // number of words in the TX FIFO of state machine 3
-#define PIO_FLEVEL_TX3_LSB     24
-#define PIO_FLEVEL_TX3_MASK    0x0f000000
+#define PIO_FLEVEL_TX3_Pos     24
+#define PIO_FLEVEL_TX3_Msk     0x0f000000
 
 // number of words in the RX FIFO of state machine 2
-#define PIO_FLEVEL_RX2_LSB     20
-#define PIO_FLEVEL_RX2_MASK    0x00f00000
+#define PIO_FLEVEL_RX2_Pos     20
+#define PIO_FLEVEL_RX2_Msk     0x00f00000
 
 // number of words in the TX FIFO of state machine 2
-#define PIO_FLEVEL_TX2_LSB     16
-#define PIO_FLEVEL_TX2_MASK    0x000f0000
+#define PIO_FLEVEL_TX2_Pos     16
+#define PIO_FLEVEL_TX2_Msk     0x000f0000
 
 // number of words in the RX FIFO of state machine 1
-#define PIO_FLEVEL_RX1_LSB     12
-#define PIO_FLEVEL_RX1_MASK    0x0000f000
+#define PIO_FLEVEL_RX1_Pos     12
+#define PIO_FLEVEL_RX1_Msk     0x0000f000
 
 // number of words in the TX FIFO of state machine 1
-#define PIO_FLEVEL_TX1_LSB     8
-#define PIO_FLEVEL_TX1_MASK    0x00000f00
+#define PIO_FLEVEL_TX1_Pos     8
+#define PIO_FLEVEL_TX1_Msk     0x00000f00
 
 // number of words in the RX FIFO of state machine 0
-#define PIO_FLEVEL_RX0_LSB     4
-#define PIO_FLEVEL_RX0_MASK    0x000000f0
+#define PIO_FLEVEL_RX0_Pos     4
+#define PIO_FLEVEL_RX0_Msk     0x000000f0
 
 // number of words in the TX FIFO of state machine 0
-#define PIO_FLEVEL_TX0_LSB     0
-#define PIO_FLEVEL_TX0_MASK    0x0000000f
+#define PIO_FLEVEL_TX0_Pos     0
+#define PIO_FLEVEL_TX0_Msk     0x0000000f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // PIO: IRQ and IRQ_FORCE registers
 // State machine IRQ flags 0-7. IRQ: write 1 to clear, IRQ_FORCE: write 1 to set. Flags 0-3 are routed to the system interrupt lines
 
-#define PIO_IRQ_LSB     0
-#define PIO_IRQ_MASK    0x000000ff
+#define PIO_IRQ_Pos     0
+#define PIO_IRQ_Msk     0x000000ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -184,24 +184,24 @@ typedef struct {
 // The PIO hardware has some free parameters that may vary between chip products. These should be provided in the chip datasheet, but are also exposed here
 
 // The size of the instruction memory, measured in units of one instruction
-#define PIO_DBG_CFGINFO_IMEM_SIZE_LSB     16
-#define PIO_DBG_CFGINFO_IMEM_SIZE_MASK    0x003f0000
+#define PIO_DBG_CFGINFO_IMEM_SIZE_Pos     16
+#define PIO_DBG_CFGINFO_IMEM_SIZE_Msk     0x003f0000
 
 // The number of state machines this PIO instance is equipped with
-#define PIO_DBG_CFGINFO_SM_COUNT_LSB     8
-#define PIO_DBG_CFGINFO_SM_COUNT_MASK    0x00000f00
+#define PIO_DBG_CFGINFO_SM_COUNT_Pos     8
+#define PIO_DBG_CFGINFO_SM_COUNT_Msk     0x00000f00
 
 // The depth of the state machine TX/RX FIFOs, measured in words. Joining fifos via SHIFTCTRL_FJOIN gives one FIFO with double this depth
-#define PIO_DBG_CFGINFO_FIFO_DEPTH_LSB     0
-#define PIO_DBG_CFGINFO_FIFO_DEPTH_MASK    0x0000003f
+#define PIO_DBG_CFGINFO_FIFO_DEPTH_Pos     0
+#define PIO_DBG_CFGINFO_FIFO_DEPTH_Msk     0x0000003f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // PIO: INSTR_MEM registers
 // Write-only access to instruction memory
 
-#define PIO_INSTR_MEM_LSB     0
-#define PIO_INSTR_MEM_MASK    0x0000ffff
+#define PIO_INSTR_MEM_Pos     0
+#define PIO_INSTR_MEM_Msk     0x0000ffff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -209,12 +209,12 @@ typedef struct {
 // Clock divisor register for state machine n. Frequency = clock freq / (CLKDIV_INT + CLKDIV_FRAC / 256)
 
 // Effective frequency is sysclk/(int + frac/256). Value of 0 is interpreted as 65536. If INT is 0, FRAC must also be 0
-#define PIO_SM_CLKDIV_INT_LSB     16
-#define PIO_SM_CLKDIV_INT_MASK    0xffff0000
+#define PIO_SM_CLKDIV_INT_Pos     16
+#define PIO_SM_CLKDIV_INT_Msk     0xffff0000
 
 // Fractional part of clock divisor
-#define PIO_SM_CLKDIV_FRAC_LSB     8
-#define PIO_SM_CLKDIV_FRAC_MASK    0x0000ff00
+#define PIO_SM_CLKDIV_FRAC_Pos     8
+#define PIO_SM_CLKDIV_FRAC_Msk     0x0000ff00
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -226,29 +226,29 @@ typedef struct {
 #define PIO_SM_EXECCTRL_SIDE_PINDIR     _BIT(29)    // If 1, side-set data is asserted to pin directions, instead of pin values
 
 // The GPIO number to use as condition for JMP PIN. Unaffected by input mapping
-#define PIO_SM_EXECCTRL_JMP_PIN_LSB     24
-#define PIO_SM_EXECCTRL_JMP_PIN_MASK    0x1f000000
+#define PIO_SM_EXECCTRL_JMP_PIN_Pos     24
+#define PIO_SM_EXECCTRL_JMP_PIN_Msk     0x1f000000
 
 // Which data bit to use for inline OUT enable
-#define PIO_SM_EXECCTRL_OUT_EN_SEL_LSB     19
-#define PIO_SM_EXECCTRL_OUT_EN_SEL_MASK    0x00f80000
+#define PIO_SM_EXECCTRL_OUT_EN_SEL_Pos     19
+#define PIO_SM_EXECCTRL_OUT_EN_SEL_Msk     0x00f80000
 
 #define PIO_SM_EXECCTRL_INLINE_OUT_EN    _BIT(18)    // If 1, use a bit of OUT data as an auxiliary write enable When used in conjunction with OUT_STICKY, writes with an enable of 0 will deassert the latest pin write
 #define PIO_SM_EXECCTRL_OUT_STICKY       _BIT(17)    // Continuously assert the most recent OUT/SET to the pins
 
 // After reaching this address, execution is wrapped to wrap_bottom. If the instruction is a jump, and the jump condition is true, the jump takes priority
-#define PIO_SM_EXECCTRL_WRAP_TOP_LSB     12
-#define PIO_SM_EXECCTRL_WRAP_TOP_MASK    0x0001f000
+#define PIO_SM_EXECCTRL_WRAP_TOP_Pos     12
+#define PIO_SM_EXECCTRL_WRAP_TOP_Msk     0x0001f000
 
 // After reaching wrap_top, execution is wrapped to this address
-#define PIO_SM_EXECCTRL_WRAP_BOTTOM_LSB     7
-#define PIO_SM_EXECCTRL_WRAP_BOTTOM_MASK    0x00000f80
+#define PIO_SM_EXECCTRL_WRAP_BOTTOM_Pos     7
+#define PIO_SM_EXECCTRL_WRAP_BOTTOM_Msk     0x00000f80
 
 #define PIO_SM_EXECCTRL_STATUS_SEL    _BIT( 4)    // Comparison used for the MOV x, STATUS instruction. 0: all-ones if TX FIFO level < STATUS_N, 1: all-ones if RX FIFO level < STATUS_N
 
 // Comparison level for the MOV x, STATUS instruction
-#define PIO_SM_EXECCTRL_STATUS_N_LSB     0
-#define PIO_SM_EXECCTRL_STATUS_N_MASK    0x0000000f
+#define PIO_SM_EXECCTRL_STATUS_N_Pos     0
+#define PIO_SM_EXECCTRL_STATUS_N_Msk     0x0000000f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -259,12 +259,12 @@ typedef struct {
 #define PIO_SM_SHIFTCTRL_FJOIN_TX    _BIT(30)    // When 1, TX FIFO steals the RX FIFO's storage, and becomes twice as deep
 
 // Number of bits shifted out of OSR before autopull, or conditional pull (PULL IFEMPTY), will take place. Write 0 for value of 32
-#define PIO_SM_SHIFTCTRL_PULL_THRESH_LSB     25
-#define PIO_SM_SHIFTCTRL_PULL_THRESH_MASK    0x3e000000
+#define PIO_SM_SHIFTCTRL_PULL_THRESH_Pos     25
+#define PIO_SM_SHIFTCTRL_PULL_THRESH_Msk     0x3e000000
 
 // Number of bits shifted into ISR before autopush, or conditional push (PUSH IFFULL), will take place. Write 0 for value of 32
-#define PIO_SM_SHIFTCTRL_PUSH_THRESH_LSB     20
-#define PIO_SM_SHIFTCTRL_PUSH_THRESH_MASK    0x01f00000
+#define PIO_SM_SHIFTCTRL_PUSH_THRESH_Pos     20
+#define PIO_SM_SHIFTCTRL_PUSH_THRESH_Msk     0x01f00000
 
 #define PIO_SM_SHIFTCTRL_OUT_SHIFTDIR    _BIT(19)    // 1 = shift out of output shift register to right. 0 = to left
 #define PIO_SM_SHIFTCTRL_IN_SHIFTDIR     _BIT(18)    // 1 = shift input shift register to right (data enters from left). 0 = to left
@@ -276,16 +276,16 @@ typedef struct {
 // PIO: SMx_ADDR register
 // Current instruction address of state machine n
 
-#define PIO_SM_ADDR_LSB     0
-#define PIO_SM_ADDR_MASK    0x0000001f
+#define PIO_SM_ADDR_Pos     0
+#define PIO_SM_ADDR_Msk     0x0000001f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // PIO: SMx_INSTR register
 // Read the instruction currently addressed by the program counter, write to execute an instruction immediately
 
-#define PIO_SM_INSTR_LSB     0
-#define PIO_SM_INSTR_MASK    0x0000ffff
+#define PIO_SM_INSTR_Pos     0
+#define PIO_SM_INSTR_Msk     0x0000ffff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -293,32 +293,32 @@ typedef struct {
 // State machine pin control
 
 // The number of MSBs of the Delay/Side-set instruction field which are used for side-set. Inclusive of the enable bit, if present. Minimum of 0 (all delay bits, no side-set) and maximum of 5 (all side-set, no delay)
-#define PIO_SM_PINCTRL_SIDESET_COUNT_LSB     29
-#define PIO_SM_PINCTRL_SIDESET_COUNT_MASK    0xe0000000
+#define PIO_SM_PINCTRL_SIDESET_COUNT_Pos     29
+#define PIO_SM_PINCTRL_SIDESET_COUNT_Msk     0xe0000000
 
 // The number of pins asserted by a SET. In the range 0 to 5 inclusive
-#define PIO_SM_PINCTRL_SET_COUNT_LSB     26
-#define PIO_SM_PINCTRL_SET_COUNT_MASK    0x1c000000
+#define PIO_SM_PINCTRL_SET_COUNT_Pos     26
+#define PIO_SM_PINCTRL_SET_COUNT_Msk     0x1c000000
 
 // The number of pins asserted by an OUT PINS, OUT PINDIRS or MOV PINS instruction. In the range 0 to 32 inclusive
-#define PIO_SM_PINCTRL_OUT_COUNT_LSB     20
-#define PIO_SM_PINCTRL_OUT_COUNT_MASK    0x03f00000
+#define PIO_SM_PINCTRL_OUT_COUNT_Pos     20
+#define PIO_SM_PINCTRL_OUT_COUNT_Msk     0x03f00000
 
 // The pin which is mapped to the least-significant bit of a state machine's IN data bus. Higher-numbered pins are mapped to consecutively more-significant data bits, with a modulo of 32 applied to pin number
-#define PIO_SM_PINCTRL_IN_BASE_LSB     15
-#define PIO_SM_PINCTRL_IN_BASE_MASK    0x000f8000
+#define PIO_SM_PINCTRL_IN_BASE_Pos     15
+#define PIO_SM_PINCTRL_IN_BASE_Msk     0x000f8000
 
 // The lowest-numbered pin that will be affected by a side-set operation. The MSBs of an instruction's side-set/delay field (up to 5, determined by SIDESET_COUNT) are used for side-set data, with the remaining LSBs used for delay. The least-significant bit of the side-set portion is the bit written to this pin, with more-significant bits written to higher-numbered pins
-#define PIO_SM_PINCTRL_SIDESET_BASE_LSB     10
-#define PIO_SM_PINCTRL_SIDESET_BASE_MASK    0x00007c00
+#define PIO_SM_PINCTRL_SIDESET_BASE_Pos     10
+#define PIO_SM_PINCTRL_SIDESET_BASE_Msk     0x00007c00
 
 // The lowest-numbered pin that will be affected by a SET PINS or SET PINDIRS instruction. The data written to this pin is the least-significant bit of the SET data
-#define PIO_SM_PINCTRL_SET_BASE_LSB     5
-#define PIO_SM_PINCTRL_SET_BASE_MASK    0x000003e0
+#define PIO_SM_PINCTRL_SET_BASE_Pos     5
+#define PIO_SM_PINCTRL_SET_BASE_Msk     0x000003e0
 
 // The lowest-numbered pin that will be affected by an OUT PINS, OUT PINDIRS or MOV PINS instruction. The data written to this pin will always be the least-significant bit of the OUT or MOV data
-#define PIO_SM_PINCTRL_OUT_BASE_LSB     0
-#define PIO_SM_PINCTRL_OUT_BASE_MASK    0x0000001f
+#define PIO_SM_PINCTRL_OUT_BASE_Pos     0
+#define PIO_SM_PINCTRL_OUT_BASE_Msk     0x0000001f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 

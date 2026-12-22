@@ -34,6 +34,13 @@
 #include "registers/rtc.h"
 #include "registers/adc.h"
 #include "registers/ssi.h"
+#include "registers/xip_ctrl.h"
+#include "registers/syscfg.h"
+#include "registers/sysinfo.h"
+#include "registers/busctrl.h"
+#include "registers/io_qspi.h"
+#include "registers/pads_qspi.h"
+#include "registers/tbman.h"
 
 //---- CMSIS CONFIG ----------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -54,45 +61,46 @@ typedef enum {
 
     // Cortex-M0+ Processor Exceptions
     NonMaskableInt_IRQn = -14,    // Non maskable interrupt
-    SVCall_IRQn         = -5,     // System Service call via SWI instruction
+    HardFault_IRQn      = -13,    // Hard fault (priority fixed, cannot be configured)
+    SVCall_IRQn         = -5,     // System Service call via the SVC instruction
     PendSV_IRQn         = -2,     // Pendable request for system service
     SysTick_IRQn        = -1,     // System tick timer
 
-    // RP2040 specific Interrupts
-    TIMER_IRQ0      = 0,
-    TIMER_IRQ1      = 1,
-    TIMER_IRQ2      = 2,
-    TIMER_IRQ3      = 3,
-    PWM_IRQ         = 4,
-    USBCTRL_IRQ     = 5,
-    XIP_IRQ         = 6,
-    PIO0_IRQ0       = 7,
-    PIO0_IRQ1       = 8,
-    PIO1_IRQ0       = 9,
-    PIO1_IRQ1       = 10,
-    DMA_IRQ0        = 11,
-    DMA_IRQ1        = 12,
-    IO_BANK0_IRQ    = 13,
-    IO_QSPI_IRQ     = 14,
-    SIO_PROC_IRQ0   = 15,
-    SIO_PROC_IRQ1   = 16,
-    CLOCKS_IRQ      = 17,
-    SPI0_IRQ        = 18,
-    SPI1_IRQ        = 19,
-    UART0_IRQ       = 20,
-    UART1_IRQ       = 21,
-    ADC_IRQ         = 22,
-    I2C_IRQ0        = 23,
-    I2C_IRQ1        = 24,
-    RTC_IRQ         = 25,
+    // RP2040 specific Interrupts (IRQn ↔ handler name: XXX_IRQn ↔ XXX_Handler)
+    TIMER0_IRQn     = 0,    // timer alarm 0
+    TIMER1_IRQn     = 1,    // timer alarm 1
+    TIMER2_IRQn     = 2,    // timer alarm 2
+    TIMER3_IRQn     = 3,    // timer alarm 3
+    PWM_WRAP_IRQn   = 4,    // PWM counter wrap
+    USBCTRL_IRQn    = 5,    // USB controller
+    XIP_IRQn        = 6,    // XIP
+    PIO0_0_IRQn     = 7,    // PIO0 interrupt 0
+    PIO0_1_IRQn     = 8,    // PIO0 interrupt 1
+    PIO1_0_IRQn     = 9,    // PIO1 interrupt 0
+    PIO1_1_IRQn     = 10,   // PIO1 interrupt 1
+    DMA0_IRQn       = 11,   // DMA interrupt 0
+    DMA1_IRQn       = 12,   // DMA interrupt 1
+    IO_BANK0_IRQn   = 13,   // GPIO bank 0
+    IO_QSPI_IRQn    = 14,   // QSPI GPIOs
+    SIO_PROC0_IRQn  = 15,   // SIO (inter-core FIFO) of core 0
+    SIO_PROC1_IRQn  = 16,   // SIO (inter-core FIFO) of core 1
+    CLOCKS_IRQn     = 17,   // clocks (clk_sys resus)
+    SPI0_IRQn       = 18,   // SPI0
+    SPI1_IRQn       = 19,   // SPI1
+    UART0_IRQn      = 20,   // UART0
+    UART1_IRQn      = 21,   // UART1
+    ADC_FIFO_IRQn   = 22,   // ADC FIFO
+    I2C0_IRQn       = 23,   // I2C0
+    I2C1_IRQn       = 24,   // I2C1
+    RTC_IRQn        = 25,   // RTC
 
-    // these IRQ lines are not connected to peripherals but the CPU can be forced to enter their handler
-    SW_IRQ0         = 26,
-    SW_IRQ1         = 27,
-    SW_IRQ2         = 28,
-    SW_IRQ3         = 29,
-    SW_IRQ4         = 30,
-    SW_IRQ5         = 31
+    // these IRQ lines are not connected to peripherals but the CPU can be forced to enter their handler (NVIC ISPR)
+    SW0_IRQn        = 26,   // software interrupt 0
+    SW1_IRQn        = 27,   // software interrupt 1
+    SW2_IRQn        = 28,   // software interrupt 2
+    SW3_IRQn        = 29,   // software interrupt 3
+    SW4_IRQn        = 30,   // software interrupt 4
+    SW5_IRQn        = 31    // software interrupt 5
 
 } IRQn_Type;
 
@@ -103,22 +111,13 @@ typedef enum {
 //---- UTILITY FUNCTIONS -----------------------------------------------------------------------------------------------------------------------------------------
 
 // set bits in a register
-#define set_bits(address, mask) ((address) |= ((uint32_t)mask))
+#define set_bits(address, mask) ((address) |= ((uint32_t)(mask)))
 
 // clear bits in a register
-#define clear_bits(address, mask) ((address) &= ~((uint32_t)mask))
+#define clear_bits(address, mask) ((address) &= ~((uint32_t)(mask)))
 
 // xor bits in a register
-#define xor_bits(address, mask) ((address) ^= ((uint32_t)mask))
-
-/** write bits to a group of adjacent bits in a register
- * @param address register to manipulate
- * @param value new value
- * @param mask bit mask
- * @param lsb offset to the least significant bit in a group
- *  e.g. write_masked(PORTB, 0b110, 0b111, PB2) sets PB4 and PB3, clears PB2 in PORTB
-*/
-#define write_masked(address, value, mask, lsb) ((address) = ((address) & (~(mask))) | ((value) << (lsb)))
+#define xor_bits(address, mask) ((address) ^= ((uint32_t)(mask)))
 
 // tests if a bit is set
 #define bit_is_set(address, mask) ((address) & (mask))
@@ -126,10 +125,54 @@ typedef enum {
 // tests if a bit is clear
 #define bit_is_clear(address, mask) (!((address) & (mask)))
 
-// evaluates to a number of elements of a given array
-#define countof(array) (sizeof(array) / sizeof(array[0]))
+/** writes a value to the bits selected by mask (read-modify-write), the other bits are left unchanged
+ * @param address register to manipulate
+ * @param value new value, already shifted into position (e.g. a FIELD_Val_X constant or field_value())
+ * @param mask bits to write, the value is masked so it cannot change bits outside of the mask
+ *  e.g. write_masked(PWM->CH[0].CSR, PWM_CSR_DIVMODE_Val_RISE | PWM_CSR_PH_CORRECT, PWM_CSR_DIVMODE_Msk | PWM_CSR_PH_CORRECT)
+ *  CAUTION: address is evaluated twice, do not pass expressions with side effects */
+#define write_masked(address, value, mask) ((address) = ((address) & ~((uint32_t)(mask))) | (((uint32_t)(value)) & ((uint32_t)(mask))))
 
-#include "generic_drivers/common.h"
+// shifts a value into the position of a bitfield and masks it to the field width (bits that do not fit are cut off)
+// e.g. field_value(div, CLK_DIV_INT) == ((div << CLK_DIV_INT_Pos) & CLK_DIV_INT_Msk)
+#define field_value(value, field) ((((uint32_t)(value)) << field##_Pos) & field##_Msk)
+
+// extracts a bitfield from a register value
+// e.g. field_get(ADC->CS, ADC_CS_AINSEL) == ((ADC->CS & ADC_CS_AINSEL_Msk) >> ADC_CS_AINSEL_Pos)
+#define field_get(address, field) ((((uint32_t)(address)) & field##_Msk) >> field##_Pos)
+
+// writes a value to a bitfield of a register (read-modify-write)
+// e.g. write_field(CLOCKS->CLK[clk_sys].DIV, 2, CLK_DIV_INT)
+#define write_field(address, value, field) write_masked(address, field_value(value, field), field##_Msk)
+
+//- - RP2040 ONLY - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+/* atomic variants using the register block aliases at +0x1000 (XOR), +0x2000 (set) and +0x3000 (clear) of every peripheral
+ * the bus performs the operation in a single write, an interrupt or the other core cannot tear it (no software read-modify-write)
+ * CAUTION: not available for SIO (it has its own _SET / _CLR / _XOR registers) and for Cortex-M0+ internal registers (NVIC, SysTick, SCB)
+ * CAUTION: on UART, SPI, I2C and SSI the alias is implemented by a read-modify-write at the peripheral (+2 cycles) - never use them on FIFO
+ *          data registers or read-to-clear registers of these peripherals
+ * CAUTION: write_masked_atomic() only protects the bits outside of the mask, two writers changing the same field still race */
+
+// set bits in a register atomically
+#define set_bits_atomic(address, mask) (*(reg_t*)((uintptr_t)&(address) + 0x2000u) = ((uint32_t)(mask)))
+
+// clear bits in a register atomically
+#define clear_bits_atomic(address, mask) (*(reg_t*)((uintptr_t)&(address) + 0x3000u) = ((uint32_t)(mask)))
+
+// xor bits in a register atomically
+#define xor_bits_atomic(address, mask) (*(reg_t*)((uintptr_t)&(address) + 0x1000u) = ((uint32_t)(mask)))
+
+// writes a value to the bits selected by mask, the other bits are updated atomically (single read, then XOR alias write)
+#define write_masked_atomic(address, value, mask) xor_bits_atomic(address, ((address) ^ ((uint32_t)(value))) & ((uint32_t)(mask)))
+
+// writes a value to a bitfield of a register, the other bits are updated atomically
+#define write_field_atomic(address, value, field) write_masked_atomic(address, field_value(value, field), field##_Msk)
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// evaluates to a number of elements of a given array
+#define countof(array) (sizeof(array) / sizeof((array)[0]))
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 

@@ -57,52 +57,52 @@ typedef struct {
 // IO_BANK0: GPIO_CTRL register
 // GPIO control including function select and overrides.
 // interrupt override
-#define IO_BANK0_GPIO_CTRL_IRQOVER_LSB          28
-#define IO_BANK0_GPIO_CTRL_IRQOVER_MASK         0x30000000
-#define IO_BANK0_GPIO_CTRL_IRQOVER_VAL_NORMAL   (0x0 << IO_BANK0_GPIO_CTRL_IRQOVER_LSB)     // don't invert the interrupt
-#define IO_BANK0_GPIO_CTRL_IRQOVER_VAL_INVERT   (0x1 << IO_BANK0_GPIO_CTRL_IRQOVER_LSB)     // invert the interrupt
-#define IO_BANK0_GPIO_CTRL_IRQOVER_VAL_LOW      (0x2 << IO_BANK0_GPIO_CTRL_IRQOVER_LSB)     // drive interrupt low
-#define IO_BANK0_GPIO_CTRL_IRQOVER_VAL_HIGH     (0x3 << IO_BANK0_GPIO_CTRL_IRQOVER_LSB)     // drive interrupt high
+#define IO_BANK0_GPIO_CTRL_IRQOVER_Pos          28
+#define IO_BANK0_GPIO_CTRL_IRQOVER_Msk          0x30000000
+#define IO_BANK0_GPIO_CTRL_IRQOVER_Val_NORMAL   (0x0 << IO_BANK0_GPIO_CTRL_IRQOVER_Pos)     // don't invert the interrupt
+#define IO_BANK0_GPIO_CTRL_IRQOVER_Val_INVERT   (0x1 << IO_BANK0_GPIO_CTRL_IRQOVER_Pos)     // invert the interrupt
+#define IO_BANK0_GPIO_CTRL_IRQOVER_Val_LOW      (0x2 << IO_BANK0_GPIO_CTRL_IRQOVER_Pos)     // drive interrupt low
+#define IO_BANK0_GPIO_CTRL_IRQOVER_Val_HIGH     (0x3 << IO_BANK0_GPIO_CTRL_IRQOVER_Pos)     // drive interrupt high
 
 // peripheral input override
-#define IO_BANK0_GPIO_CTRL_INOVER_LSB           16
-#define IO_BANK0_GPIO_CTRL_INOVER_MASK          0x00030000
-#define IO_BANK0_GPIO_CTRL_INOVER_VAL_NORMAL    (0x0 << IO_BANK0_GPIO_CTRL_INOVER_LSB)      // don't invert the peri input
-#define IO_BANK0_GPIO_CTRL_INOVER_VAL_INVERT    (0x1 << IO_BANK0_GPIO_CTRL_INOVER_LSB)      // invert the peri input
-#define IO_BANK0_GPIO_CTRL_INOVER_VAL_LOW       (0x2 << IO_BANK0_GPIO_CTRL_INOVER_LSB)      // drive peri input low
-#define IO_BANK0_GPIO_CTRL_INOVER_VAL_HIGH      (0x3 << IO_BANK0_GPIO_CTRL_INOVER_LSB)      // drive peri input high
+#define IO_BANK0_GPIO_CTRL_INOVER_Pos           16
+#define IO_BANK0_GPIO_CTRL_INOVER_Msk           0x00030000
+#define IO_BANK0_GPIO_CTRL_INOVER_Val_NORMAL    (0x0 << IO_BANK0_GPIO_CTRL_INOVER_Pos)      // don't invert the peri input
+#define IO_BANK0_GPIO_CTRL_INOVER_Val_INVERT    (0x1 << IO_BANK0_GPIO_CTRL_INOVER_Pos)      // invert the peri input
+#define IO_BANK0_GPIO_CTRL_INOVER_Val_LOW       (0x2 << IO_BANK0_GPIO_CTRL_INOVER_Pos)      // drive peri input low
+#define IO_BANK0_GPIO_CTRL_INOVER_Val_HIGH      (0x3 << IO_BANK0_GPIO_CTRL_INOVER_Pos)      // drive peri input high
 
 // output enable override
-#define IO_BANK0_GPIO_CTRL_OEOVER_LSB           12
-#define IO_BANK0_GPIO_CTRL_OEOVER_MASK          0x00003000
-#define IO_BANK0_GPIO_CTRL_OEOVER_VAL_NORMAL    (0x0 << IO_BANK0_GPIO_CTRL_OEOVER_LSB)      // drive output enable from peripheral signal selected by funcsel
-#define IO_BANK0_GPIO_CTRL_OEOVER_VAL_INVERT    (0x1 << IO_BANK0_GPIO_CTRL_OEOVER_LSB)      // drive output enable from inverse of peripheral signal selected by funcsel
-#define IO_BANK0_GPIO_CTRL_OEOVER_VAL_DISABLE   (0x2 << IO_BANK0_GPIO_CTRL_OEOVER_LSB)      // disable output
-#define IO_BANK0_GPIO_CTRL_OEOVER_VAL_ENABLE    (0x3 << IO_BANK0_GPIO_CTRL_OEOVER_LSB)      // enable output
+#define IO_BANK0_GPIO_CTRL_OEOVER_Pos           12
+#define IO_BANK0_GPIO_CTRL_OEOVER_Msk           0x00003000
+#define IO_BANK0_GPIO_CTRL_OEOVER_Val_NORMAL    (0x0 << IO_BANK0_GPIO_CTRL_OEOVER_Pos)      // drive output enable from peripheral signal selected by funcsel
+#define IO_BANK0_GPIO_CTRL_OEOVER_Val_INVERT    (0x1 << IO_BANK0_GPIO_CTRL_OEOVER_Pos)      // drive output enable from inverse of peripheral signal selected by funcsel
+#define IO_BANK0_GPIO_CTRL_OEOVER_Val_DISABLE   (0x2 << IO_BANK0_GPIO_CTRL_OEOVER_Pos)      // disable output
+#define IO_BANK0_GPIO_CTRL_OEOVER_Val_ENABLE    (0x3 << IO_BANK0_GPIO_CTRL_OEOVER_Pos)      // enable output
 
 // output override
-#define IO_BANK0_GPIO_CTRL_OUTOVER_LSB          8
-#define IO_BANK0_GPIO_CTRL_OUTOVER_MASK         0x00000300
-#define IO_BANK0_GPIO_CTRL_OUTOVER_VAL_NORMAL   (0x0 << IO_BANK0_GPIO_CTRL_OUTOVER_LSB)     // drive output from peripheral signal selected by funcsel
-#define IO_BANK0_GPIO_CTRL_OUTOVER_VAL_INVERT   (0x1 << IO_BANK0_GPIO_CTRL_OUTOVER_LSB)     // drive output from inverse of peripheral signal selected by funcsel
-#define IO_BANK0_GPIO_CTRL_OUTOVER_VAL_LOW      (0x2 << IO_BANK0_GPIO_CTRL_OUTOVER_LSB)     // drive output low
-#define IO_BANK0_GPIO_CTRL_OUTOVER_VAL_HIGH     (0x3 << IO_BANK0_GPIO_CTRL_OUTOVER_LSB)     // drive output high
+#define IO_BANK0_GPIO_CTRL_OUTOVER_Pos          8
+#define IO_BANK0_GPIO_CTRL_OUTOVER_Msk          0x00000300
+#define IO_BANK0_GPIO_CTRL_OUTOVER_Val_NORMAL   (0x0 << IO_BANK0_GPIO_CTRL_OUTOVER_Pos)     // drive output from peripheral signal selected by funcsel
+#define IO_BANK0_GPIO_CTRL_OUTOVER_Val_INVERT   (0x1 << IO_BANK0_GPIO_CTRL_OUTOVER_Pos)     // drive output from inverse of peripheral signal selected by funcsel
+#define IO_BANK0_GPIO_CTRL_OUTOVER_Val_LOW      (0x2 << IO_BANK0_GPIO_CTRL_OUTOVER_Pos)     // drive output low
+#define IO_BANK0_GPIO_CTRL_OUTOVER_Val_HIGH     (0x3 << IO_BANK0_GPIO_CTRL_OUTOVER_Pos)     // drive output high
 
 // function select (see the GPIO function table in the datasheet, 0x1f = NULL)
 
-#define IO_BANK0_GPIO_CTRL_FUNCSEL_LSB      0
-#define IO_BANK0_GPIO_CTRL_FUNCSEL_MASK     0x0000001f
-#define IO_BANK0_GPIO_CTRL_FUNCSEL_VAL_XIP  0x00
-#define IO_BANK0_GPIO_CTRL_FUNCSEL_VAL_SPI  0x01
-#define IO_BANK0_GPIO_CTRL_FUNCSEL_VAL_UART 0x02
-#define IO_BANK0_GPIO_CTRL_FUNCSEL_VAL_I2C  0x03
-#define IO_BANK0_GPIO_CTRL_FUNCSEL_VAL_PWM  0x04
-#define IO_BANK0_GPIO_CTRL_FUNCSEL_VAL_SIO  0x05
-#define IO_BANK0_GPIO_CTRL_FUNCSEL_VAL_PIO0 0x06
-#define IO_BANK0_GPIO_CTRL_FUNCSEL_VAL_PIO1 0x07
-#define IO_BANK0_GPIO_CTRL_FUNCSEL_VAL_GPCK 0x08
-#define IO_BANK0_GPIO_CTRL_FUNCSEL_VAL_USB  0x09
-#define IO_BANK0_GPIO_CTRL_FUNCSEL_VAL_NULL 0x1f
+#define IO_BANK0_GPIO_CTRL_FUNCSEL_Pos      0
+#define IO_BANK0_GPIO_CTRL_FUNCSEL_Msk      0x0000001f
+#define IO_BANK0_GPIO_CTRL_FUNCSEL_Val_XIP  0x00
+#define IO_BANK0_GPIO_CTRL_FUNCSEL_Val_SPI  0x01
+#define IO_BANK0_GPIO_CTRL_FUNCSEL_Val_UART 0x02
+#define IO_BANK0_GPIO_CTRL_FUNCSEL_Val_I2C  0x03
+#define IO_BANK0_GPIO_CTRL_FUNCSEL_Val_PWM  0x04
+#define IO_BANK0_GPIO_CTRL_FUNCSEL_Val_SIO  0x05
+#define IO_BANK0_GPIO_CTRL_FUNCSEL_Val_PIO0 0x06
+#define IO_BANK0_GPIO_CTRL_FUNCSEL_Val_PIO1 0x07
+#define IO_BANK0_GPIO_CTRL_FUNCSEL_Val_GPCK 0x08
+#define IO_BANK0_GPIO_CTRL_FUNCSEL_Val_USB  0x09
+#define IO_BANK0_GPIO_CTRL_FUNCSEL_Val_NULL 0x1f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 

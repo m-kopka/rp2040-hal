@@ -17,11 +17,11 @@
 // enables the crystal oscillator and waits for it to become stable
 static inline void xosc_enable(void) {
 
-    XOSC->CTRL = XOSC_CTRL_FREQ_RANGE_VALUE_1_15_MHZ;   // set XOSC frequency range to 1 - 15 MHz
+    XOSC->CTRL = XOSC_CTRL_FREQ_RANGE_Val_1_15_MHZ;   // set XOSC frequency range to 1 - 15 MHz
     XOSC->STARTUP = XOSC_STARTUP_DELAY;                 // set XOSC startup delay
 
 	// enable XOSC
-    write_masked(XOSC->CTRL, XOSC_CTRL_ENABLE_VALUE_ENABLE, XOSC_CTRL_ENABLE_MASK, XOSC_CTRL_ENABLE_LSB);
+    write_masked(XOSC->CTRL, XOSC_CTRL_ENABLE_Val_ENABLE, XOSC_CTRL_ENABLE_Msk);
 	
     // wait for XOSC to become stable
     while (bit_is_clear(XOSC->STATUS, XOSC_STATUS_STABLE));
@@ -33,7 +33,7 @@ static inline void xosc_enable(void) {
 static inline void xosc_disable(void) {
 
     // disable XOSC
-    write_masked(XOSC->CTRL, XOSC_CTRL_ENABLE_VALUE_DISABLE, XOSC_CTRL_ENABLE_MASK, XOSC_CTRL_ENABLE_LSB);
+    write_masked(XOSC->CTRL, XOSC_CTRL_ENABLE_Val_DISABLE, XOSC_CTRL_ENABLE_Msk);
 
     // wait for XOSC to become unstable
     while (bit_is_set(XOSC->STATUS, XOSC_STATUS_STABLE));

@@ -41,9 +41,9 @@ enum gpio_dir {
 // GPIO pull up/down resistor options
 enum gpio_pull {
 
-    GPIO_NO_PULL  = 0,
-    GPIO_PULLDOWN = 1,
-    GPIO_PULLUP   = 2
+    GPIO_NO_PULL  = 0,                      // no pull resistor
+    GPIO_PULLDOWN = PADS_BANK0_GPIO_PDE,    // pull-down enabled
+    GPIO_PULLUP   = PADS_BANK0_GPIO_PUE     // pull-up enabled
 };
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
@@ -83,7 +83,7 @@ static inline void gpio_init() {
 // sets GPIO function
 static inline void gpio_set_function(uint8_t gpio, enum gpio_func function) {
 
-    write_masked(IO_BANK0->GPIO[gpio].CTRL, function, IO_BANK0_GPIO_CTRL_FUNCSEL_MASK, IO_BANK0_GPIO_CTRL_FUNCSEL_LSB);
+    write_field(IO_BANK0->GPIO[gpio].CTRL, function, IO_BANK0_GPIO_CTRL_FUNCSEL);
 }
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
@@ -99,10 +99,10 @@ static inline void gpio_set_dir(uint8_t gpio, enum gpio_dir dir) {
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
-// sets GPIO pullup/pulldown registor
+// sets GPIO pullup/pulldown resistor
 static inline void gpio_set_pull(uint8_t gpio, enum gpio_pull pull) {
 
-    write_masked(PADS_BANK0->GPIO[gpio], pull, (PADS_BANK0_GPIO_PUE | PADS_BANK0_GPIO_PDE), 2);
+    write_masked(PADS_BANK0->GPIO[gpio], pull, (PADS_BANK0_GPIO_PUE | PADS_BANK0_GPIO_PDE));
 }
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
@@ -148,7 +148,7 @@ static inline void gpio_set_irq(uint8_t gpio, enum gpio_irq_event_t events, bool
         gpio_acknowledge_irq(gpio);
 
         set_bits(IO_BANK0->PROC0.INTE[gpio / 8], events << ((gpio % 8) * 4));
-        NVIC_EnableIRQ(IO_BANK0_IRQ);
+        NVIC_EnableIRQ(IO_BANK0_IRQn);
 
     } else {
 

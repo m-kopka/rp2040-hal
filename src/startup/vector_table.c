@@ -28,12 +28,12 @@ void ISR_WEAK SysTick_Handler(void);        // System tick timer
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-void ISR_WEAK Timer0_Handler(void);         // Timer alarm 0
-void ISR_WEAK Timer1_Handler(void);         // Timer alarm 1
-void ISR_WEAK Timer2_Handler(void);         // Timer alarm 2
-void ISR_WEAK Timer3_Handler(void);         // Timer alarm 3
-void ISR_WEAK PWM_Handler(void);            // PWM interrupt
-void ISR_WEAK USB_CTRL_Handler(void);       // USB interrupt
+void ISR_WEAK TIMER0_Handler(void);         // Timer alarm 0
+void ISR_WEAK TIMER1_Handler(void);         // Timer alarm 1
+void ISR_WEAK TIMER2_Handler(void);         // Timer alarm 2
+void ISR_WEAK TIMER3_Handler(void);         // Timer alarm 3
+void ISR_WEAK PWM_WRAP_Handler(void);       // PWM interrupt
+void ISR_WEAK USBCTRL_Handler(void);        // USB interrupt
 void ISR_WEAK XIP_Handler(void);            // XIP interrupt
 void ISR_WEAK PIO0_0_Handler(void);         // PIO0 interrupt 0
 void ISR_WEAK PIO0_1_Handler(void);         // PIO0 interrupt 1
@@ -41,11 +41,11 @@ void ISR_WEAK PIO1_0_Handler(void);         // PIO1 interrupt 0
 void ISR_WEAK PIO1_1_Handler(void);         // PIO1 interrupt 1
 void ISR_WEAK DMA0_Handler(void);           // DMA0 interrupt
 void ISR_WEAK DMA1_Handler(void);           // DMA1 interrupt
-void ISR_WEAK IO_Bank0_Handler(void);       // IO_BANK0 interrupt
+void ISR_WEAK IO_BANK0_Handler(void);       // IO_BANK0 interrupt
 void ISR_WEAK IO_QSPI_Handler(void);        // IO_QSPI interrupt
-void ISR_WEAK SIO_Proc0_Handler(void);      // SIO_PROC0 interrupt
-void ISR_WEAK SIO_Proc1_Handler(void);      // SIO_PROC1 interrupt
-void ISR_WEAK Clocks_Handler(void);         // CLOCK interrupt
+void ISR_WEAK SIO_PROC0_Handler(void);      // SIO_PROC0 interrupt
+void ISR_WEAK SIO_PROC1_Handler(void);      // SIO_PROC1 interrupt
+void ISR_WEAK CLOCKS_Handler(void);         // CLOCK interrupt
 void ISR_WEAK SPI0_Handler(void);           // SPI0 interrupt
 void ISR_WEAK SPI1_Handler(void);           // SPI1 interrupt
 void ISR_WEAK UART0_Handler(void);          // UART0 interrupt
@@ -90,12 +90,12 @@ const vector_table_entry_t vector_table[] __attribute__((section(".vector_table"
     0,                                  // (reserved)
     PendSV_Handler,                     // Pendable request for system service
     SysTick_Handler,                    // System tick timer
-    Timer0_Handler,                     // Timer alarm 0
-    Timer1_Handler,                     // Timer alarm 1
-    Timer2_Handler,                     // Timer alarm 2
-    Timer3_Handler,                     // Timer alarm 3
-    PWM_Handler,                        // PWM interrupt
-    USB_CTRL_Handler,                   // USB interrupt
+    TIMER0_Handler,                     // Timer alarm 0
+    TIMER1_Handler,                     // Timer alarm 1
+    TIMER2_Handler,                     // Timer alarm 2
+    TIMER3_Handler,                     // Timer alarm 3
+    PWM_WRAP_Handler,                   // PWM interrupt
+    USBCTRL_Handler,                    // USB interrupt
     XIP_Handler,                        // XIP interrupt
     PIO0_0_Handler,                     // PIO0 interrupt 0
     PIO0_1_Handler,                     // PIO0 interrupt 1
@@ -103,11 +103,11 @@ const vector_table_entry_t vector_table[] __attribute__((section(".vector_table"
     PIO1_1_Handler,                     // PIO1 interrupt 1
     DMA0_Handler,                       // DMA0 interrupt
     DMA1_Handler,                       // DMA1 interrupt
-    IO_Bank0_Handler,                   // IO_BANK0 interrupt
+    IO_BANK0_Handler,                   // IO_BANK0 interrupt
     IO_QSPI_Handler,                    // IO_QSPI interrupt
-    SIO_Proc0_Handler,                  // SIO_PROC0 interrupt
-    SIO_Proc1_Handler,                  // SIO_PROC1 interrupt
-    Clocks_Handler,                     // CLOCK interrupt
+    SIO_PROC0_Handler,                  // SIO_PROC0 interrupt
+    SIO_PROC1_Handler,                  // SIO_PROC1 interrupt
+    CLOCKS_Handler,                     // CLOCK interrupt
     SPI0_Handler,                       // SPI0 interrupt
     SPI1_Handler,                       // SPI1 interrupt
     UART0_Handler,                      // UART0 interrupt

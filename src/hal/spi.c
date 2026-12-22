@@ -27,9 +27,9 @@ void spi_init(SPI_t *spi, uint32_t baudrate_hz, uint8_t data_width) {
     if (postdiv == 0) postdiv = 1;
 
     spi->SSPCPSR = prescale;                                                            // clock prescale divisor
-    write_masked(spi->SSPCR0, postdiv - 1, SPI_SSPCR0_SCR_MASK, SPI_SSPCR0_SCR_LSB);    // serial clock rate
+    write_field(spi->SSPCR0, postdiv - 1, SPI_SSPCR0_SCR);    // serial clock rate
 
-    write_masked(spi->SSPCR0, data_width - 1, SPI_SSPCR0_DSS_MASK, SPI_SSPCR0_DSS_LSB);     // data width
+    write_field(spi->SSPCR0, data_width - 1, SPI_SSPCR0_DSS);     // data width
     clear_bits(spi->SSPCR0, SPI_SSPCR0_SPO);    // SPI clock polarity
     clear_bits(spi->SSPCR0, SPI_SSPCR0_SPH);    // SPI clock phase
     set_bits(spi->SSPCR1, SPI_SSPCR1_SSE);      // SPI enable

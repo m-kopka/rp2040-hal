@@ -102,10 +102,8 @@ typedef struct {
 #define CLK_CTRL_NUDGE          _BIT(20)        // An edge on this signal shifts the phase of the output by 1 cycle of the input clock. This can be done at any time
 
 // This delays the enable signal by up to 3 cycles of the input clock. This must be set before the clock is enabled to have any effect
-#define CLK_CTRL_PHASE1         _BIT(17)
-#define CLK_CTRL_PHASE0         _BIT(16)
-#define CLK_CTRL_PHASE_LSB      16
-#define CLK_CTRL_PHASE_MASK     (CLK_CTRL_PHASE1 | CLK_CTRL_PHASE0)
+#define CLK_CTRL_PHASE_Pos      16
+#define CLK_CTRL_PHASE_Msk      0x00030000
 
 #define CLK_CTRL_DC50           _BIT(12)        // Enables duty cycle correction for odd divisors
 #define CLK_CTRL_ENABLE         _BIT(11)        // Starts and stops the clock generator cleanly
@@ -113,34 +111,28 @@ typedef struct {
 
 // Selects the auxiliary clock source, will glitch when switching
 // CAUTION: the AUXSRC values differ for every clock generator, the values below are for clk_gpout0-3 (see enum clock_auxsrc_t in hal/clocks.h for the others)
-#define CLK_CTRL_AUXSRC3        _BIT(8)
-#define CLK_CTRL_AUXSRC2        _BIT(7)
-#define CLK_CTRL_AUXSRC1        _BIT(6)
-#define CLK_CTRL_AUXSRC0        _BIT(5)
-#define CLK_CTRL_AUXSRC_LSB     5
-#define CLK_CTRL_AUXSRC_MASK    0x000001e0
-#define CLK_CTRL_AUXSRC_VAL_CLKSRC_PLL_SYS  (0x00 << CLK_CTRL_AUXSRC_LSB)
-#define CLK_CTRL_AUXSRC_VAL_CLKSRC_GPIN0    (0x01 << CLK_CTRL_AUXSRC_LSB)
-#define CLK_CTRL_AUXSRC_VAL_CLKSRC_GPIN1    (0x02 << CLK_CTRL_AUXSRC_LSB)
-#define CLK_CTRL_AUXSRC_VAL_CLKSRC_PLL_USB  (0x03 << CLK_CTRL_AUXSRC_LSB)
-#define CLK_CTRL_AUXSRC_VAL_ROSC_CLKSRC_PH  (0x04 << CLK_CTRL_AUXSRC_LSB)
-#define CLK_CTRL_AUXSRC_VAL_XOSC_CLKSRC     (0x05 << CLK_CTRL_AUXSRC_LSB)
-#define CLK_CTRL_AUXSRC_VAL_CLK_SYS         (0x06 << CLK_CTRL_AUXSRC_LSB)
-#define CLK_CTRL_AUXSRC_VAL_CLK_USB         (0x07 << CLK_CTRL_AUXSRC_LSB)
-#define CLK_CTRL_AUXSRC_VAL_CLK_ADC         (0x08 << CLK_CTRL_AUXSRC_LSB)
-#define CLK_CTRL_AUXSRC_VAL_CLK_RTC         (0x09 << CLK_CTRL_AUXSRC_LSB)
-#define CLK_CTRL_AUXSRC_VAL_CLK_REF         (0x0a << CLK_CTRL_AUXSRC_LSB)
+#define CLK_CTRL_AUXSRC_Pos     5
+#define CLK_CTRL_AUXSRC_Msk     0x000001e0
+#define CLK_CTRL_AUXSRC_Val_CLKSRC_PLL_SYS  (0x00 << CLK_CTRL_AUXSRC_Pos)
+#define CLK_CTRL_AUXSRC_Val_CLKSRC_GPIN0    (0x01 << CLK_CTRL_AUXSRC_Pos)
+#define CLK_CTRL_AUXSRC_Val_CLKSRC_GPIN1    (0x02 << CLK_CTRL_AUXSRC_Pos)
+#define CLK_CTRL_AUXSRC_Val_CLKSRC_PLL_USB  (0x03 << CLK_CTRL_AUXSRC_Pos)
+#define CLK_CTRL_AUXSRC_Val_ROSC_CLKSRC_PH  (0x04 << CLK_CTRL_AUXSRC_Pos)
+#define CLK_CTRL_AUXSRC_Val_XOSC_CLKSRC     (0x05 << CLK_CTRL_AUXSRC_Pos)
+#define CLK_CTRL_AUXSRC_Val_CLK_SYS         (0x06 << CLK_CTRL_AUXSRC_Pos)
+#define CLK_CTRL_AUXSRC_Val_CLK_USB         (0x07 << CLK_CTRL_AUXSRC_Pos)
+#define CLK_CTRL_AUXSRC_Val_CLK_ADC         (0x08 << CLK_CTRL_AUXSRC_Pos)
+#define CLK_CTRL_AUXSRC_Val_CLK_RTC         (0x09 << CLK_CTRL_AUXSRC_Pos)
+#define CLK_CTRL_AUXSRC_Val_CLK_REF         (0x0a << CLK_CTRL_AUXSRC_Pos)
 
 // Selects the clock source glitchlessly, can be changed on-the-fly. Only clk_ref and clk_sys have a glitchless mux
-#define CLK_CTRL_SRC1           _BIT(1)
-#define CLK_CTRL_SRC0           _BIT(0)
-#define CLK_CTRL_SRC_LSB        0
-#define CLK_CTRL_SRC_MASK       (CLK_CTRL_SRC1 | CLK_CTRL_SRC0)
-#define CLK_CTRL_SRC_VAL_ROSC_CLKSRC_PH     (0x0 << CLK_CTRL_SRC_LSB)    // clk_ref
-#define CLK_CTRL_SRC_VAL_CLKSRC_CLK_REF_AUX (0x1 << CLK_CTRL_SRC_LSB)    // clk_ref
-#define CLK_CTRL_SRC_VAL_XOSC_CLKSRC        (0x2 << CLK_CTRL_SRC_LSB)    // clk_ref
-#define CLK_CTRL_SRC_VAL_CLK_REF            (0x0 << CLK_CTRL_SRC_LSB)    // clk_sys
-#define CLK_CTRL_SRC_VAL_CLKSRC_CLK_SYS_AUX (0x1 << CLK_CTRL_SRC_LSB)    // clk_sys
+#define CLK_CTRL_SRC_Pos        0
+#define CLK_CTRL_SRC_Msk        0x00000003
+#define CLK_CTRL_SRC_Val_ROSC_CLKSRC_PH     (0x0 << CLK_CTRL_SRC_Pos)    // clk_ref
+#define CLK_CTRL_SRC_Val_CLKSRC_CLK_REF_AUX (0x1 << CLK_CTRL_SRC_Pos)    // clk_ref
+#define CLK_CTRL_SRC_Val_XOSC_CLKSRC        (0x2 << CLK_CTRL_SRC_Pos)    // clk_ref
+#define CLK_CTRL_SRC_Val_CLK_REF            (0x0 << CLK_CTRL_SRC_Pos)    // clk_sys
+#define CLK_CTRL_SRC_Val_CLKSRC_CLK_SYS_AUX (0x1 << CLK_CTRL_SRC_Pos)    // clk_sys
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -149,12 +141,12 @@ typedef struct {
 
 // Integer component of the divisor, 0 → divide by 2^16
 // CAUTION: clk_ref, clk_usb and clk_adc only implement INT[9:8] and no FRAC (divide by 1 - 4), clk_peri has no divider
-#define CLK_DIV_INT_LSB       8
-#define CLK_DIV_INT_MASK      0xffffff00
+#define CLK_DIV_INT_Pos       8
+#define CLK_DIV_INT_Msk       0xffffff00
 
 // Fractional component of the divisor
-#define CLK_DIV_FRAC_LSB       0
-#define CLK_DIV_FRAC_MASK      0x000000ff
+#define CLK_DIV_FRAC_Pos       0
+#define CLK_DIV_FRAC_Msk       0x000000ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -164,8 +156,8 @@ typedef struct {
 #define CLK_SYS_RESUS_CTRL_ENABLE   _BIT( 8)        // Enable resus
 
 // This is expressed as a number of clk_ref cycles and must be >= 2x clk_ref_freq/min_clk_tst_freq
-#define CLK_SYS_RESUS_CTRL_TIMEOUT_LSB      0
-#define CLK_SYS_RESUS_CTRL_TIMEOUT_MASK     0x000000ff
+#define CLK_SYS_RESUS_CTRL_TIMEOUT_Pos      0
+#define CLK_SYS_RESUS_CTRL_TIMEOUT_Msk      0x000000ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -176,50 +168,50 @@ typedef struct {
 
 // CLOCKS: FC0_REF_KHZ register
 // Reference clock frequency in kHz
-#define FC0_REF_KHZ_LSB         0
-#define FC0_REF_KHZ_MASK        0x000fffff
+#define FC0_REF_KHZ_Pos         0
+#define FC0_REF_KHZ_Msk         0x000fffff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // CLOCKS: FC0_MIN_KHZ and FC0_MAX_KHZ registers
 // Minimum / maximum pass frequency in kHz. This is optional. Set MIN to 0 and MAX to 0x1ffffff if you are not using the pass/fail flags
-#define FC0_MIN_MAX_KHZ_LSB     0
-#define FC0_MIN_MAX_KHZ_MASK    0x01ffffff
+#define FC0_MIN_MAX_KHZ_Pos     0
+#define FC0_MIN_MAX_KHZ_Msk     0x01ffffff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // CLOCKS: FC0_DELAY register
 // Delays the start of frequency counting to allow the mux to settle. Delay is measured in multiples of the reference clock period
-#define FC0_DELAY_LSB           0
-#define FC0_DELAY_MASK          0x00000007
+#define FC0_DELAY_Pos           0
+#define FC0_DELAY_Msk           0x00000007
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // CLOCKS: FC0_INTERVAL register
 // The test interval is 0.98us * 2**interval, but let's call it 1us * 2**interval. The default gives a test interval of 250us
-#define FC0_INTERVAL_LSB        0
-#define FC0_INTERVAL_MASK       0x0000000f
+#define FC0_INTERVAL_Pos        0
+#define FC0_INTERVAL_Msk        0x0000000f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // CLOCKS: FC0_SRC register
 // Clock sent to frequency counter, set to 0 when not required Writing to this register initiates the frequency count
-#define FC0_SRC_LSB                             0
-#define FC0_SRC_MASK                            0x000000ff
-#define FC0_SRC_VAL_NULL                        (0x00)
-#define FC0_SRC_VAL_PLL_SYS_CLKSRC_PRIMARY      (0x01)
-#define FC0_SRC_VAL_PLL_USB_CLKSRC_PRIMARY      (0x02)
-#define FC0_SRC_VAL_ROSC_CLKSRC                 (0x03)
-#define FC0_SRC_VAL_ROSC_CLKSRC_PH              (0x04)
-#define FC0_SRC_VAL_XOSC_CLKSRC                 (0x05)
-#define FC0_SRC_VAL_CLKSRC_GPIN0                (0x06)
-#define FC0_SRC_VAL_CLKSRC_GPIN1                (0x07)
-#define FC0_SRC_VAL_CLK_REF                     (0x08)
-#define FC0_SRC_VAL_CLK_SYS                     (0x09)
-#define FC0_SRC_VAL_CLK_PERI                    (0x0a)
-#define FC0_SRC_VAL_CLK_USB                     (0x0b)
-#define FC0_SRC_VAL_CLK_ADC                     (0x0c)
-#define FC0_SRC_VAL_CLK_RTC                     (0x0d)
+#define FC0_SRC_Pos                             0
+#define FC0_SRC_Msk                             0x000000ff
+#define FC0_SRC_Val_NULL                        (0x00)
+#define FC0_SRC_Val_PLL_SYS_CLKSRC_PRIMARY      (0x01)
+#define FC0_SRC_Val_PLL_USB_CLKSRC_PRIMARY      (0x02)
+#define FC0_SRC_Val_ROSC_CLKSRC                 (0x03)
+#define FC0_SRC_Val_ROSC_CLKSRC_PH              (0x04)
+#define FC0_SRC_Val_XOSC_CLKSRC                 (0x05)
+#define FC0_SRC_Val_CLKSRC_GPIN0                (0x06)
+#define FC0_SRC_Val_CLKSRC_GPIN1                (0x07)
+#define FC0_SRC_Val_CLK_REF                     (0x08)
+#define FC0_SRC_Val_CLK_SYS                     (0x09)
+#define FC0_SRC_Val_CLK_PERI                    (0x0a)
+#define FC0_SRC_Val_CLK_USB                     (0x0b)
+#define FC0_SRC_Val_CLK_ADC                     (0x0c)
+#define FC0_SRC_Val_CLK_RTC                     (0x0d)
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -238,12 +230,12 @@ typedef struct {
 
 // CLOCKS: FC0_RESULT register
 // Result of frequency measurement, only valid when status_done=1
-#define FC0_RESULT_KHZ_LSB      5
-#define FC0_RESULT_KHZ_MASK     0x3fffffe0
+#define FC0_RESULT_KHZ_Pos      5
+#define FC0_RESULT_KHZ_Msk      0x3fffffe0
 
 // fractional part of the result (technical assumption: [1/32 kHz], 5 bit fraction below KHZ)
-#define FC0_RESULT_FRAC_LSB     0
-#define FC0_RESULT_FRAC_MASK    0x0000001f
+#define FC0_RESULT_FRAC_Pos     0
+#define FC0_RESULT_FRAC_Msk     0x0000001f
 
 //================================================================================================================================================================
 

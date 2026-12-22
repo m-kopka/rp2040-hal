@@ -40,8 +40,8 @@ typedef struct {
 // RTC: CLKDIV_M1 register
 // Divider minus 1 for the 1 second counter. Safe to change the value when RTC is not enabled
 
-#define RTC_CLKDIV_M1_VAL_LSB     0
-#define RTC_CLKDIV_M1_VAL_MASK    0x0000ffff
+#define RTC_CLKDIV_M1_VAL_Pos     0
+#define RTC_CLKDIV_M1_VAL_Msk     0x0000ffff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -49,16 +49,16 @@ typedef struct {
 // RTC setup register 0
 
 // Year
-#define RTC_SETUP_0_YEAR_LSB     12
-#define RTC_SETUP_0_YEAR_MASK    0x00fff000
+#define RTC_SETUP_0_YEAR_Pos     12
+#define RTC_SETUP_0_YEAR_Msk     0x00fff000
 
 // Month (1..12)
-#define RTC_SETUP_0_MONTH_LSB     8
-#define RTC_SETUP_0_MONTH_MASK    0x00000f00
+#define RTC_SETUP_0_MONTH_Pos     8
+#define RTC_SETUP_0_MONTH_Msk     0x00000f00
 
 // Day of the month (1..31)
-#define RTC_SETUP_0_DAY_LSB     0
-#define RTC_SETUP_0_DAY_MASK    0x0000001f
+#define RTC_SETUP_0_DAY_Pos     0
+#define RTC_SETUP_0_DAY_Msk     0x0000001f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -66,20 +66,20 @@ typedef struct {
 // RTC setup register 1
 
 // Day of the week: 1-Monday...0-Sunday ISO 8601 mod 7
-#define RTC_SETUP_1_DOTW_LSB     24
-#define RTC_SETUP_1_DOTW_MASK    0x07000000
+#define RTC_SETUP_1_DOTW_Pos     24
+#define RTC_SETUP_1_DOTW_Msk     0x07000000
 
 // Hours
-#define RTC_SETUP_1_HOUR_LSB     16
-#define RTC_SETUP_1_HOUR_MASK    0x001f0000
+#define RTC_SETUP_1_HOUR_Pos     16
+#define RTC_SETUP_1_HOUR_Msk     0x001f0000
 
 // Minutes
-#define RTC_SETUP_1_MIN_LSB     8
-#define RTC_SETUP_1_MIN_MASK    0x00003f00
+#define RTC_SETUP_1_MIN_Pos     8
+#define RTC_SETUP_1_MIN_Msk     0x00003f00
 
 // Seconds
-#define RTC_SETUP_1_SEC_LSB     0
-#define RTC_SETUP_1_SEC_MASK    0x0000003f
+#define RTC_SETUP_1_SEC_Pos     0
+#define RTC_SETUP_1_SEC_Msk     0x0000003f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -103,16 +103,16 @@ typedef struct {
 #define RTC_IRQ_SETUP_0_DAY_ENA         _BIT(24)    // Enable day matching
 
 // Year
-#define RTC_IRQ_SETUP_0_YEAR_LSB     12
-#define RTC_IRQ_SETUP_0_YEAR_MASK    0x00fff000
+#define RTC_IRQ_SETUP_0_YEAR_Pos     12
+#define RTC_IRQ_SETUP_0_YEAR_Msk     0x00fff000
 
 // Month (1..12)
-#define RTC_IRQ_SETUP_0_MONTH_LSB     8
-#define RTC_IRQ_SETUP_0_MONTH_MASK    0x00000f00
+#define RTC_IRQ_SETUP_0_MONTH_Pos     8
+#define RTC_IRQ_SETUP_0_MONTH_Msk     0x00000f00
 
 // Day of the month (1..31)
-#define RTC_IRQ_SETUP_0_DAY_LSB     0
-#define RTC_IRQ_SETUP_0_DAY_MASK    0x0000001f
+#define RTC_IRQ_SETUP_0_DAY_Pos     0
+#define RTC_IRQ_SETUP_0_DAY_Msk     0x0000001f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -125,20 +125,20 @@ typedef struct {
 #define RTC_IRQ_SETUP_1_SEC_ENA     _BIT(28)    // Enable second matching
 
 // Day of the week
-#define RTC_IRQ_SETUP_1_DOTW_LSB     24
-#define RTC_IRQ_SETUP_1_DOTW_MASK    0x07000000
+#define RTC_IRQ_SETUP_1_DOTW_Pos     24
+#define RTC_IRQ_SETUP_1_DOTW_Msk     0x07000000
 
 // Hours
-#define RTC_IRQ_SETUP_1_HOUR_LSB     16
-#define RTC_IRQ_SETUP_1_HOUR_MASK    0x001f0000
+#define RTC_IRQ_SETUP_1_HOUR_Pos     16
+#define RTC_IRQ_SETUP_1_HOUR_Msk     0x001f0000
 
 // Minutes
-#define RTC_IRQ_SETUP_1_MIN_LSB     8
-#define RTC_IRQ_SETUP_1_MIN_MASK    0x00003f00
+#define RTC_IRQ_SETUP_1_MIN_Pos     8
+#define RTC_IRQ_SETUP_1_MIN_Msk     0x00003f00
 
 // Seconds
-#define RTC_IRQ_SETUP_1_SEC_LSB     0
-#define RTC_IRQ_SETUP_1_SEC_MASK    0x0000003f
+#define RTC_IRQ_SETUP_1_SEC_Pos     0
+#define RTC_IRQ_SETUP_1_SEC_Msk     0x0000003f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -146,16 +146,16 @@ typedef struct {
 // RTC register 1 (current date). Latched when RTC_0 is read
 
 // Year
-#define RTC_RTC_1_YEAR_LSB     12
-#define RTC_RTC_1_YEAR_MASK    0x00fff000
+#define RTC_RTC_1_YEAR_Pos     12
+#define RTC_RTC_1_YEAR_Msk     0x00fff000
 
 // Month (1..12)
-#define RTC_RTC_1_MONTH_LSB     8
-#define RTC_RTC_1_MONTH_MASK    0x00000f00
+#define RTC_RTC_1_MONTH_Pos     8
+#define RTC_RTC_1_MONTH_Msk     0x00000f00
 
 // Day of the month (1..31)
-#define RTC_RTC_1_DAY_LSB     0
-#define RTC_RTC_1_DAY_MASK    0x0000001f
+#define RTC_RTC_1_DAY_Pos     0
+#define RTC_RTC_1_DAY_Msk     0x0000001f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -163,20 +163,20 @@ typedef struct {
 // RTC register 0 (current time). Read this before RTC_1!
 
 // Day of the week
-#define RTC_RTC_0_DOTW_LSB     24
-#define RTC_RTC_0_DOTW_MASK    0x07000000
+#define RTC_RTC_0_DOTW_Pos     24
+#define RTC_RTC_0_DOTW_Msk     0x07000000
 
 // Hours
-#define RTC_RTC_0_HOUR_LSB     16
-#define RTC_RTC_0_HOUR_MASK    0x001f0000
+#define RTC_RTC_0_HOUR_Pos     16
+#define RTC_RTC_0_HOUR_Msk     0x001f0000
 
 // Minutes
-#define RTC_RTC_0_MIN_LSB     8
-#define RTC_RTC_0_MIN_MASK    0x00003f00
+#define RTC_RTC_0_MIN_Pos     8
+#define RTC_RTC_0_MIN_Msk     0x00003f00
 
 // Seconds
-#define RTC_RTC_0_SEC_LSB     0
-#define RTC_RTC_0_SEC_MASK    0x0000003f
+#define RTC_RTC_0_SEC_Pos     0
+#define RTC_RTC_0_SEC_Msk     0x0000003f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 

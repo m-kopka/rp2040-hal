@@ -47,12 +47,12 @@ typedef struct {
 #define PWM_CSR_PH_RET          _BIT(6)     // Retard the phase of the counter by 1 count, while it is running
 
 // clock divider mode
-#define PWM_CSR_DIVMODE_LSB         4
-#define PWM_CSR_DIVMODE_MASK        0x00000030
-#define PWM_CSR_DIVMODE_VAL_DIV     (0x0 << PWM_CSR_DIVMODE_LSB)    // Free-running counting at rate dictated by fractional divider
-#define PWM_CSR_DIVMODE_VAL_LEVEL   (0x1 << PWM_CSR_DIVMODE_LSB)    // Fractional divider operation is gated by the PWM B pin
-#define PWM_CSR_DIVMODE_VAL_RISE    (0x2 << PWM_CSR_DIVMODE_LSB)    // Counter advances with each rising edge of the PWM B pin
-#define PWM_CSR_DIVMODE_VAL_FALL    (0x3 << PWM_CSR_DIVMODE_LSB)    // Counter advances with each falling edge of the PWM B pin
+#define PWM_CSR_DIVMODE_Pos         4
+#define PWM_CSR_DIVMODE_Msk         0x00000030
+#define PWM_CSR_DIVMODE_Val_DIV     (0x0 << PWM_CSR_DIVMODE_Pos)    // Free-running counting at rate dictated by fractional divider
+#define PWM_CSR_DIVMODE_Val_LEVEL   (0x1 << PWM_CSR_DIVMODE_Pos)    // Fractional divider operation is gated by the PWM B pin
+#define PWM_CSR_DIVMODE_Val_RISE    (0x2 << PWM_CSR_DIVMODE_Pos)    // Counter advances with each rising edge of the PWM B pin
+#define PWM_CSR_DIVMODE_Val_FALL    (0x3 << PWM_CSR_DIVMODE_Pos)    // Counter advances with each falling edge of the PWM B pin
 
 #define PWM_CSR_B_INV           _BIT(3)     // Invert output B
 #define PWM_CSR_A_INV           _BIT(2)     // Invert output A
@@ -63,35 +63,35 @@ typedef struct {
 
 // PWM: DIV register
 // INT and FRAC form a fixed-point fractional number. Counting rate is system clock frequency divided by this number.
-#define PWM_DIV_INT_LSB     4
-#define PWM_DIV_INT_MASK    0x00000ff0
+#define PWM_DIV_INT_Pos     4
+#define PWM_DIV_INT_Msk     0x00000ff0
 
-#define PWM_DIV_FRAC_LSB    0
-#define PWM_DIV_FRAC_MASK   0x0000000f
+#define PWM_DIV_FRAC_Pos    0
+#define PWM_DIV_FRAC_Msk    0x0000000f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // PWM: CTR register
 // Direct access to the PWM counter
-#define PWM_CTR_LSB         0
-#define PWM_CTR_MASK        0x0000ffff
+#define PWM_CTR_Pos         0
+#define PWM_CTR_Msk         0x0000ffff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // PWM: CC register
 // Counter compare values
-#define PWM_CC_B_LSB        16
-#define PWM_CC_B_MASK       0xffff0000
+#define PWM_CC_B_Pos        16
+#define PWM_CC_B_Msk        0xffff0000
 
-#define PWM_CC_A_LSB        0
-#define PWM_CC_A_MASK       0x0000ffff
+#define PWM_CC_A_Pos        0
+#define PWM_CC_A_Msk        0x0000ffff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // PWM: TOP register
 // Counter wrap value
-#define PWM_TOP_LSB         0
-#define PWM_TOP_MASK        0x0000ffff
+#define PWM_TOP_Pos         0
+#define PWM_TOP_Msk         0x0000ffff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 

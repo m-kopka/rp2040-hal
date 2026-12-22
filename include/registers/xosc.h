@@ -39,15 +39,15 @@ typedef struct {
  * The 12-bit code is intended to give some protection against accidental writes. An invalid setting will enable the oscillator.
  * 0xd1e → DISABLE 0xfab → ENABLE
 */ 
-#define XOSC_CTRL_ENABLE_LSB                12
-#define XOSC_CTRL_ENABLE_MASK               0x00fff000
-#define XOSC_CTRL_ENABLE_VALUE_DISABLE      0xd1e
-#define XOSC_CTRL_ENABLE_VALUE_ENABLE       0xfab
+#define XOSC_CTRL_ENABLE_Pos                12
+#define XOSC_CTRL_ENABLE_Msk                0x00fff000
+#define XOSC_CTRL_ENABLE_Val_DISABLE        (0xd1e << XOSC_CTRL_ENABLE_Pos)
+#define XOSC_CTRL_ENABLE_Val_ENABLE         (0xfab << XOSC_CTRL_ENABLE_Pos)
 
 // Frequency range. This resets to 0xAA0 and cannot be changed.
-#define XOSC_CTRL_FREQ_RANGE_LSB                0
-#define XOSC_CTRL_FREQ_RANGE_MASK               0x00000fff
-#define XOSC_CTRL_FREQ_RANGE_VALUE_1_15_MHZ     0xaa0
+#define XOSC_CTRL_FREQ_RANGE_Pos                0
+#define XOSC_CTRL_FREQ_RANGE_Msk                0x00000fff
+#define XOSC_CTRL_FREQ_RANGE_Val_1_15_MHZ       (0xaa0 << XOSC_CTRL_FREQ_RANGE_Pos)
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -58,15 +58,15 @@ typedef struct {
 #define XOSC_STATUS_ENABLED     _BIT(12)    // Oscillator is enabled but not necessarily running and stable, resets to 0
 
 // The current frequency range setting, always reads 0 0x0 → 1_15MHZ
-#define XOSC_STATUS_FREQ_RANGE_LSB      0
-#define XOSC_STATUS_FREQ_RANGE_MASK     0x00000003
+#define XOSC_STATUS_FREQ_RANGE_Pos      0
+#define XOSC_STATUS_FREQ_RANGE_Msk      0x00000003
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // XOSC: DORMANT register
 // Crystal Oscillator pause control
-#define XOSC_DORMANT_VALUE_DORMANT      0x636f6d61
-#define XOSC_DORMANT_VALUE_WAKE         0x77616b65
+#define XOSC_DORMANT_Val_DORMANT        0x636f6d61
+#define XOSC_DORMANT_Val_WAKE           0x77616b65
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -75,15 +75,15 @@ typedef struct {
 #define XOSC_STARTUP_X4        _BIT(20)     // Multiplies the startup_delay by 4. This is of little value to the user given that the delay can be programmed directly
 
 // in multiples of 256*xtal_period. The reset value of 0xc4 corresponds to approx 50 000 cycles.
-#define XOSC_STARTUP_DELAY_LSB      0
-#define XOSC_STARTUP_DELAY_MASK     0x00003fff
+#define XOSC_STARTUP_DELAY_Pos      0
+#define XOSC_STARTUP_DELAY_Msk      0x00003fff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // XOSC: COUNT register
 // A down counter running at the XOSC frequency which counts to zero and stops. To start the counter write a non-zero value. Can be used for short software pauses when setting up time sensitive hardware.
-#define XOSC_COUNT_LSB      0
-#define XOSC_COUNT_MASK     0x000000ff
+#define XOSC_COUNT_Pos      0
+#define XOSC_COUNT_Msk      0x000000ff
 
 //================================================================================================================================================================
 

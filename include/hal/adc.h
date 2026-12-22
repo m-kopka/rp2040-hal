@@ -39,7 +39,7 @@ static inline void adc_init() {
 // reads a sample from the specified ADC channel, waits for the result, then returns it
 static volatile uint32_t adc_read(enum adc_channel_t channel) {
 
-    write_masked(ADC->CS, channel, ADC_CS_AINSEL_MASK, ADC_CS_AINSEL_LSB);
+    write_field(ADC->CS, channel, ADC_CS_AINSEL);
 
 	set_bits(ADC->CS, ADC_CS_START_ONCE);
 	while(bit_is_clear(ADC->CS, ADC_CS_READY));

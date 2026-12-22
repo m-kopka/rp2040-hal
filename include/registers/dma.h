@@ -70,12 +70,12 @@ typedef struct {
 //==== REGISTER BIT DEFINITIONS ==================================================================================================================================
 
 // DMA channel registers: READ_ADDR and WRITE_ADDR
-#define DMA_ADDR_LSB                 0
-#define DMA_ADDR_MASK                0xffffffff
+#define DMA_ADDR_Pos                 0
+#define DMA_ADDR_Msk                 0xffffffff
 
 // DMA channel register: TRANS_COUNT
-#define DMA_TRANS_COUNT_LSB          0
-#define DMA_TRANS_COUNT_MASK         0xffffffff
+#define DMA_TRANS_COUNT_Pos          0
+#define DMA_TRANS_COUNT_Msk          0xffffffff
 
 // DMA channel register: CTRL_TRIG and CTRL aliases
 #define DMA_CTRL_AHB_ERROR           _BIT(31)   // Logical OR of READ_ERROR and WRITE_ERROR (read-only)
@@ -86,67 +86,67 @@ typedef struct {
 #define DMA_CTRL_BSWAP                _BIT(22)   // Byte-swap each transfer before writing
 #define DMA_CTRL_IRQ_QUIET            _BIT(21)   // Suppress block-completion IRQs in quiet mode
 
-#define DMA_CTRL_TREQ_SEL_LSB         15
-#define DMA_CTRL_TREQ_SEL_MASK        0x001f8000
-#define DMA_CTRL_TREQ_SEL_VAL_DREQ0   (0x00 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PIO0_TX0 (0x00 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PIO0_TX1 (0x01 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PIO0_TX2 (0x02 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PIO0_TX3 (0x03 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PIO0_RX0 (0x04 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PIO0_RX1 (0x05 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PIO0_RX2 (0x06 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PIO0_RX3 (0x07 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PIO1_TX0 (0x08 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PIO1_TX1 (0x09 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PIO1_TX2 (0x0a << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PIO1_TX3 (0x0b << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PIO1_RX0 (0x0c << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PIO1_RX1 (0x0d << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PIO1_RX2 (0x0e << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PIO1_RX3 (0x0f << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_SPI0_TX  (0x10 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_SPI0_RX  (0x11 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_SPI1_TX  (0x12 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_SPI1_RX  (0x13 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_UART0_TX (0x14 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_UART0_RX (0x15 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_UART1_TX (0x16 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_UART1_RX (0x17 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PWM_WRAP0 (0x18 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PWM_WRAP1 (0x19 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PWM_WRAP2 (0x1a << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PWM_WRAP3 (0x1b << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PWM_WRAP4 (0x1c << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PWM_WRAP5 (0x1d << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PWM_WRAP6 (0x1e << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PWM_WRAP7 (0x1f << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_I2C0_TX  (0x20 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_I2C0_RX  (0x21 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_I2C1_TX  (0x22 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_I2C1_RX  (0x23 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_ADC      (0x24 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_XIP_STREAM (0x25 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_XIP_SSITX (0x26 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_XIP_SSIRX (0x27 << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_TIMER0  (0x3b << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_TIMER1  (0x3c << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_TIMER2  (0x3d << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_TIMER3  (0x3e << DMA_CTRL_TREQ_SEL_LSB)
-#define DMA_CTRL_TREQ_SEL_VAL_PERMANENT (0x3f << DMA_CTRL_TREQ_SEL_LSB)
+#define DMA_CTRL_TREQ_SEL_Pos         15
+#define DMA_CTRL_TREQ_SEL_Msk         0x001f8000
+#define DMA_CTRL_TREQ_SEL_Val_DREQ0   (0x00 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PIO0_TX0 (0x00 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PIO0_TX1 (0x01 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PIO0_TX2 (0x02 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PIO0_TX3 (0x03 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PIO0_RX0 (0x04 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PIO0_RX1 (0x05 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PIO0_RX2 (0x06 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PIO0_RX3 (0x07 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PIO1_TX0 (0x08 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PIO1_TX1 (0x09 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PIO1_TX2 (0x0a << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PIO1_TX3 (0x0b << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PIO1_RX0 (0x0c << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PIO1_RX1 (0x0d << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PIO1_RX2 (0x0e << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PIO1_RX3 (0x0f << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_SPI0_TX  (0x10 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_SPI0_RX  (0x11 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_SPI1_TX  (0x12 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_SPI1_RX  (0x13 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_UART0_TX (0x14 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_UART0_RX (0x15 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_UART1_TX (0x16 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_UART1_RX (0x17 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PWM_WRAP0 (0x18 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PWM_WRAP1 (0x19 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PWM_WRAP2 (0x1a << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PWM_WRAP3 (0x1b << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PWM_WRAP4 (0x1c << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PWM_WRAP5 (0x1d << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PWM_WRAP6 (0x1e << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PWM_WRAP7 (0x1f << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_I2C0_TX  (0x20 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_I2C0_RX  (0x21 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_I2C1_TX  (0x22 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_I2C1_RX  (0x23 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_ADC      (0x24 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_XIP_STREAM (0x25 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_XIP_SSITX (0x26 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_XIP_SSIRX (0x27 << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_TIMER0  (0x3b << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_TIMER1  (0x3c << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_TIMER2  (0x3d << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_TIMER3  (0x3e << DMA_CTRL_TREQ_SEL_Pos)
+#define DMA_CTRL_TREQ_SEL_Val_PERMANENT (0x3f << DMA_CTRL_TREQ_SEL_Pos)
 
-#define DMA_CTRL_CHAIN_TO_LSB         11
-#define DMA_CTRL_CHAIN_TO_MASK        0x00007800
+#define DMA_CTRL_CHAIN_TO_Pos         11
+#define DMA_CTRL_CHAIN_TO_Msk         0x00007800
 #define DMA_CTRL_RING_SEL             _BIT(10)   // 0: wrap read address, 1: wrap write address
-#define DMA_CTRL_RING_SIZE_LSB        6
-#define DMA_CTRL_RING_SIZE_MASK       0x000003c0
+#define DMA_CTRL_RING_SIZE_Pos        6
+#define DMA_CTRL_RING_SIZE_Msk        0x000003c0
 #define DMA_CTRL_INCR_WRITE           _BIT(5)    // Increment write address after each transfer
 #define DMA_CTRL_INCR_READ            _BIT(4)    // Increment read address after each transfer
-#define DMA_CTRL_DATA_SIZE_LSB        2
-#define DMA_CTRL_DATA_SIZE_MASK       0x0000000c
-#define DMA_CTRL_DATA_SIZE_VAL_BYTE   (0x0 << DMA_CTRL_DATA_SIZE_LSB)
-#define DMA_CTRL_DATA_SIZE_VAL_HALFWORD (0x1 << DMA_CTRL_DATA_SIZE_LSB)
-#define DMA_CTRL_DATA_SIZE_VAL_WORD   (0x2 << DMA_CTRL_DATA_SIZE_LSB)
+#define DMA_CTRL_DATA_SIZE_Pos        2
+#define DMA_CTRL_DATA_SIZE_Msk        0x0000000c
+#define DMA_CTRL_DATA_SIZE_Val_BYTE   (0x0 << DMA_CTRL_DATA_SIZE_Pos)
+#define DMA_CTRL_DATA_SIZE_Val_HALFWORD (0x1 << DMA_CTRL_DATA_SIZE_Pos)
+#define DMA_CTRL_DATA_SIZE_Val_WORD   (0x2 << DMA_CTRL_DATA_SIZE_Pos)
 #define DMA_CTRL_HIGH_PRIORITY        _BIT(1)    // Give this channel higher bus priority
 #define DMA_CTRL_EN                   _BIT(0)    // Enable channel
 
@@ -167,57 +167,58 @@ typedef struct {
 #define DMA_INT_CH13                  _BIT(13)   // Reserved/unimplemented on RP2040
 #define DMA_INT_CH14                  _BIT(14)   // Reserved/unimplemented on RP2040
 #define DMA_INT_CH15                  _BIT(15)   // Reserved/unimplemented on RP2040
-#define DMA_INT_MASK                  0x0000ffff
+#define DMA_INT_Pos                   0
+#define DMA_INT_Msk                   0x0000ffff
 
 // DMA: TIMER0, TIMER1, TIMER2 and TIMER3 registers
-#define DMA_TIMER_X_LSB               16
-#define DMA_TIMER_X_MASK              0xffff0000
-#define DMA_TIMER_Y_LSB               0
-#define DMA_TIMER_Y_MASK              0x0000ffff
+#define DMA_TIMER_X_Pos               16
+#define DMA_TIMER_X_Msk               0xffff0000
+#define DMA_TIMER_Y_Pos               0
+#define DMA_TIMER_Y_Msk               0x0000ffff
 
 // DMA: MULTI_CHAN_TRIGGER register
-#define DMA_MULTI_CHAN_TRIGGER_LSB    0
-#define DMA_MULTI_CHAN_TRIGGER_MASK   0x0000ffff
+#define DMA_MULTI_CHAN_TRIGGER_Pos    0
+#define DMA_MULTI_CHAN_TRIGGER_Msk    0x0000ffff
 
 // DMA: SNIFF_CTRL register
 #define DMA_SNIFF_CTRL_OUT_INV        _BIT(11)   // Invert the result when read
 #define DMA_SNIFF_CTRL_OUT_REV        _BIT(10)   // Reverse the result bits when read
 #define DMA_SNIFF_CTRL_BSWAP          _BIT(9)    // Byte-swap data before checksum calculation
-#define DMA_SNIFF_CTRL_CALC_LSB       5
-#define DMA_SNIFF_CTRL_CALC_MASK      0x000001e0
-#define DMA_SNIFF_CTRL_CALC_VAL_CRC32 (0x0 << DMA_SNIFF_CTRL_CALC_LSB)
-#define DMA_SNIFF_CTRL_CALC_VAL_CRC32R (0x1 << DMA_SNIFF_CTRL_CALC_LSB)
-#define DMA_SNIFF_CTRL_CALC_VAL_CRC16 (0x2 << DMA_SNIFF_CTRL_CALC_LSB)
-#define DMA_SNIFF_CTRL_CALC_VAL_CRC16R (0x3 << DMA_SNIFF_CTRL_CALC_LSB)
-#define DMA_SNIFF_CTRL_CALC_VAL_PARITY (0xe << DMA_SNIFF_CTRL_CALC_LSB)
-#define DMA_SNIFF_CTRL_CALC_VAL_CHECKSUM (0xf << DMA_SNIFF_CTRL_CALC_LSB)
-#define DMA_SNIFF_CTRL_DMACH_LSB      1
-#define DMA_SNIFF_CTRL_DMACH_MASK     0x0000001e
+#define DMA_SNIFF_CTRL_CALC_Pos       5
+#define DMA_SNIFF_CTRL_CALC_Msk       0x000001e0
+#define DMA_SNIFF_CTRL_CALC_Val_CRC32 (0x0 << DMA_SNIFF_CTRL_CALC_Pos)
+#define DMA_SNIFF_CTRL_CALC_Val_CRC32R (0x1 << DMA_SNIFF_CTRL_CALC_Pos)
+#define DMA_SNIFF_CTRL_CALC_Val_CRC16 (0x2 << DMA_SNIFF_CTRL_CALC_Pos)
+#define DMA_SNIFF_CTRL_CALC_Val_CRC16R (0x3 << DMA_SNIFF_CTRL_CALC_Pos)
+#define DMA_SNIFF_CTRL_CALC_Val_PARITY (0xe << DMA_SNIFF_CTRL_CALC_Pos)
+#define DMA_SNIFF_CTRL_CALC_Val_CHECKSUM (0xf << DMA_SNIFF_CTRL_CALC_Pos)
+#define DMA_SNIFF_CTRL_DMACH_Pos      1
+#define DMA_SNIFF_CTRL_DMACH_Msk      0x0000001e
 #define DMA_SNIFF_CTRL_EN             _BIT(0)    // Enable sniffer
 
 // DMA: SNIFF_DATA register
-#define DMA_SNIFF_DATA_LSB            0
-#define DMA_SNIFF_DATA_MASK           0xffffffff
+#define DMA_SNIFF_DATA_Pos            0
+#define DMA_SNIFF_DATA_Msk            0xffffffff
 
 // DMA: FIFO_LEVELS register (read-only)
-#define DMA_FIFO_LEVELS_RAF_LVL_LSB   16
-#define DMA_FIFO_LEVELS_RAF_LVL_MASK  0x00ff0000
-#define DMA_FIFO_LEVELS_WAF_LVL_LSB   8
-#define DMA_FIFO_LEVELS_WAF_LVL_MASK  0x0000ff00
-#define DMA_FIFO_LEVELS_TDF_LVL_LSB   0
-#define DMA_FIFO_LEVELS_TDF_LVL_MASK  0x000000ff
+#define DMA_FIFO_LEVELS_RAF_LVL_Pos   16
+#define DMA_FIFO_LEVELS_RAF_LVL_Msk   0x00ff0000
+#define DMA_FIFO_LEVELS_WAF_LVL_Pos   8
+#define DMA_FIFO_LEVELS_WAF_LVL_Msk   0x0000ff00
+#define DMA_FIFO_LEVELS_TDF_LVL_Pos   0
+#define DMA_FIFO_LEVELS_TDF_LVL_Msk   0x000000ff
 
 // DMA: CHAN_ABORT register
-#define DMA_CHAN_ABORT_LSB            0
-#define DMA_CHAN_ABORT_MASK           0x0000ffff
+#define DMA_CHAN_ABORT_Pos            0
+#define DMA_CHAN_ABORT_Msk            0x0000ffff
 
 // DMA: N_CHANNELS register (read-only)
-#define DMA_N_CHANNELS_LSB            0
-#define DMA_N_CHANNELS_MASK           0x0000001f
+#define DMA_N_CHANNELS_Pos            0
+#define DMA_N_CHANNELS_Msk            0x0000001f
 
 // DMA channel debug register: DBG_CTDREQ
-#define DMA_DBG_CTDREQ_LSB            0
-#define DMA_DBG_CTDREQ_MASK           0x0000003f
+#define DMA_DBG_CTDREQ_Pos            0
+#define DMA_DBG_CTDREQ_Msk            0x0000003f
 
 //================================================================================================================================================================
 

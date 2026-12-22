@@ -86,7 +86,8 @@ typedef struct {
 
 // SIO: GPIO_IN, GPIO_OUT, GPIO_OE registers and their SET / CLR / XOR aliases
 // one bit per GPIO (bit n → GPIO n)
-#define SIO_GPIO_MASK           0x3fffffff      // GPIO0 - GPIO29
+#define SIO_GPIO_Pos            0
+#define SIO_GPIO_Msk            0x3fffffff      // GPIO0 - GPIO29
 
 // SIO: GPIO_HI_IN, GPIO_HI_OUT, GPIO_HI_OE registers and their SET / CLR / XOR aliases
 // one bit per QSPI pin
@@ -96,7 +97,8 @@ typedef struct {
 #define SIO_GPIO_HI_SD1         _BIT(3)
 #define SIO_GPIO_HI_SD2         _BIT(4)
 #define SIO_GPIO_HI_SD3         _BIT(5)
-#define SIO_GPIO_HI_MASK        0x0000003f
+#define SIO_GPIO_HI_Pos         0
+#define SIO_GPIO_HI_Msk         0x0000003f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -124,29 +126,29 @@ typedef struct {
 #define SIO_INTERP_CTRL_LANE_CLAMP              _BIT(22)    // INTERP1 LANE0 only: clamp the LANE0 result between BASE0 (lower) and BASE1 (upper)
 #define SIO_INTERP_CTRL_LANE_BLEND              _BIT(21)    // INTERP0 LANE0 only: blend mode
 
-#define SIO_INTERP_CTRL_LANE_FORCE_MSB_LSB      19
-#define SIO_INTERP_CTRL_LANE_FORCE_MSB_MASK     0x00180000
+#define SIO_INTERP_CTRL_LANE_FORCE_MSB_Pos      19
+#define SIO_INTERP_CTRL_LANE_FORCE_MSB_Msk      0x00180000
 
 #define SIO_INTERP_CTRL_LANE_ADD_RAW            _BIT(18)
 #define SIO_INTERP_CTRL_LANE_CROSS_RESULT       _BIT(17)
 #define SIO_INTERP_CTRL_LANE_CROSS_INPUT        _BIT(16)
 #define SIO_INTERP_CTRL_LANE_SIGNED             _BIT(15)
 
-#define SIO_INTERP_CTRL_LANE_MASK_MSB_LSB       10
-#define SIO_INTERP_CTRL_LANE_MASK_MSB_MASK      0x00007c00
+#define SIO_INTERP_CTRL_LANE_MASK_MSB_Pos       10
+#define SIO_INTERP_CTRL_LANE_MASK_MSB_Msk       0x00007c00
 
-#define SIO_INTERP_CTRL_LANE_MASK_LSB_LSB       5
-#define SIO_INTERP_CTRL_LANE_MASK_LSB_MASK      0x000003e0
+#define SIO_INTERP_CTRL_LANE_MASK_LSB_Pos       5
+#define SIO_INTERP_CTRL_LANE_MASK_LSB_Msk       0x000003e0
 
-#define SIO_INTERP_CTRL_LANE_SHIFT_LSB          0
-#define SIO_INTERP_CTRL_LANE_SHIFT_MASK         0x0000001f
+#define SIO_INTERP_CTRL_LANE_SHIFT_Pos          0
+#define SIO_INTERP_CTRL_LANE_SHIFT_Msk          0x0000001f
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // SIO: INTERPx_ACCUM0_ADD and INTERPx_ACCUM1_ADD registers
 // Values written here are atomically added to ACCUMx. Reading yields the lane's raw shift and mask value (BASEx not added)
-#define SIO_INTERP_ACCUM_ADD_LSB                0
-#define SIO_INTERP_ACCUM_ADD_MASK               0x00ffffff
+#define SIO_INTERP_ACCUM_ADD_Pos                0
+#define SIO_INTERP_ACCUM_ADD_Msk                0x00ffffff
 
 //================================================================================================================================================================
 
