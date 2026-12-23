@@ -146,6 +146,11 @@ typedef enum {
 // e.g. write_field(CLOCKS->CLK[clk_sys].DIV, 2, CLK_DIV_INT)
 #define write_field(address, value, field) write_masked(address, field_value(value, field), field##_Msk)
 
+// waits while the condition is true, but at most for the specified number of polling loop iterations
+// evaluates to true if the condition became false, false on timeout; the condition is evaluated in every iteration
+// e.g. if (!wait_while(bit_is_clear(XOSC->STATUS, XOSC_STATUS_STABLE), 500000)) return (false);
+#define wait_while(condition, max_loops) ({uint32_t __loops = (max_loops); while ((condition) && (__loops != 0)) __loops--; !(condition);})
+
 //- - RP2040 ONLY - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 /* atomic variants using the register block aliases at +0x1000 (XOR), +0x2000 (set) and +0x3000 (clear) of every peripheral

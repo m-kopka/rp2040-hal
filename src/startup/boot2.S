@@ -2,6 +2,7 @@
 /*
  *  RP2040 stage 2 bootloader (boot2), configures the QSPI flash for execute-in-place
  *  Martin Kopka 2022, taken from pico-sdk (https://github.com/raspberrypi/pico-sdk)
+ *  Copyright (c) 2019-2021 Raspberry Pi (Trading) Ltd., SPDX-License-Identifier: BSD-3-Clause
 */
 
 .syntax unified

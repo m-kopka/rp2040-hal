@@ -6,7 +6,7 @@
  *  Martin Kopka 2022
  *
  *  The PLL is designed to take a reference clock, and multiply it using a VCO (Voltage Controlled Oscillator) with a feedback loop.
- *  The VCO must run at high frequencies (between 400 and 1600 MHz), so there are two dividers, known as post dividers that can divide the VCO frequency before it is distributed to the clock generators on the chip.
+ *  The VCO must run at high frequencies (between 750 and 1600 MHz), so there are two dividers, known as post dividers that can divide the VCO frequency before it is distributed to the clock generators on the chip.
  *  There are two PLLs in RP2040. They are:
  *  • pll_sys - Used to generate up to a 133 MHz system clock
  *  • pll_usb - Used to generate a 48 MHz USB reference clock

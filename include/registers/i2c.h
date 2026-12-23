@@ -91,11 +91,11 @@ typedef struct {
 // I2C: TAR register
 // I2C Target Address Register
 
-#define I2C_CON_TAR_SPECIAL         _BIT(11)
-#define I2C_CON_TAR_GC_OR_START     _BIT(10)
+#define I2C_TAR_SPECIAL         _BIT(11)
+#define I2C_TAR_GC_OR_START     _BIT(10)
 
-#define I2C_CON_TAR_IC_TAR_Pos      0
-#define I2C_CON_TAR_IC_TAR_Msk      0x000003ff
+#define I2C_TAR_IC_TAR_Pos      0
+#define I2C_TAR_IC_TAR_Msk      0x000003ff
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 

@@ -110,7 +110,7 @@ typedef struct {
 #define CLK_CTRL_KILL           _BIT(10)        // Asynchronously kills the clock generator
 
 // Selects the auxiliary clock source, will glitch when switching
-// CAUTION: the AUXSRC values differ for every clock generator, the values below are for clk_gpout0-3 (see enum clock_auxsrc_t in hal/clocks.h for the others)
+// CAUTION: the AUXSRC values differ for every clock generator, the values below are for clk_gpout0-3 (see enum clock_auxsrc_t in ll/clocks.h for the others)
 #define CLK_CTRL_AUXSRC_Pos     5
 #define CLK_CTRL_AUXSRC_Msk     0x000001e0
 #define CLK_CTRL_AUXSRC_Val_CLKSRC_PLL_SYS  (0x00 << CLK_CTRL_AUXSRC_Pos)
