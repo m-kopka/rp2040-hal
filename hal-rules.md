@@ -1,0 +1,275 @@
+# Standard HAL rules
+
+Martin Kopka 2026
+
+Requirements for every HAL in the standard HAL family (`rp2040-hal`, and the STM32 HALs to be ported: STM32G4, STM32U0, STM32U5). The RP2040 HAL is the reference implementation. When a port cannot meet a rule because of the hardware, the deviation is stated in the banner of the affected file and in this document under the chip's porting notes.
+
+"Shall" is mandatory. "Should" is the default, and a deviation needs a reason in a comment. Anything a port takes from the reference without verifying on its own hardware is labelled a technical assumption.
+
+## 1. Directory structure
+
+```
+<chip>-hal/
+    hal-rules.md                this document
+    <chip>-datasheet.pdf        reference manual / datasheet used for the register definitions (optional)
+    linker/                     linker scripts: one per memory size + a shared sections script
+    include/
+        <chip>.h                chip header: CMSIS core include, IRQ numbers, bit-field and register access macros, wait_while(), RAM function macro
+        CMSIS/                  ARM CMSIS core headers (unmodified)
+        registers/              one register definition header per peripheral (<peripheral>.h)
+        ll/                     LL headers (<peripheral>.h)
+        generic_drivers/        generic driver headers, common.h and timeout.h
+        startup/                startup headers (irq_handlers.h)
+    src/
+        ll/                     LL sources (only the LLs that need one; small LLs are header-only)
+        generic_drivers/        generic driver sources
+        startup/                vector table, reset handler, boot stage 2 (RP2040)
+```
+
+- File names are lower case and the same as the peripheral name: `ll/uart.h`, `ll/dma.h`, `generic_drivers/uart_serial.h`.
+- There is no `hal/` directory. All register-level code lives in `ll/`, all chip-independent drivers in `generic_drivers/`.
+- Every file starts with the standard banner (`/*`, ` *  ` lines, `*/` at column 0) naming the module, the author and the year. Third-party files (CMSIS, the pico-sdk boot stage 2) say where they come from and keep their licence line.
+
+## 2. Layers
+
+The HAL has four layers, from the bottom:
+
+- **Chip header and register definitions** (`<chip>.h`, `registers/`): addresses, register structs and bit fields only, no functions except the access macros.
+- **LL** (`ll/`): register-level functions, one module per peripheral. Different on every chip.
+- **Generic drivers** (`generic_drivers/`): blocking and buffered drivers on top of the LLs. The API and behaviour shall be identical on every chip, so that application code compiles unchanged.
+- **Startup** (`startup/`): vector table, reset handler, memory init.
+
+The application sits on top. It provides `hw_config.h` (pins, peripheral choices, driver configuration) and the umbrella header `platform.h`.
+
+### Include rules
+
+- HAL headers shall include only HAL headers, `stdint.h`, `stdbool.h` and `stddef.h`. A HAL header shall never include `platform.h` or `hw_config.h`, so the HAL compiles without an application.
+- A HAL source file that needs application configuration includes `platform.h` through `#if __has_include("platform.h")`, and works with defaults (or compiles to nothing) when it is absent.
+- The application's `platform.h` includes the chip header, the commonly used LL headers, the generic driver headers it uses, `hw_config.h`, the mcu-utils headers and `kernel.h`.
+
+## 3. Register access
+
+- Bit fields follow one naming scheme. A multi-bit field has `FIELD_Pos` and `FIELD_Msk`. Its named values are `FIELD_Val_NAME`, always shifted into position. A single-bit field is a plain `NAME` defined as `_BIT(n)`.
+- Register writes use the chip header macros and never hand-written shifts at the call site. The data argument comes first and the field or mask last:
+  - `set_bits` / `clear_bits` / `bit_is_set` / `bit_is_clear`;
+  - `write_masked(reg, value, mask)`;
+  - `write_field(reg, value, FIELD)`;
+  - `field_value(value, FIELD)`;
+  - `field_get(reg, FIELD)`.
+- Atomic access:
+  - Where the chip has atomic set/clear/xor aliases (RP2040 APB/AHB peripherals), the chip header provides `set_bits_atomic`, `clear_bits_atomic`, `xor_bits_atomic`, `write_masked_atomic` and `write_field_atomic`. The LLs shall use them for registers that can be shared between an interrupt and the main code.
+  - Where the chip has no aliases (STM32), the LL shall use the hardware's own write-1-to-clear / set-reset registers where they exist, and otherwise mask interrupts (PRIMASK save/restore) around a read-modify-write of a shared register.
+- `wait_while(condition, max_loops)` in the chip header is the bounded busy-wait for internal hardware. It evaluates to true when the condition cleared and false on timeout.
+
+## 4. LL rules
+
+### Naming
+
+- LL functions are named after what they do to the registers, so they never collide with the generic drivers:
+  - `x_init_peripheral()`, `x_init_channel()`, `x_write_data_register()`, `x_read_data_register()`;
+  - `x_set_target_address()`, `x_tx_fifo_is_not_full()`, `x_set_compare_value()`, `x_get_baudrate_hz()`.
+- The short verbs (`x_init`, `x_write`, `x_read`, `x_write_read`, `x_transfer`) are reserved for generic drivers.
+- Physical units are in every name that carries one: `_hz`, `_ms`, `_us`, `_mv`, `_lsb`, `_ticks`.
+
+### Initialization, reset and clock ownership
+
+- `x_init_peripheral(const x_config_t *config)` owns the whole block.
+  - It shall put the block into reset and release it (RESETS on RP2040; RCC clock enable plus the RCC reset pulse on STM32), then apply the configuration. This guarantees register defaults whatever ran before (bootloader, earlier init).
+  - `x_deinit_peripheral()` puts the block back into reset (and on STM32 disables its clock).
+- Blocks with channels (DMA, PWM, timers with several channels, DAC):
+  - They get a small `x_init_peripheral()` that only resets the block. It is called once by the application before any channel is configured, and never again while channels are running.
+  - `x_init_channel()` / `x_init_slice()` configure one unit and shall never touch the reset or the clock enable.
+- Resets shall not be released lazily inside a channel init, and shall not be left entirely to the user.
+- Init functions take a configuration struct filled field by field, with an `x_config_struct_reset()` providing defaults where the struct is large.
+- Init functions return `bool`: false if the configuration is invalid or cannot be generated (e.g. a baud rate the dividers cannot make), in which case the hardware is left in reset or untouched.
+- LL init shall not configure pins. Pin muxing belongs to the generic driver or the application.
+- Values that the hardware can only approximate (baud rates, frequencies, dividers) shall be rounded to the nearest achievable value, or to the nearest one not above the request where exceeding it is harmful (SPI SCK). They shall be readable back through a getter (`x_get_baudrate_hz()`).
+
+### Time and waiting
+
+- LLs have no time base. They shall not wait for the bus, external devices or other outside events.
+- Short waits for internal state changes use `wait_while()` with a loop count. A comment shall state how long the count lasts at the fastest and the slowest possible core clock.
+- Functions that can time out return `bool` (or a status), so the caller can react.
+
+### Interrupts
+
+- An LL does not define interrupt handlers unless it is a dispatcher. Handlers of peripherals with one user are defined by the application.
+- A shared interrupt is owned by a dispatcher in the LL (RP2040: IO_BANK0 for GPIO, PWM_WRAP, DMA IRQ_1). A dispatcher shall:
+  - keep a callback table in RAM, initialized to a default callback that disables the source, so an unexpected interrupt cannot fire forever;
+  - run from RAM (`SRAM_FUNC` / `CCM_SRAM`);
+  - clear all pending flags in one write before calling the callbacks, so completions during a callback are not lost;
+  - find the pending sources quickly (lowest bit first).
+- The dispatcher API is `x_config_irq(unit, events, callback, enable)` to register, plus `x_enable_irq()` / `x_disable_irq()` to re-enable or mask without re-registering.
+- Where a block has two interrupt lines (RP2040 DMA IRQ_0 / IRQ_1), one is the dispatcher's and the other is left to the application.
+- Interrupt priorities are set by the application, never by the HAL. A dispatcher's callbacks all run at the priority of the dispatched interrupt, and the HAL headers say so.
+
+### Errata
+
+- Silicon errata that affect a function are worked around in the LL. The workaround is commented with the erratum ID (e.g. `RP2040-E13`) and what it prevents.
+
+## 5. Robustness
+
+- Nothing that depends on the outside world shall hang forever. This covers every wait on a crystal, PLL lock, clock switch, external device, bus or communication partner. Each has a timeout, and the function reports it.
+- On a timeout the hardware shall be put back into a defined state before returning: oscillator or PLL powered down, frequency variable zeroed, bus transfer aborted, peripheral idle.
+- Waits on purely internal hardware (reset done, an internal oscillator) may stay unbounded.
+- A peripheral's inputs shall be connected (pin mux) before its receiver is enabled. An unconnected input reads as a fixed level and can produce false data. Example: an RP2040 UART enabled before its RX pin was connected received a false 0xf0 character.
+- Data shared between a driver and its interrupt or DMA:
+  - shall be `volatile`, or protected by a memory barrier (`__DMB()`) at the point where ownership is handed over;
+  - a write to a buffer read by the DMA shall be complete before the index that makes it visible is updated;
+  - an index read from the DMA shall be read before the data it points to.
+
+## 6. Resource ownership
+
+- Every driver that takes a resource lists it in its banner under "Takes ownership of resources": peripherals, DMA channels, interrupt handlers, timers.
+- DMA channels:
+  - Drivers shall claim them at runtime from the DMA allocator (`dma_claim_channel()` / `dma_release_channel()`) and never hardcode them.
+  - Channels the application hardcodes are reserved with `HAL_DMA_RESERVED_CHANNELS` in `hw_config.h`, so the allocator never hands them out.
+  - A driver that fails to initialize shall release everything it claimed.
+- A generic driver shall never reset or reinitialize a shared block (the whole DMA controller, the GPIO bank). Shared blocks are initialized once by the application at startup. Each driver's banner states which ones it requires (e.g. "call `dma_init_peripheral()` and `timeout_start_tick()` once before `uart_serial_init()`").
+- A generic driver shall not take an interrupt vector that the application may want. It registers a callback with the LL dispatcher instead (e.g. the UART serial TX completion is a DMA IRQ_1 callback, so the direct DMA handler stays free).
+- Drivers that define globally visible symbols, which an application may also implement (`putc`, `puts`, `getc`, a UART on a fixed instance), are compiled only when enabled in `hw_config.h` with `HAL_USE_GENERIC_DRIVER_<NAME>` set to `true`. The guard is in the `.c` file. The header is always safe to include.
+
+## 7. Timeout module (`generic_drivers/timeout.h`)
+
+- The module owns exactly one time base per chip:
+  - RP2040: the 64-bit microsecond timer, clocked by the watchdog tick from clk_ref.
+  - STM32: LPTIM1 clocked by the LSI with prescaler 32 (1.024 kHz). The LSI is started together with the timer. The 16-bit counter is extended to 32 bits in software, and the counter is read until two consecutive reads match.
+- The time unit:
+  - Both default implementations count in 1.024 ms units (RP2040: microseconds `>> 10`, never a division).
+  - `timeout_get_ms()` therefore wraps cleanly at 2^32, and timeouts last up to 2.4 % longer than requested, never shorter.
+  - Timeouts are short (well under a minute). The tick accuracy only needs to be good enough for fault timeouts.
+- API, identical on every chip:
+  - `bool timeout_start_tick(void)`: called once at startup after the clock tree is final.
+  - `void timeout_stop_tick(void)`: frees the time base when the application overrides the hooks. Empty on RP2040, where the watchdog needs its tick.
+  - weak `uint32_t timeout_get_ms(void)` and weak `void timeout_yield(void)` (empty by default).
+  - the caller-owned object `timeout_t` with `timeout_start(&t, ms)`, `timeout_restart(&t)` and `timeout_is_expired(&t)`. `timeout_is_expired()` is true only when the elapsed time exceeds the duration.
+  - `timeout_wait_while(condition, timeout_ms)`.
+- Kernel applications override both hooks together and call `timeout_stop_tick()` instead of `timeout_start_tick()`:
+  - `timeout_get_ms()` returns `kernel_get_time_ms()`;
+  - `timeout_yield()` does `if (kernel_in_task()) kernel_yield();`.
+- Drivers never compute `now - start` themselves; they use `timeout_t`.
+- A polling loop checks `timeout_is_expired()` and calls `timeout_yield()` on every pass. One `timeout_t` covers a whole transfer.
+- The HAL shall not depend on the kernel. The only connection is the two weak hooks.
+
+## 8. Generic drivers: common behaviour
+
+- The API (names, arguments, return values, behaviour) is identical on every chip. A chip-specific instance type (`I2C_t *`, `SPI_t *`) is the only allowed difference.
+- Functions return `hal_status_t` from `generic_drivers/common.h`:
+  - `HAL_STATUS_OK`, `_ERROR`, `_INVALID_ARGUMENT`, `_TIMEOUT`;
+  - `_NACK_ADDRESS`, `_NACK_DATA`, `_ARBITRATION_LOST`;
+  - `_NO_RESOURCE`.
+  - New codes are added there, never per driver.
+- On `HAL_STATUS_INVALID_ARGUMENT` and `HAL_STATUS_NO_RESOURCE` nothing has been done and nothing stays claimed or enabled.
+- On `HAL_STATUS_TIMEOUT` the transfer has been aborted and the peripheral is ready for the next one.
+- Timeouts are passed in milliseconds (`timeout_ms`) and only where an outside party can stall the operation. Operations the hardware always completes (UART transmission without flow control, memory-to-memory DMA) have no timeout.
+- All waiting goes through `timeout_yield()`, so a kernel application keeps running other tasks.
+- The generic driver configures its pins (function select, pulls).
+- An init function can be called again to re-initialize. A `deinit` function stops the transfers, puts the peripheral into reset and releases its resources.
+
+## 9. Generic drivers: specific requirements
+
+### UART serial (`generic_drivers/uart_serial.h`)
+
+The buffered serial port for the shell, `printf` and the host protocol. It has one instance, selected in `hw_config.h`, so no handle is passed around and fault handlers can use it. Specialized UART uses (RS485, other protocols) get their own drivers.
+
+Configuration (`hw_config.h`):
+
+- Required: `HAL_USE_GENERIC_DRIVER_UART_SERIAL` (`true`), `UART_SERIAL`, `UART_SERIAL_BAUD`, `UART_SERIAL_TX_GPIO`, `UART_SERIAL_RX_GPIO`, `UART_SERIAL_TX_FIFO_SIZE` and `UART_SERIAL_RX_FIFO_SIZE` (2 - 32768 bytes).
+- A missing or invalid value shall stop the build with `#error`.
+- The frame format is 8N1.
+
+Transmission:
+
+- Once initialized, the driver shall not drop any byte written to it.
+- The write functions copy the data into a circular TX buffer and return. When the buffer is full, they wait for space through `timeout_yield()` instead of discarding data or returning early.
+- Transmission has no timeout: without flow control the UART always drains the buffer.
+- The TX buffer is sent by DMA in contiguous blocks (at most two per wrap). The next block is started from the DMA completion interrupt, registered as a dispatcher callback.
+- Transmission shall also be possible while interrupts cannot be served (masked interrupts, a higher-priority ISR, the fatal fault handler):
+  - while waiting for buffer space, the write functions shall themselves account a finished DMA block and start the next one;
+  - `uart_serial_is_transmitting()` shall do the same on every call. Calling it in a loop until it returns false sends the whole buffer without interrupts.
+  - It returns true while data is in the buffer or the UART is still shifting out the last character.
+- Accounting a finished block and starting the next one is protected against the completion interrupt (interrupts masked for the few instructions it takes). It accounts each block exactly once.
+- The write functions are not reentrant. Writing from an interrupt while a task is writing is not allowed, except from the fatal handler, because the interrupted task never continues.
+- Before `uart_serial_init()` the write functions return without effect.
+- `uart_serial_get_tx_space()` returns how many bytes can be written without waiting.
+
+Reception:
+
+- The RX DMA writes continuously into a circular RX buffer with no CPU involvement per byte (RP2040: a second DMA channel restarts the RX channel at the buffer start; STM32: DMA circular mode).
+- The RX head is computed from the DMA transfer counter. A counter state equal to the buffer end (between the end of a pass and the restart) shall be read as index 0.
+- When more than `UART_SERIAL_RX_FIFO_SIZE - 1` bytes stay unread, the oldest data is overwritten. This cannot be detected and is documented. The UART overrun error only reports bytes lost in the hardware FIFO.
+- `uart_serial_read_byte()` / `getc()` / `uart_serial_peek_rx()` return 0 when the buffer is empty. Binary users check `uart_serial_get_rx_count()` first.
+- `uart_serial_read()` reads what is available without waiting.
+- `uart_serial_read_timeout()` waits until the requested number of bytes is available.
+  - On a timeout it reads nothing, and the received bytes stay in the buffer.
+  - A length that cannot fit the buffer returns `HAL_STATUS_INVALID_ARGUMENT`.
+- `uart_serial_read_frame()` reads up to one of the end characters.
+  - It stores the terminating character in the last byte of the caller's buffer.
+  - An incomplete frame is left in the RX buffer and 0 is returned.
+- `uart_serial_flush_rx()` discards the received data.
+
+Errors:
+
+- `uart_serial_get_errors()` returns the receive errors since the last `uart_serial_clear_errors()`, using the STM32 USART_ISR bit layout:
+  - `UART_SERIAL_ERROR_PARITY` = bit 0;
+  - `_FRAMING` = bit 1;
+  - `_NOISE` = bit 2 (STM32 only);
+  - `_OVERRUN` = bit 3.
+- A break is reported as a framing error on every chip.
+
+Output hooks:
+
+- `putc()`, `puts()` and `getc()` are link-time aliases of `uart_serial_write_byte()`, `uart_serial_write_string()` and `uart_serial_read_byte()`.
+- `puts()` does not append a new line.
+
+Initialization:
+
+- `uart_serial_init()` connects the pins before the UART receiver is enabled (see section 5), claims its DMA channels and flushes the RX buffer.
+- It returns `HAL_STATUS_NO_RESOURCE` when not enough DMA channels are free, and `HAL_STATUS_INVALID_ARGUMENT` when the baud rate cannot be generated.
+
+### I2C (`generic_drivers/i2c.h`)
+
+- Blocking master transfers with 7-bit addresses: `i2c_init()`, `i2c_write()`, `i2c_read()`, `i2c_write_read()`.
+- `stop = false` keeps the bus for a repeated START.
+- Bus errors map to `HAL_STATUS_NACK_ADDRESS`, `_NACK_DATA` and `_ARBITRATION_LOST`.
+- On a timeout the transfer is aborted.
+- `i2c_init()` enables the internal pull-ups as a backup to the external ones.
+
+### SPI (`generic_drivers/spi.h`)
+
+- Blocking 8-bit master transfers: `spi_init()`, `spi_transfer()` (full duplex), `spi_write()` and `spi_read()`.
+- The chip select is a GPIO controlled by the caller (`spi_cs_init()`, `spi_select()`, `spi_deselect()`), never the hardware chip select.
+- The SCK frequency is the highest one not above the requested baud rate.
+
+### DMA allocator (`generic_drivers/dma_allocator.h`)
+
+- `dma_claim_channel()` returns a free channel, or `DMA_CH_NONE` when none is free.
+- `dma_release_channel()` frees a channel and ignores reserved ones. `dma_channel_is_claimed()` reports whether a channel is taken.
+- No initialization is needed. Claiming and releasing are interrupt-safe (on RP2040 from core 0 only).
+- Reserved channels (`HAL_DMA_RESERVED_CHANNELS`) are never handed out.
+
+### DMA memory (`generic_drivers/dma_memory.h`)
+
+- Memory copy and fill using a channel claimed per transfer.
+- Asynchronous variants (`_start`) take a caller-owned `dma_memory_transfer_t` handle and an optional completion callback, with `dma_memory_is_busy()` to poll.
+- Blocking variants wait through `timeout_yield()`.
+- Transfers shorter than `DMA_MEMORY_MIN_DMA_SIZE`, or started when no channel is free (blocking variants), are done by the CPU, so the operation never fails for lack of a channel.
+- The widest transfer size the alignment allows is used. The channels run at low bus priority.
+
+## 10. Verification
+
+- Every change shall build clean with `-Wall -Werror` (and should with `-Wextra`) under the project Makefile.
+- Arithmetic that can be checked on the host (dividers, PLL search, baud rates, conversions, ring buffer and dispatcher logic) should be tested on the host against a reference or brute force. The test is described in the change.
+- What has not been run on hardware (register sequences, timing, interrupt priority interaction) is stated as such, and estimated values are labelled technical assumptions.
+
+## 11. STM32 porting notes
+
+- **Timeout time base:** LPTIM1 from the LSI, prescaler 32, as described in section 7. It is supported on STM32G4, STM32U0 and STM32U5.
+- **Reset and clock enable:** `x_init_peripheral()` enables the RCC clock and pulses the RCC reset of the block. `x_deinit_peripheral()` holds the reset and disables the clock.
+- **DMA:** the allocator hands out DMA channels. The request routing (DMAMUX on STM32G4 / U0, request selection in GPDMA on STM32U5) is part of the LL channel configuration. A shared DMA interrupt dispatcher is needed only where several channels share one vector.
+- **UART serial:**
+  - The RX channel runs in circular mode, so the driver claims 2 channels instead of the RP2040's 3.
+  - The RX head comes from CNDTR (or the GPDMA equivalent).
+  - The error bits are the USART_ISR bits 0 - 3.
+  - On STM32 the TX DMA completion interrupt has its own vector per channel. The driver shall still not take that vector directly. It registers through the HAL's DMA IRQ dispatch, so the application keeps control of the vectors.
+- **Atomic access:** the STM32 peripherals have no atomic aliases, see section 3.
