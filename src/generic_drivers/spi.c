@@ -37,8 +37,8 @@ hal_status_t spi_init(SPI_t *spi, uint32_t baudrate_hz, spi_mode_t mode, uint8_t
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // transmits and receives length bytes; tx_data = NULL transmits 0xff, rx_data = NULL discards the received bytes
-// returns HAL_STATUS_TIMEOUT if the transfer did not finish within timeout_us
-hal_status_t spi_transfer(SPI_t *spi, const uint8_t *tx_data, uint8_t *rx_data, uint32_t length, uint32_t timeout_us) {
+// returns HAL_STATUS_TIMEOUT if the transfer did not finish within timeout_ms
+hal_status_t spi_transfer(SPI_t *spi, const uint8_t *tx_data, uint8_t *rx_data, uint32_t length, uint32_t timeout_ms) {
 
     if (length == 0) return (HAL_STATUS_OK);
 
@@ -48,7 +48,8 @@ hal_status_t spi_transfer(SPI_t *spi, const uint8_t *tx_data, uint8_t *rx_data, 
 
     uint32_t tx_remaining = length;
     uint32_t rx_remaining = length;
-    uint32_t start_us = hal_get_time_us();
+    timeout_t timeout;
+    timeout_start(&timeout, timeout_ms);
 
     while (rx_remaining > 0) {
 
@@ -73,8 +74,8 @@ hal_status_t spi_transfer(SPI_t *spi, const uint8_t *tx_data, uint8_t *rx_data, 
         // the time is checked only when the FIFOs are busy so it does not slow down the transfer
         if (!progress) {
 
-            if ((hal_get_time_us() - start_us) >= timeout_us) return (HAL_STATUS_TIMEOUT);
-            hal_wait();
+            if (timeout_is_expired(&timeout)) return (HAL_STATUS_TIMEOUT);
+            timeout_yield();
         }
     }
 

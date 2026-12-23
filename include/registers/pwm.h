@@ -10,7 +10,7 @@
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-#define PWM_SLICE_COUNT 8       // number of PWM slices
+#define PWM_CH_COUNT    8       // number of PWM channels (slices in the datasheet)
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
@@ -22,13 +22,13 @@ typedef struct {
     reg_t CC;      // Counter compare values
     reg_t TOP;     // Counter wrap value
 
-} PWM_slice_t;
+} PWM_CH_t;
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
 typedef struct {
 
-    PWM_slice_t CH[PWM_SLICE_COUNT];
+    PWM_CH_t CH[PWM_CH_COUNT];
     reg_t EN;                          // This register aliases the CSR_EN bits for all channels. Writing to this register allows multiple channels to be enabled or disabled simultaneously, so they can run in perfect sync.
     reg_t INTR;                        // Raw Interrupts
     reg_t INTE;                        // Interrupt Enable

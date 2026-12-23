@@ -5,7 +5,7 @@
  *  SPI generic driver
  *  Martin Kopka 2026
  *
- *  Blocking 8-bit SPI master transfers with timeouts and a GPIO chip select, waits through hal_wait() (see generic_drivers/common.h).
+ *  Blocking 8-bit SPI master transfers with timeouts and a GPIO chip select, waits through timeout_yield() (see generic_drivers/timeout.h).
 */
 
 //---- HEADERS ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -24,23 +24,23 @@ hal_status_t spi_init(SPI_t *spi, uint32_t baudrate_hz, spi_mode_t mode, uint8_t
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // transmits and receives length bytes; tx_data = NULL transmits 0xff, rx_data = NULL discards the received bytes
-// returns HAL_STATUS_TIMEOUT if the transfer did not finish within timeout_us
-hal_status_t spi_transfer(SPI_t *spi, const uint8_t *tx_data, uint8_t *rx_data, uint32_t length, uint32_t timeout_us);
+// returns HAL_STATUS_TIMEOUT if the transfer did not finish within timeout_ms
+hal_status_t spi_transfer(SPI_t *spi, const uint8_t *tx_data, uint8_t *rx_data, uint32_t length, uint32_t timeout_ms);
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // transmits length bytes, the received bytes are discarded
-static inline hal_status_t spi_write(SPI_t *spi, const uint8_t *data, uint32_t length, uint32_t timeout_us) {
+static inline hal_status_t spi_write(SPI_t *spi, const uint8_t *data, uint32_t length, uint32_t timeout_ms) {
 
-    return (spi_transfer(spi, data, NULL, length, timeout_us));
+    return (spi_transfer(spi, data, NULL, length, timeout_ms));
 }
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // receives length bytes, transmits 0xff
-static inline hal_status_t spi_read(SPI_t *spi, uint8_t *data, uint32_t length, uint32_t timeout_us) {
+static inline hal_status_t spi_read(SPI_t *spi, uint8_t *data, uint32_t length, uint32_t timeout_ms) {
 
-    return (spi_transfer(spi, NULL, data, length, timeout_us));
+    return (spi_transfer(spi, NULL, data, length, timeout_ms));
 }
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
