@@ -1,0 +1,174 @@
+
+# This is a Makefile template - copy this file to your project's root directory and rename it to "Makefile"
+
+# RP2040 Makefile
+# Martin Kopka 2022
+#
+# * updated 2026
+
+#==== Project Configuration ======================================================================================================================================
+
+CPU         := cortex-m0plus
+PROJECT     := build
+
+# linker script
+LINKER_SCRIPT   := rp2040_generic_2MB.ld
+HAL_LINKER_PATH := lib/rp2040-hal/linker
+
+# build directory
+BUILD_DIR   := build
+TARGET      := $(BUILD_DIR)/$(PROJECT)
+
+#==== Toolchain =================================================================================================================================================
+
+CC      := arm-none-eabi-gcc
+OBJCOPY := arm-none-eabi-objcopy
+OBJDUMP := arm-none-eabi-objdump
+NM      := arm-none-eabi-nm
+
+OPENOCD           := openocd
+OPENOCD_INTERFACE := interface/picoprobe.cfg
+OPENOCD_TARGET    := target/rp2040.cfg
+
+#==== Compiler Flags =============================================================================================================================================
+
+# optimization level
+OPT := 3
+
+# CPU flags
+CPU_FLAGS := \
+    -mcpu=$(CPU) \
+    -mthumb \
+
+# compiler flags
+CFLAGS := \
+    $(CPU_FLAGS) \
+    -pipe \
+    -ffunction-sections \
+    -fdata-sections \
+    -fno-builtin \
+    -std=gnu11 \
+    -O$(OPT) \
+    -ggdb \
+    -Wall \
+    -Werror \
+    -Wno-unused-function \
+    -Wno-unused-but-set-variable \
+    -Wno-unused-variable \
+    -MP \
+    -MD
+
+# linker flags listed before the object files
+LDFLAGS := \
+    $(CPU_FLAGS) \
+    -nostdlib \
+    -pipe \
+    -L$(HAL_LINKER_PATH) -T$(LINKER_SCRIPT) \
+    -Wl,--gc-sections \
+    -Wl,-Map=$(TARGET).map \
+    -Wl,--print-memory-usage
+
+# explicitly linked support libraries
+LDLIBFLAGS := \
+    -lgcc
+
+#==== Platform ===================================================================================================================================================
+
+ifeq ($(OS),Windows_NT)
+    # Windows
+    MKDIR = if not exist "$(1)" mkdir "$(1)"
+    RM    = if exist "$(1)" rmdir /S /Q "$(1)"
+    CP    = copy /Y "$(1)" "$(2)"
+else
+    # Linux / macOS
+    MKDIR = mkdir -p "$(1)"
+    RM    = rm -rf "$(1)"
+    CP    = cp "$(1)" "$(2)"
+endif
+
+#==== Source File Discovery ======================================================================================================================================
+
+# project source/include directories
+SRC_DIRS := src
+INC_DIRS := include
+
+# automatically discover every lib/<name>/src directory
+SRC_DIRS += $(wildcard lib/*/src)
+
+# automatically discover every lib/<name>/include directory
+INC_DIRS += $(wildcard lib/*/include)
+
+# recursive source-file discovery
+rwildcard = $(foreach d,$(wildcard $(1)/*),\
+    $(call rwildcard,$(d),$(2)) \
+    $(filter $(2),$(d)))
+
+# find all C/Assembly source files
+CFILES := $(foreach D,$(SRC_DIRS),$(call rwildcard,$(D),%.c))
+SFILES := $(foreach D,$(SRC_DIRS),$(call rwildcard,$(D),%.S))
+
+# define all object files
+OFILES := \
+    $(patsubst %.c,$(BUILD_DIR)/%.o,$(CFILES)) \
+    $(patsubst %.S,$(BUILD_DIR)/%.o,$(SFILES))
+
+# define all dependency files
+DFILES := \
+    $(patsubst %.c,$(BUILD_DIR)/%.d,$(CFILES)) \
+    $(patsubst %.S,$(BUILD_DIR)/%.d,$(SFILES))
+
+#==== Build =====================================================================================================================================================
+
+.PHONY: all
+all: build flash
+
+#---- BUILD ------------------------------------------------------------------------------------------------------------------------------------------------------
+
+.PHONY: build
+build: $(TARGET).elf
+
+# compile object files from C source files
+$(BUILD_DIR)/%.o: %.c
+	@$(call MKDIR,$(@D))
+	$(CC) $(foreach D,$(INC_DIRS),-I$(D)) $(CFLAGS) -c $< -o $@
+
+# compile object files from Assembly source files
+$(BUILD_DIR)/%.o: %.S
+	@$(call MKDIR,$(@D))
+	$(CC) $(foreach D,$(INC_DIRS),-I$(D)) $(CFLAGS) -c $< -o $@
+
+# link object files to ELF file
+$(TARGET).elf: $(OFILES)
+	@$(call MKDIR,$(@D))
+	$(CC) $(LDFLAGS) $^ $(LDLIBFLAGS) -o $@
+	$(OBJCOPY) -O binary -j .text -j .sram_text -j .data $@ $(TARGET).bin
+	$(OBJDUMP) -d $@ > $(TARGET).dis
+	$(NM) -C -S --size-sort $@ > $(TARGET).sym
+
+#---- FLASH ------------------------------------------------------------------------------------------------------------------------------------------------------
+
+# flash the program using openocd
+.PHONY: flash_openocd
+flash_openocd: $(TARGET).elf
+	$(OPENOCD) \
+		-f $(OPENOCD_INTERFACE) \
+		-f $(OPENOCD_TARGET) \
+		-c "program $< verify reset exit"
+
+# flash using openocd by default
+.PHONY: flash
+flash: flash_openocd
+
+#---- CLEAN ------------------------------------------------------------------------------------------------------------------------------------------------------
+
+# clean the build directory
+.PHONY: clean
+clean:
+	$(call RM,$(BUILD_DIR))
+
+.PHONY: c
+c: clean
+
+#=================================================================================================================================================================
+
+-include $(DFILES)	# link the dependecy files to correctly rebuild source files after their header dependencies are modified
