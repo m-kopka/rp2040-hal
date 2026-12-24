@@ -37,7 +37,7 @@ The HAL has four layers, from the bottom:
 - **Chip header and register definitions** (`<chip>.h`, `registers/`): addresses, register structs and bit fields only, no functions except the access macros.
 - **LL** (`ll/`): register-level functions, one module per peripheral. Different on every chip.
 - **Generic drivers** (`generic_drivers/`): blocking and buffered drivers on top of the LLs. The API and behaviour shall be identical on every chip, so that application code compiles unchanged.
-- **Startup** (`startup/`): vector table, reset handler, memory init.
+- **Startup** (`startup/`): vector table, reset handler (on RP2040 including the chip-level reset, see section 5), memory init.
 
 The application sits on top. It provides `hw_config.h` (pins, peripheral choices, driver configuration) and the umbrella header `platform.h`.
 
@@ -118,6 +118,26 @@ The application sits on top. It provides `hw_config.h` (pins, peripheral choices
   - shall be `volatile`, or protected by a memory barrier (`__DMB()`) at the point where ownership is handed over;
   - a write to a buffer read by the DMA shall be complete before the index that makes it visible is updated;
   - an index read from the DMA shall be read before the data it points to.
+
+### Reset state
+
+An application shall always start from the state the chip has after a reset. The reset itself, or the program that ran before it, provides that state. The startup code does not restore what a reset already restores.
+
+- **Bootloaders.** A bootloader shall restore the reset state before it jumps to the application:
+  - every peripheral it used is disabled or put back into reset, and running DMA transfers are stopped;
+  - every interrupt it enabled is disabled and cleared, and SysTick is stopped;
+  - the clock tree is back in its reset state (RP2040: ROSC, clk_sys from clk_ref; STM32: HSI);
+  - VTOR and MSP are set from the application's vector table, CONTROL is 0, and the MPU is off.
+- **STM32 startup.** A system reset already resets the whole chip, so the startup code does not touch the clocks or the peripherals.
+- **RP2040 startup.** A core reset (debugger, `NVIC_SystemReset()`) resets only the processor and leaves the chip-level state as the previous program set it. A DMA channel still writing to SRAM would corrupt the new `.data` and `.bss`. The reset handler therefore puts the chip-level state into its power-on state before it initializes the RAM, mimicking the STM32 reset:
+  - the ROSC is started if it is not running (its frequency settings are left alone, because they may be clocking the chip);
+  - clk_ref is switched to the ROSC first, then clk_sys to clk_ref, so clk_sys always switches to a running clock; both dividers are set to 1;
+  - all other clock generators are stopped, and every block in RESETS is held in reset except IO_QSPI and PADS_QSPI (the code runs from the flash);
+  - the XOSC is stopped, and the watchdog and its tick are stopped;
+  - the SIO GPIO outputs and output enables are cleared, and the core voltage and brown-out detection are back at their defaults.
+  - The sequence uses only registers and inline functions, because `.data`, `.bss` and the RAM functions are not initialized yet.
+  - The processor state (core registers, NVIC, SysTick, MPU) is not touched: a core reset restores it, and a bootloader restores it before its jump.
+- **Block ownership.** Every block a module uses shall be brought out of reset by the module that owns it: the LL `x_init_peripheral()` functions, and `timebase_start_tick()` for the timer. The timebase only releases the reset, so that calling it again does not restart the time. No code may rely on a block being out of reset because an earlier program left it so.
 
 ## 6. Resource ownership
 

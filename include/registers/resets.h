@@ -57,6 +57,8 @@ typedef struct {
 #define RESETS_BUSCTRL      _BIT( 1)
 #define RESETS_ADC          _BIT( 0)
 
+#define RESETS_ALL          0x01ffffff      // all blocks (the RESET register value after power-on)
+
 //================================================================================================================================================================
 
 #endif /* _REG_RESETS_H_ */

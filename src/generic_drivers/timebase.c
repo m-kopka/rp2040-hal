@@ -8,6 +8,7 @@
 
 #include "generic_drivers/timebase.h"
 #include "ll/watchdog.h"
+#include "ll/resets.h"
 
 //---- INTERNAL CONSTANTS ----------------------------------------------------------------------------------------------------------------------------------------
 
@@ -24,6 +25,9 @@ static volatile bool        tick_started = false;       // the timebase runs (th
 
 // starts the timebase and its 1 ms tick; returns false if it cannot be started (RP2040: clk_ref is not a whole number of MHz)
 bool timebase_start_tick(void) {
+
+    // the startup code holds the timer in reset; release it only, a reset would restart the time when this is called again
+    resets_unreset_block(RESETS_TIMER);
 
     if (!watchdog_start_tick()) return (false);         // the 1 us tick of the timer
 
