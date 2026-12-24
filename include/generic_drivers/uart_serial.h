@@ -16,10 +16,10 @@
  *  DMA channels: 3 channels claimed from the DMA allocator (TX, RX, RX reload)
  *  IRQ handlers: none, the TX completion is an IRQ_1 callback (dma_config_irq()); it runs at the DMA1_IRQn priority set by the application
  *
- *  Call dma_init_peripheral() and timeout_start_tick() once before uart_serial_init().
+ *  Call dma_init_peripheral() and timebase_start_tick() once before uart_serial_init().
  *  The RX DMA runs continuously into the circular RX buffer: when more than UART_SERIAL_RX_FIFO_SIZE - 1 bytes are left unread, the oldest
  *  data is overwritten without notice (the UART errors only report characters lost in the hardware).
- *  A full TX buffer makes the write functions wait through timeout_yield(); the UART always drains it, so they have no timeout.
+ *  A full TX buffer makes the write functions wait through timebase_yield(); the UART always drains it, so they have no timeout.
  *  CAUTION: the write functions are not reentrant, do not write from an interrupt while a task is writing (the fatal handler is the exception,
  *  the task it interrupted never continues).
 */
@@ -116,7 +116,7 @@ uint32_t uart_serial_read(char *buffer, uint32_t buffer_size);
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-// waits until length bytes are received and reads them into the buffer (waits through timeout_yield())
+// waits until length bytes are received and reads them into the buffer (waits through timebase_yield())
 // returns HAL_STATUS_TIMEOUT if they were not received within timeout_ms (nothing is read, the received bytes stay in the RX buffer),
 // HAL_STATUS_INVALID_ARGUMENT if length does not fit the RX buffer (UART_SERIAL_RX_FIFO_SIZE - 1 bytes at most)
 hal_status_t uart_serial_read_timeout(char *buffer, uint32_t length, uint32_t timeout_ms);

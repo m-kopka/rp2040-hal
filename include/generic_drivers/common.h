@@ -6,7 +6,7 @@
  *  Martin Kopka 2026
  *
  *  The generic drivers implement blocking transfers with timeouts on top of the LLs, with the same API on every supported chip.
- *  They wait through the timeout module (generic_drivers/timeout.h).
+ *  They wait through the timebase (generic_drivers/timebase.h).
 */
 
 //---- HEADERS ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -15,7 +15,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "generic_drivers/timeout.h"
+#include "generic_drivers/timebase.h"
 
 //---- ENUMERATIONS ----------------------------------------------------------------------------------------------------------------------------------------------
 

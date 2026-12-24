@@ -5,7 +5,7 @@
  *  SPI generic driver
  *  Martin Kopka 2026
  *
- *  Blocking 8-bit SPI master transfers with timeouts and a GPIO chip select, waits through timeout_yield() (see generic_drivers/timeout.h).
+ *  Blocking 8-bit SPI master transfers with timeouts and a GPIO chip select, waits through timebase_yield() (see generic_drivers/timebase.h).
 */
 
 //---- HEADERS ---------------------------------------------------------------------------------------------------------------------------------------------------

@@ -10,7 +10,7 @@
  *  alignment (dst % 4 == src % 4), in 16-bit transfers if they have the same parity, otherwise in 8-bit transfers (up to 4x slower).
  *  Transfers shorter than DMA_MEMORY_MIN_DMA_SIZE are done by the CPU, the DMA setup would take longer.
  *  The DMA channels run at low bus priority so they do not delay peripheral DMA transfers.
- *  The asynchronous variants free the CPU during the transfer; the blocking variants only gain over a CPU copy if timeout_yield() yields to other tasks.
+ *  The asynchronous variants free the CPU during the transfer; the blocking variants only gain over a CPU copy if timebase_yield() yields to other tasks.
 */
 
 //---- HEADERS ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -75,7 +75,7 @@ bool dma_memory_is_busy(dma_memory_transfer_t *transfer);
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-// copies size bytes and waits for the completion (timeout_yield() while waiting); uses the CPU if no DMA channel is free
+// copies size bytes and waits for the completion (timebase_yield() while waiting); uses the CPU if no DMA channel is free
 // returns HAL_STATUS_INVALID_ARGUMENT for NULL pointers
 // CAUTION: overlapping regions are not supported
 hal_status_t dma_memory_copy(void *dst, const void *src, uint32_t size);

@@ -18,7 +18,7 @@ Requirements for every HAL in the standard HAL family (`rp2040-hal`, and the STM
         CMSIS/                  ARM CMSIS core headers (unmodified)
         registers/              one register definition header per peripheral (<peripheral>.h)
         ll/                     LL headers (<peripheral>.h)
-        generic_drivers/        generic driver headers, common.h and timeout.h
+        generic_drivers/        generic driver headers, common.h and timebase.h
         startup/                startup headers (irq_handlers.h)
     src/
         ll/                     LL sources (only the LLs that need one; small LLs are header-only)
@@ -101,7 +101,8 @@ The application sits on top. It provides `hw_config.h` (pins, peripheral choices
   - find the pending sources quickly (lowest bit first).
 - The dispatcher API is `x_config_irq(unit, events, callback, enable)` to register, plus `x_enable_irq()` / `x_disable_irq()` to re-enable or mask without re-registering.
 - Where a block has two interrupt lines (RP2040 DMA IRQ_0 / IRQ_1), one is the dispatcher's and the other is left to the application.
-- Interrupt priorities are set by the application, never by the HAL. A dispatcher's callbacks all run at the priority of the dispatched interrupt, and the HAL headers say so.
+- The HAL may set a default priority only for an interrupt it owns completely, i.e. whose handler runs only HAL code (the timebase tick). The default and the reason are stated in the header, and the application may change the priority after the init function that sets it.
+- The priority of an interrupt whose handler runs application code (dispatchers with application callbacks, application handlers) is set by the application, never by the HAL. A dispatcher's callbacks all run at the priority of the dispatched interrupt, and the HAL headers say so.
 
 ### Errata
 
@@ -125,31 +126,40 @@ The application sits on top. It provides `hw_config.h` (pins, peripheral choices
   - Drivers shall claim them at runtime from the DMA allocator (`dma_claim_channel()` / `dma_release_channel()`) and never hardcode them.
   - Channels the application hardcodes are reserved with `HAL_DMA_RESERVED_CHANNELS` in `hw_config.h`, so the allocator never hands them out.
   - A driver that fails to initialize shall release everything it claimed.
-- A generic driver shall never reset or reinitialize a shared block (the whole DMA controller, the GPIO bank). Shared blocks are initialized once by the application at startup. Each driver's banner states which ones it requires (e.g. "call `dma_init_peripheral()` and `timeout_start_tick()` once before `uart_serial_init()`").
+- A generic driver shall never reset or reinitialize a shared block (the whole DMA controller, the GPIO bank). Shared blocks are initialized once by the application at startup. Each driver's banner states which ones it requires (e.g. "call `dma_init_peripheral()` and `timebase_start_tick()` once before `uart_serial_init()`").
 - A generic driver shall not take an interrupt vector that the application may want. It registers a callback with the LL dispatcher instead (e.g. the UART serial TX completion is a DMA IRQ_1 callback, so the direct DMA handler stays free).
 - Drivers that define globally visible symbols, which an application may also implement (`putc`, `puts`, `getc`, a UART on a fixed instance), are compiled only when enabled in `hw_config.h` with `HAL_USE_GENERIC_DRIVER_<NAME>` set to `true`. The guard is in the `.c` file. The header is always safe to include.
 
-## 7. Timeout module (`generic_drivers/timeout.h`)
+## 7. Timebase (`generic_drivers/timebase.h`)
 
-- The module owns exactly one time base per chip:
-  - RP2040: the 64-bit microsecond timer, clocked by the watchdog tick from clk_ref.
-  - STM32: LPTIM1 clocked by the LSI with prescaler 32 (1.024 kHz). The LSI is started together with the timer. The 16-bit counter is extended to 32 bits in software, and the counter is read until two consecutive reads match.
-- The time unit:
-  - Both default implementations count in 1.024 ms units (RP2040: microseconds `>> 10`, never a division).
-  - `timeout_get_ms()` therefore wraps cleanly at 2^32, and timeouts last up to 2.4 % longer than requested, never shorter.
-  - Timeouts are short (well under a minute). The tick accuracy only needs to be good enough for fault timeouts.
-- API, identical on every chip:
-  - `bool timeout_start_tick(void)`: called once at startup after the clock tree is final.
-  - `void timeout_stop_tick(void)`: frees the time base when the application overrides the hooks. Empty on RP2040, where the watchdog needs its tick.
-  - weak `uint32_t timeout_get_ms(void)` and weak `void timeout_yield(void)` (empty by default).
-  - the caller-owned object `timeout_t` with `timeout_start(&t, ms)`, `timeout_restart(&t)` and `timeout_is_expired(&t)`. `timeout_is_expired()` is true only when the elapsed time exceeds the duration.
-  - `timeout_wait_while(condition, timeout_ms)`.
-- Kernel applications override both hooks together and call `timeout_stop_tick()` instead of `timeout_start_tick()`:
-  - `timeout_get_ms()` returns `kernel_get_time_ms()`;
-  - `timeout_yield()` does `if (kernel_in_task()) kernel_yield();`.
-- Drivers never compute `now - start` themselves; they use `timeout_t`.
-- A polling loop checks `timeout_is_expired()` and calls `timeout_yield()` on every pass. One `timeout_t` covers a whole transfer.
-- The HAL shall not depend on the kernel. The only connection is the two weak hooks.
+The timebase provides the time, software timers and blocking delays for the generic drivers and the application. Its API is identical on every chip.
+
+- **Two independent times.** They are never converted into each other.
+  - Microseconds (`timebase_time_us_t`, `uint32_t`): read from the hardware and wrap cleanly at 2^32 (71.6 minutes). The timers, the driver timeouts and the delays run on this time, so they also work while interrupts are masked.
+  - Milliseconds (`timebase_time_ms_t`, `uint32_t`): counted by a 1 ms interrupt and wrap at 2^32 (49.7 days). This is a convenience time for the application. It pauses while interrupts are masked and shall catch up afterwards: the tick interrupt counts every millisecond that has passed, and the next tick time advances by exactly 1 ms per counted tick, so the count never drifts.
+- **The timebase owns its hardware.** The application uses other timers.
+  - RP2040: the watchdog tick (1 us from clk_ref), the 64-bit timer, alarm 3 and `TIMER3_Handler`. The µs time is one read of `TIMERAWL`, which needs no interrupt and has no latch side effects. The ms tick is alarm 3, re-armed 1 ms ahead with catch-up.
+  - STM32: LPTIM1 clocked by HSI16 / 16 (1 MHz), so it is independent of the clock tree. The HSI16 shall be kept on (HSIKERON where available). The counter runs free with ARR = 0xFFFF, and the overflow interrupt (every 65.536 ms) counts wraps, so `µs = (wraps << 16) | CNT`. CNT is read until two consecutive reads match. `timebase_get_time_us()` shall service a pending overflow flag itself, with interrupts masked, before it reads, so the µs time stays correct in a polling loop with interrupts masked, and for up to 65 ms of masked time without polling. The ms tick uses the compare interrupt (CMP advanced by 1000 per tick, with catch-up). Clock source availability: G4 (RM0440) and U0 (RM0503) allow LSI, LSE, HSI16, PCLK and LPTIM_IN; U5 allows MSIK, LSI, HSI16 and LSE (RCC_CCIPR3).
+  - `timebase_start_tick()` sets the tick interrupt to the lowest priority: the tick catches up when delayed, and it shall not delay any other interrupt. The application may raise it afterwards. Calling `timebase_start_tick()` again sets it back to the lowest priority.
+- **API**
+  - `bool timebase_start_tick(void)`: called once at startup (RP2040: after clk_ref is final, and again if clk_ref changes). There is no stop function: the HAL always owns the timebase.
+  - `timebase_get_time_us()` and `timebase_get_time_ms()`: inline reads.
+  - weak `void timebase_yield(void)`: empty by default (busy-wait). It is called by everything that waits through the timebase: driver timeouts, full buffers and `timebase_wait_while()`. The application may call it while it waits for a timer.
+  - `timebase_timer_t`, owned by the caller:
+    - `timebase_timer_start(&t, us)` and `timebase_timer_start_ms(&t, ms)`. Durations are clamped to 4294966000 us (`TIMEBASE_MAX_DURATION_US`), so a large ms value cannot overflow into a short timeout.
+    - `timebase_timer_restart()`, `timebase_timer_stop()` and `timebase_timer_is_running()`.
+    - `timebase_timer_get_time_us()` and `timebase_timer_get_time_ms()`: the elapsed time.
+    - `timebase_timer_is_expired()`: true only when the elapsed time exceeds the duration (never early). The expiry is latched, so the timer stays expired until it is restarted. A stopped timer is never expired. The first check must come within 71.6 minutes of the start.
+  - `timebase_wait_while(condition, timeout_ms)`: evaluates to true if the condition cleared, false on timeout.
+  - `delay_us(us)` and `delay_ms(ms)`:
+    - Both are strongly defined, always block and never call `timebase_yield()`, so the caller always knows what they get.
+    - They wait at least the requested time: the loop runs while the elapsed time is not more than the delay.
+    - `delay_ms()` multiplies by 1000 and calls `delay_us()`, with the same clamp as the timers.
+    - Both work with interrupts masked, and return immediately if the timebase has not been started.
+- **Kernel applications** start the timebase like any other application and override `timebase_yield()` with `if (kernel_in_task()) kernel_yield();`. The HAL shall not depend on the kernel.
+- **In the drivers**
+  - Drivers never compute `now - start` themselves; they use `timebase_timer_t`.
+  - A polling loop checks `timebase_timer_is_expired()` and calls `timebase_yield()` on every pass. One timer covers a whole transfer.
 
 ## 8. Generic drivers: common behaviour
 
@@ -162,7 +172,7 @@ The application sits on top. It provides `hw_config.h` (pins, peripheral choices
 - On `HAL_STATUS_INVALID_ARGUMENT` and `HAL_STATUS_NO_RESOURCE` nothing has been done and nothing stays claimed or enabled.
 - On `HAL_STATUS_TIMEOUT` the transfer has been aborted and the peripheral is ready for the next one.
 - Timeouts are passed in milliseconds (`timeout_ms`) and only where an outside party can stall the operation. Operations the hardware always completes (UART transmission without flow control, memory-to-memory DMA) have no timeout.
-- All waiting goes through `timeout_yield()`, so a kernel application keeps running other tasks.
+- All waiting goes through `timebase_yield()`, so a kernel application keeps running other tasks.
 - The generic driver configures its pins (function select, pulls).
 - An init function can be called again to re-initialize. A `deinit` function stops the transfers, puts the peripheral into reset and releases its resources.
 
@@ -181,7 +191,7 @@ Configuration (`hw_config.h`):
 Transmission:
 
 - Once initialized, the driver shall not drop any byte written to it.
-- The write functions copy the data into a circular TX buffer and return. When the buffer is full, they wait for space through `timeout_yield()` instead of discarding data or returning early.
+- The write functions copy the data into a circular TX buffer and return. When the buffer is full, they wait for space through `timebase_yield()` instead of discarding data or returning early.
 - Transmission has no timeout: without flow control the UART always drains the buffer.
 - The TX buffer is sent by DMA in contiguous blocks (at most two per wrap). The next block is started from the DMA completion interrupt, registered as a dispatcher callback.
 - Transmission shall also be possible while interrupts cannot be served (masked interrupts, a higher-priority ISR, the fatal fault handler):
@@ -252,7 +262,7 @@ Initialization:
 
 - Memory copy and fill using a channel claimed per transfer.
 - Asynchronous variants (`_start`) take a caller-owned `dma_memory_transfer_t` handle and an optional completion callback, with `dma_memory_is_busy()` to poll.
-- Blocking variants wait through `timeout_yield()`.
+- Blocking variants wait through `timebase_yield()`.
 - Transfers shorter than `DMA_MEMORY_MIN_DMA_SIZE`, or started when no channel is free (blocking variants), are done by the CPU, so the operation never fails for lack of a channel.
 - The widest transfer size the alignment allows is used. The channels run at low bus priority.
 
@@ -264,7 +274,7 @@ Initialization:
 
 ## 11. STM32 porting notes
 
-- **Timeout time base:** LPTIM1 from the LSI, prescaler 32, as described in section 7. It is supported on STM32G4, STM32U0 and STM32U5.
+- **Timebase:** LPTIM1 from HSI16 / 16 with the overflow extension and the compare ms tick, as described in section 7. It is supported on STM32G4, STM32U0 and STM32U5. The timebase instance may become configurable later (G4 has only LPTIM1).
 - **Reset and clock enable:** `x_init_peripheral()` enables the RCC clock and pulses the RCC reset of the block. `x_deinit_peripheral()` holds the reset and disables the clock.
 - **DMA:** the allocator hands out DMA channels. The request routing (DMAMUX on STM32G4 / U0, request selection in GPDMA on STM32U5) is part of the LL channel configuration. A shared DMA interrupt dispatcher is needed only where several channels share one vector.
 - **UART serial:**

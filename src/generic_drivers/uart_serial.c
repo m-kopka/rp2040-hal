@@ -296,7 +296,7 @@ uint32_t uart_serial_read(char *buffer, uint32_t buffer_size) {
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-// waits until length bytes are received and reads them into the buffer (waits through timeout_yield())
+// waits until length bytes are received and reads them into the buffer (waits through timebase_yield())
 // returns HAL_STATUS_TIMEOUT if they were not received within timeout_ms (nothing is read, the received bytes stay in the RX buffer),
 // HAL_STATUS_INVALID_ARGUMENT if length does not fit the RX buffer (UART_SERIAL_RX_FIFO_SIZE - 1 bytes at most)
 hal_status_t uart_serial_read_timeout(char *buffer, uint32_t length, uint32_t timeout_ms) {
@@ -304,7 +304,7 @@ hal_status_t uart_serial_read_timeout(char *buffer, uint32_t length, uint32_t ti
     if (length > (UART_SERIAL_RX_FIFO_SIZE - 1)) return (HAL_STATUS_INVALID_ARGUMENT);
     if (rx_dma_channel == DMA_CH_NONE) return (HAL_STATUS_ERROR);      // not initialized
 
-    if (!timeout_wait_while(uart_serial_get_rx_count() < length, timeout_ms)) return (HAL_STATUS_TIMEOUT);
+    if (!timebase_wait_while(uart_serial_get_rx_count() < length, timeout_ms)) return (HAL_STATUS_TIMEOUT);
 
     uart_serial_read(buffer, length);
     return (HAL_STATUS_OK);
@@ -385,7 +385,7 @@ void uart_serial_clear_errors(void) {
 
 //---- INTERNAL FUNCTIONS ----------------------------------------------------------------------------------------------------------------------------------------
 
-// copies data to the TX buffer in contiguous blocks and starts the TX DMA, waits through timeout_yield() while the buffer is full
+// copies data to the TX buffer in contiguous blocks and starts the TX DMA, waits through timebase_yield() while the buffer is full
 static void __push(const char *data, uint32_t length) {
 
     if (tx_dma_channel == DMA_CH_NONE) return;     // not initialized, the data is dropped
@@ -400,7 +400,7 @@ static void __push(const char *data, uint32_t length) {
         if (space == 0) {
 
             __update_tx_dma();      // poll the DMA in case its interrupt cannot be serviced (masked interrupts, higher priority ISR)
-            timeout_yield();
+            timebase_yield();
             continue;
         }
 

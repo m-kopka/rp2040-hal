@@ -48,8 +48,8 @@ hal_status_t spi_transfer(SPI_t *spi, const uint8_t *tx_data, uint8_t *rx_data, 
 
     uint32_t tx_remaining = length;
     uint32_t rx_remaining = length;
-    timeout_t timeout;
-    timeout_start(&timeout, timeout_ms);
+    timebase_timer_t timeout;
+    timebase_timer_start_ms(&timeout, timeout_ms);
 
     while (rx_remaining > 0) {
 
@@ -74,8 +74,8 @@ hal_status_t spi_transfer(SPI_t *spi, const uint8_t *tx_data, uint8_t *rx_data, 
         // the time is checked only when the FIFOs are busy so it does not slow down the transfer
         if (!progress) {
 
-            if (timeout_is_expired(&timeout)) return (HAL_STATUS_TIMEOUT);
-            timeout_yield();
+            if (timebase_timer_is_expired(&timeout)) return (HAL_STATUS_TIMEOUT);
+            timebase_yield();
         }
     }
 

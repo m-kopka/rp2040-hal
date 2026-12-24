@@ -5,7 +5,7 @@
  *  I2C generic driver
  *  Martin Kopka 2026
  *
- *  Blocking I2C master transfers with 7-bit addresses and timeouts, waits through timeout_yield() (see generic_drivers/timeout.h).
+ *  Blocking I2C master transfers with 7-bit addresses and timeouts, waits through timebase_yield() (see generic_drivers/timebase.h).
 */
 
 //---- HEADERS ---------------------------------------------------------------------------------------------------------------------------------------------------

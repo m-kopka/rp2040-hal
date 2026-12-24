@@ -164,7 +164,7 @@ bool dma_memory_is_busy(dma_memory_transfer_t *transfer) {
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-// copies size bytes and waits for the completion (timeout_yield() while waiting); uses the CPU if no DMA channel is free
+// copies size bytes and waits for the completion (timebase_yield() while waiting); uses the CPU if no DMA channel is free
 // returns HAL_STATUS_INVALID_ARGUMENT for NULL pointers
 // CAUTION: overlapping regions are not supported
 hal_status_t dma_memory_copy(void *dst, const void *src, uint32_t size) {
@@ -359,7 +359,7 @@ static hal_status_t __wait(dma_memory_transfer_t *transfer, hal_status_t status)
 
     if (status != HAL_STATUS_OK) return (status);
 
-    while (dma_memory_is_busy(transfer)) timeout_yield();
+    while (dma_memory_is_busy(transfer)) timebase_yield();
     return (HAL_STATUS_OK);
 }
 

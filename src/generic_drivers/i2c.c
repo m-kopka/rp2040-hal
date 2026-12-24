@@ -15,8 +15,8 @@ static bool restart_on_next[2] = {false, false};    // the previous transfer of 
 
 //---- INTERNAL FUNCTIONS ----------------------------------------------------------------------------------------------------------------------------------------
 
-static hal_status_t __wait_for(I2C_t *i2c, const timeout_t *timeout, bool for_rx_data);
-static hal_status_t __finish_transfer(I2C_t *i2c, hal_status_t status, bool stop, const timeout_t *timeout);
+static hal_status_t __wait_for(I2C_t *i2c, timebase_timer_t *timeout, bool for_rx_data);
+static hal_status_t __finish_transfer(I2C_t *i2c, hal_status_t status, bool stop, timebase_timer_t *timeout);
 static hal_status_t __abort_reason_to_status(uint32_t abort_source);
 
 //---- FUNCTIONS -------------------------------------------------------------------------------------------------------------------------------------------------
@@ -55,8 +55,8 @@ hal_status_t i2c_write(I2C_t *i2c, uint8_t address, const uint8_t *data, uint32_
     // changing the target address disables the controller, keep it when the address is unchanged (repeated START)
     if ((i2c_get_target_address(i2c) != address) && !i2c_set_target_address(i2c, address)) return (HAL_STATUS_ERROR);
 
-    timeout_t timeout;
-    timeout_start(&timeout, timeout_ms);
+    timebase_timer_t timeout;
+    timebase_timer_start_ms(&timeout, timeout_ms);
     hal_status_t status = HAL_STATUS_OK;
     bool *restart = &restart_on_next[i2c_get_index(i2c)];
 
@@ -91,8 +91,8 @@ hal_status_t i2c_read(I2C_t *i2c, uint8_t address, uint8_t *data, uint32_t lengt
     // changing the target address disables the controller, keep it when the address is unchanged (repeated START)
     if ((i2c_get_target_address(i2c) != address) && !i2c_set_target_address(i2c, address)) return (HAL_STATUS_ERROR);
 
-    timeout_t timeout;
-    timeout_start(&timeout, timeout_ms);
+    timebase_timer_t timeout;
+    timebase_timer_start_ms(&timeout, timeout_ms);
     hal_status_t status = HAL_STATUS_OK;
     bool *restart = &restart_on_next[i2c_get_index(i2c)];
 
@@ -132,7 +132,7 @@ hal_status_t i2c_write_read(I2C_t *i2c, uint8_t address, const uint8_t *tx_data,
 
 // waits until the last byte has been transmitted (for_rx_data = false) or a byte has been received (for_rx_data = true)
 // returns the abort reason if the transfer aborted, HAL_STATUS_TIMEOUT if the timeout expired
-static hal_status_t __wait_for(I2C_t *i2c, const timeout_t *timeout, bool for_rx_data) {
+static hal_status_t __wait_for(I2C_t *i2c, timebase_timer_t *timeout, bool for_rx_data) {
 
     while (1) {
 
@@ -141,15 +141,15 @@ static hal_status_t __wait_for(I2C_t *i2c, const timeout_t *timeout, bool for_rx
         if (for_rx_data) {if (i2c_get_rx_fifo_level(i2c) > 0) return (HAL_STATUS_OK);}
         else             {if (i2c_get_raw_interrupts(i2c) & I2C_INTR_TX_EMPTY) return (HAL_STATUS_OK);}
 
-        if (timeout_is_expired(timeout)) return (HAL_STATUS_TIMEOUT);
-        timeout_yield();
+        if (timebase_timer_is_expired(timeout)) return (HAL_STATUS_TIMEOUT);
+        timebase_yield();
     }
 }
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // ends a transfer: aborts it on timeout, waits for the STOP if one was issued (requested or after an abort), clears the abort
-static hal_status_t __finish_transfer(I2C_t *i2c, hal_status_t status, bool stop, const timeout_t *timeout) {
+static hal_status_t __finish_transfer(I2C_t *i2c, hal_status_t status, bool stop, timebase_timer_t *timeout) {
 
     if (status == HAL_STATUS_TIMEOUT) {
 
@@ -163,13 +163,13 @@ static hal_status_t __finish_transfer(I2C_t *i2c, hal_status_t status, bool stop
 
         while (!(i2c_get_raw_interrupts(i2c) & I2C_INTR_STOP_DET)) {
 
-            if (timeout_is_expired(timeout)) {
+            if (timebase_timer_is_expired(timeout)) {
 
                 if (status == HAL_STATUS_OK) status = HAL_STATUS_TIMEOUT;
                 break;
             }
 
-            timeout_yield();
+            timebase_yield();
         }
 
         i2c_clear_stop_detected(i2c);
