@@ -26,10 +26,8 @@ static hal_status_t __abort_reason_to_status(uint32_t abort_source);
 hal_status_t i2c_init(I2C_t *i2c, uint32_t baudrate_hz, uint8_t sda_gpio, uint8_t scl_gpio) {
 
     i2c_config_t config;
-    config.instance = i2c;
+    i2c_config_struct_reset(i2c, &config);
     config.baudrate_hz = baudrate_hz;
-    config.dma_tx_enable = false;
-    config.dma_rx_enable = false;
 
     if (!i2c_init_peripheral(&config)) return (HAL_STATUS_INVALID_ARGUMENT);
 

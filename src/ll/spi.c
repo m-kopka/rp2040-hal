@@ -24,6 +24,8 @@ bool spi_init_peripheral(const spi_config_t *config) {
     SPI_t *spi = config->instance;
     uint32_t f_peri_hz = CLK_PERI_frequency_hz;
 
+    if ((spi != SPI0) && (spi != SPI1)) return (false);
+    if (config->role > SPI_ROLE_SLAVE) return (false);
     if ((config->data_bits < 4) || (config->data_bits > 16) || (config->mode > SPI_MODE_3) || (config->frame_format > SPI_FRAME_FORMAT_MICROWIRE)) return (false);
     if ((config->baudrate_hz == 0) || (f_peri_hz == 0)) return (false);
 

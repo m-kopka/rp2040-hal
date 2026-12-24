@@ -87,12 +87,8 @@ hal_status_t uart_serial_init(void) {
 
     // UART setup, 8N1 with FIFOs and DMA requests (the DMA requests wait until the channels are configured)
     uart_config_t uart_config;
-    uart_config.instance = UART_SERIAL;
+    uart_config_struct_reset(UART_SERIAL, &uart_config);
     uart_config.baudrate_hz = UART_SERIAL_BAUD;
-    uart_config.data_bits = 8;
-    uart_config.parity = UART_PARITY_NONE;
-    uart_config.stop_bits = 1;
-    uart_config.fifo_enable = true;
     uart_config.dma_tx_enable = true;
     uart_config.dma_rx_enable = true;
 

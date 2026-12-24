@@ -21,6 +21,7 @@ bool i2c_init_peripheral(const i2c_config_t *config) {
     I2C_t *i2c = config->instance;
     uint32_t f_sys_hz = CLK_SYS_frequency_hz;
 
+    if ((i2c != I2C0) && (i2c != I2C1)) return (false);
     if ((config->baudrate_hz == 0) || (config->baudrate_hz > 1000000)) return (false);
 
     // SCL period in clk_sys cycles, 60 % low and 40 % high (the I2C specification requires a longer low than high time)

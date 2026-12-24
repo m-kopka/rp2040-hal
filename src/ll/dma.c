@@ -94,6 +94,7 @@ void dma_config_irq(dma_channel_t channel, dma_irq_callback_t callback, bool ena
     irq_callbacks[channel] = (callback != NULL) ? callback : __default_irq_callback;
     __DMB();    // the callback must be stored before the interrupt can fire
 
+    NVIC_SetPriority(DMA1_IRQn, 2);
     NVIC_EnableIRQ(DMA1_IRQn);
 
     if (enable) {

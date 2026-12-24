@@ -80,8 +80,12 @@ The application sits on top. It provides `hw_config.h` (pins, peripheral choices
   - They get a small `x_init_peripheral()` that only resets the block. It is called once by the application before any channel is configured, and never again while channels are running.
   - `x_init_channel()` / `x_init_slice()` configure one unit and shall never touch the reset or the clock enable.
 - Resets shall not be released lazily inside a channel init, and shall not be left entirely to the user.
-- Init functions take a configuration struct filled field by field, with an `x_config_struct_reset()` providing defaults where the struct is large.
-- Init functions return `bool`: false if the configuration is invalid or cannot be generated (e.g. a baud rate the dividers cannot make), in which case the hardware is left in reset or untouched.
+- Init functions take a configuration struct. Every LL with a config struct shall provide `x_config_struct_reset()`, and every caller (LLs, generic drivers, examples, applications) shall call it before filling in the fields it needs. A config struct on the stack otherwise holds random values in every field the caller forgets, including fields added to the struct later.
+  - The identity the configuration belongs to (instance or channel) is a parameter of the reset function, so it cannot be forgotten: `uart_config_struct_reset(UART1, &config)`, `dma_config_struct_reset(DMA_CH3, &config)`. A block with a single instance (ADC) takes only the struct.
+  - The defaults are the common, safe setting (e.g. UART 8N1 with FIFOs, SPI master mode 0 with 8-bit frames, no DMA requests, not enabled).
+  - Values that depend on the board or the connected device (baud rate, SCK or SCL frequency) default to 0, which the init function rejects. A forgotten required value then fails at init instead of running with an assumed one.
+  - The struct comment says "initialize with `x_config_struct_reset()` and change the required fields". The reset function comment lists the defaults.
+- Init functions validate every field they can (instance, enum ranges, value ranges) before they touch the hardware. They return `bool`: false if the configuration is invalid or cannot be generated (e.g. a baud rate the dividers cannot make), in which case the hardware is left in reset or untouched.
 - LL init shall not configure pins. Pin muxing belongs to the generic driver or the application.
 - Values that the hardware can only approximate (baud rates, frequencies, dividers) shall be rounded to the nearest achievable value, or to the nearest one not above the request where exceeding it is harmful (SPI SCK). They shall be readable back through a getter (`x_get_baudrate_hz()`).
 

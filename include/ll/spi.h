@@ -57,7 +57,7 @@ typedef enum {
 
 //---- STRUCTS ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// SPI configuration
+// SPI configuration, initialize with spi_config_struct_reset() and change the required fields
 typedef struct {
 
     SPI_t *instance;                    // SPI0 or SPI1
@@ -75,6 +75,22 @@ typedef struct {
 
 // returns 0 for SPI0 and 1 for SPI1
 static inline uint8_t spi_get_index(SPI_t *spi) {return ((spi == SPI1) ? 1 : 0);}
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// sets the configuration struct to defaults: master, 8-bit Motorola frames in mode 0, no DMA requests;
+// the baud rate is 0 and must be set (spi_init_peripheral() rejects 0)
+static inline void spi_config_struct_reset(SPI_t *spi, spi_config_t *config) {
+
+    config->instance = spi;
+    config->role = SPI_ROLE_MASTER;
+    config->baudrate_hz = 0;
+    config->data_bits = 8;
+    config->mode = SPI_MODE_0;
+    config->frame_format = SPI_FRAME_FORMAT_MOTOROLA;
+    config->dma_tx_enable = false;
+    config->dma_rx_enable = false;
+}
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 

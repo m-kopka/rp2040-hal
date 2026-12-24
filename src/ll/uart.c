@@ -22,6 +22,7 @@ bool uart_init_peripheral(const uart_config_t *config) {
 
     UART_t *uart = config->instance;
 
+    if ((uart != UART0) && (uart != UART1)) return (false);
     if ((config->data_bits < 5) || (config->data_bits > 8) || (config->parity > UART_PARITY_ODD)) return (false);
     if ((config->stop_bits < 1) || (config->stop_bits > 2)) return (false);
 

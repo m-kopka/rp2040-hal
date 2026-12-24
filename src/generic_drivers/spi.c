@@ -16,14 +16,9 @@
 hal_status_t spi_init(SPI_t *spi, uint32_t baudrate_hz, spi_mode_t mode, uint8_t sck_gpio, uint8_t mosi_gpio, uint8_t miso_gpio) {
 
     spi_config_t config;
-    config.instance = spi;
-    config.role = SPI_ROLE_MASTER;
+    spi_config_struct_reset(spi, &config);
     config.baudrate_hz = baudrate_hz;
-    config.data_bits = 8;
     config.mode = mode;
-    config.frame_format = SPI_FRAME_FORMAT_MOTOROLA;
-    config.dma_tx_enable = false;
-    config.dma_rx_enable = false;
 
     if (!spi_init_peripheral(&config)) return (HAL_STATUS_INVALID_ARGUMENT);
 

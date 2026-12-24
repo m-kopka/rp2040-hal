@@ -34,7 +34,7 @@ typedef enum {
 
 //---- STRUCTS ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// UART configuration
+// UART configuration, initialize with uart_config_struct_reset() and change the required fields
 typedef struct {
 
     UART_t *instance;               // UART0 or UART1
@@ -52,6 +52,21 @@ typedef struct {
 
 // returns 0 for UART0 and 1 for UART1
 static inline uint8_t uart_get_index(UART_t *uart) {return ((uart == UART1) ? 1 : 0);}
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// sets the configuration struct to defaults: 8N1 with FIFOs, no DMA requests; the baud rate is 0 and must be set (uart_init_peripheral() rejects 0)
+static inline void uart_config_struct_reset(UART_t *uart, uart_config_t *config) {
+
+    config->instance = uart;
+    config->baudrate_hz = 0;
+    config->data_bits = 8;
+    config->parity = UART_PARITY_NONE;
+    config->stop_bits = 1;
+    config->fifo_enable = true;
+    config->dma_tx_enable = false;
+    config->dma_rx_enable = false;
+}
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 

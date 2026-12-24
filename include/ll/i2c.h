@@ -22,7 +22,7 @@
 
 //---- STRUCTS ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// I2C configuration
+// I2C configuration, initialize with i2c_config_struct_reset() and change the required fields
 typedef struct {
 
     I2C_t *instance;            // I2C0 or I2C1
@@ -36,6 +36,17 @@ typedef struct {
 
 // returns 0 for I2C0 and 1 for I2C1
 static inline uint8_t i2c_get_index(I2C_t *i2c) {return ((i2c == I2C1) ? 1 : 0);}
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// sets the configuration struct to defaults: no DMA requests; the baud rate is 0 and must be set (i2c_init_peripheral() rejects 0)
+static inline void i2c_config_struct_reset(I2C_t *i2c, i2c_config_t *config) {
+
+    config->instance = i2c;
+    config->baudrate_hz = 0;
+    config->dma_tx_enable = false;
+    config->dma_rx_enable = false;
+}
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
