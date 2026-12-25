@@ -14,8 +14,9 @@
 
 #include "registers/address_map.h"
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---- REGISTER BLOCK --------------------------------------------------------------------------------------------------------------------------------------------
 
+#ifndef __ASSEMBLER__
 typedef struct {
 
     reg_t CTRL;                // Crystal Oscillator Control
@@ -27,9 +28,30 @@ typedef struct {
 
 } XOSC_t;
 
-#define XOSC ((XOSC_t*)XOSC_BASE)       // XOSC register block
+#define XOSC ((XOSC_t*)XOSC_Base)       // XOSC register block
+#endif /* __ASSEMBLER__ */
 
-//==== REGISTER BIT DEFINITIONS ==================================================================================================================================
+//---- REGISTER OFFSETS ------------------------------------------------------------------------------------------------------------------------------------------
+
+// offsets from XOSC_Base
+#define XOSC_CTRL_Offset     0x00    // Crystal Oscillator Control
+#define XOSC_STATUS_Offset   0x04    // Crystal Oscillator Status
+#define XOSC_DORMANT_Offset  0x08    // Crystal Oscillator pause control
+#define XOSC_STARTUP_Offset  0x0c    // Controls the startup delay
+#define XOSC_COUNT_Offset    0x1c    // A down counter running at the XOSC frequency which counts to zero and stops.
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// the offsets for assembly must match the structs
+#ifndef __ASSEMBLER__
+_Static_assert(offsetof(XOSC_t, CTRL)    == XOSC_CTRL_Offset,    "XOSC_CTRL_Offset");
+_Static_assert(offsetof(XOSC_t, STATUS)  == XOSC_STATUS_Offset,  "XOSC_STATUS_Offset");
+_Static_assert(offsetof(XOSC_t, DORMANT) == XOSC_DORMANT_Offset, "XOSC_DORMANT_Offset");
+_Static_assert(offsetof(XOSC_t, STARTUP) == XOSC_STARTUP_Offset, "XOSC_STARTUP_Offset");
+_Static_assert(offsetof(XOSC_t, COUNT)   == XOSC_COUNT_Offset,   "XOSC_COUNT_Offset");
+#endif /* __ASSEMBLER__ */
+
+//---- REGISTER FIELD DEFINITIONS --------------------------------------------------------------------------------------------------------------------------------
 
 // XOSC: CTRL register
 // Crystal Oscillator Control
@@ -49,7 +71,7 @@ typedef struct {
 #define XOSC_CTRL_FREQ_RANGE_Msk                0x00000fff
 #define XOSC_CTRL_FREQ_RANGE_Val_1_15_MHZ       (0xaa0 << XOSC_CTRL_FREQ_RANGE_Pos)
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // XOSC: STATUS register
 // Crystal Oscillator Status
@@ -61,14 +83,14 @@ typedef struct {
 #define XOSC_STATUS_FREQ_RANGE_Pos      0
 #define XOSC_STATUS_FREQ_RANGE_Msk      0x00000003
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // XOSC: DORMANT register
 // Crystal Oscillator pause control
 #define XOSC_DORMANT_Val_DORMANT        0x636f6d61
 #define XOSC_DORMANT_Val_WAKE           0x77616b65
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // XOSC: STARTUP register
 // Controls the startup delay
@@ -78,13 +100,13 @@ typedef struct {
 #define XOSC_STARTUP_DELAY_Pos      0
 #define XOSC_STARTUP_DELAY_Msk      0x00003fff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // XOSC: COUNT register
 // A down counter running at the XOSC frequency which counts to zero and stops. To start the counter write a non-zero value. Can be used for short software pauses when setting up time sensitive hardware.
 #define XOSC_COUNT_Pos      0
 #define XOSC_COUNT_Msk      0x000000ff
 
-//================================================================================================================================================================
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 #endif /* _REG_XOSC_H_ */

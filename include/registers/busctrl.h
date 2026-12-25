@@ -12,8 +12,9 @@
 
 #include "registers/address_map.h"
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---- REGISTER BLOCK --------------------------------------------------------------------------------------------------------------------------------------------
 
+#ifndef __ASSEMBLER__
 typedef struct {
 
     reg_t PERFCTR;                 // Bus fabric saturating performance counter (24 bit). Write any value to clear
@@ -31,9 +32,35 @@ typedef struct {
 
 } BUSCTRL_t;
 
-#define BUSCTRL ((BUSCTRL_t*)BUSCTRL_BASE)       // BUSCTRL register block
+#define BUSCTRL ((BUSCTRL_t*)BUSCTRL_Base)       // BUSCTRL register block
+#endif /* __ASSEMBLER__ */
 
-//==== REGISTER BIT DEFINITIONS ==================================================================================================================================
+//---- REGISTER OFFSETS ------------------------------------------------------------------------------------------------------------------------------------------
+
+// offsets from BUSCTRL_Base
+#define BUSCTRL_BUS_PRIORITY_Offset      0x00                // Set the priority of each master for bus arbitration
+#define BUSCTRL_BUS_PRIORITY_ACK_Offset  0x04                // Bus priority acknowledge
+#define BUSCTRL_PERF_Offset(n)           (0x08 + 8 * (n))    // performance counters 0 - 3
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// offsets inside the BUSCTRL_PERF_t sub-block, add to BUSCTRL_PERF_Offset(n)
+#define BUSCTRL_PERF_PERFCTR_Offset  0x00    // Bus fabric saturating performance counter (24 bit). Write any value to clear
+#define BUSCTRL_PERF_PERFSEL_Offset  0x04    // Bus fabric performance event select for PERFCTR
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// the offsets for assembly must match the structs
+#ifndef __ASSEMBLER__
+_Static_assert(offsetof(BUSCTRL_t, BUS_PRIORITY)     == BUSCTRL_BUS_PRIORITY_Offset,     "BUSCTRL_BUS_PRIORITY_Offset");
+_Static_assert(offsetof(BUSCTRL_t, BUS_PRIORITY_ACK) == BUSCTRL_BUS_PRIORITY_ACK_Offset, "BUSCTRL_BUS_PRIORITY_ACK_Offset");
+_Static_assert(offsetof(BUSCTRL_t, PERF[0])          == BUSCTRL_PERF_Offset(0),          "BUSCTRL_PERF_Offset");
+_Static_assert(offsetof(BUSCTRL_t, PERF[3])          == BUSCTRL_PERF_Offset(3),          "BUSCTRL_PERF_Offset");
+_Static_assert(offsetof(BUSCTRL_PERF_t, PERFCTR)     == BUSCTRL_PERF_PERFCTR_Offset,     "BUSCTRL_PERF_PERFCTR_Offset");
+_Static_assert(offsetof(BUSCTRL_PERF_t, PERFSEL)     == BUSCTRL_PERF_PERFSEL_Offset,     "BUSCTRL_PERF_PERFSEL_Offset");
+#endif /* __ASSEMBLER__ */
+
+//---- REGISTER FIELD DEFINITIONS --------------------------------------------------------------------------------------------------------------------------------
 
 // BUSCTRL: BUS_PRIORITY register
 // Set the priority of each master for bus arbitration (0 = low priority, 1 = high priority). Wait for BUS_PRIORITY_ACK after changing
@@ -43,14 +70,14 @@ typedef struct {
 #define BUSCTRL_BUS_PRIORITY_PROC1    _BIT( 4)    // processor core 1
 #define BUSCTRL_BUS_PRIORITY_PROC0    _BIT( 0)    // processor core 0
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // BUSCTRL: BUS_PRIORITY_ACK register
 // Bus priority acknowledge
 
 #define BUSCTRL_BUS_PRIORITY_ACK    _BIT(0)    // Goes to 1 once all arbiters have registered the new global priority levels
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // BUSCTRL: PERFCTRx registers
 // Busfabric saturating performance counter. Write any value to clear
@@ -58,7 +85,7 @@ typedef struct {
 #define BUSCTRL_PERFCTR_Pos    0
 #define BUSCTRL_PERFCTR_Msk    0x00ffffff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // BUSCTRL: PERFSELx registers
 // Bus fabric performance event select for PERFCTR0
@@ -87,6 +114,6 @@ typedef struct {
 #define BUSCTRL_PERFSEL_Val_ROM_CONTESTED         (0x12 << BUSCTRL_PERFSEL_Pos)
 #define BUSCTRL_PERFSEL_Val_ROM                   (0x13 << BUSCTRL_PERFSEL_Pos)
 
-//================================================================================================================================================================
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 #endif /* _REG_BUSCTRL_H_ */

@@ -8,8 +8,9 @@
 
 #include "registers/address_map.h"
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---- REGISTER BLOCK --------------------------------------------------------------------------------------------------------------------------------------------
 
+#ifndef __ASSEMBLER__
 typedef struct DMA_channel_t {
 
     reg_t READ_ADDR;            // DMA Channel n Read Address pointer
@@ -64,10 +65,99 @@ typedef struct {
 
 } DMA_t;
 
+#define DMA ((DMA_t*)DMA_Base)       // DMA register block
+#endif /* __ASSEMBLER__ */
 
-#define DMA ((DMA_t*)DMA_BASE)       // DMA register block
+//---- REGISTER OFFSETS ------------------------------------------------------------------------------------------------------------------------------------------
 
-//==== REGISTER BIT DEFINITIONS ==================================================================================================================================
+// offsets from DMA_Base
+#define DMA_CH_Offset(n)               (0x000 + 0x40 * (n))    // DMA Channel n register block
+#define DMA_INTR_Offset                0x400                   // Interrupt Status (raw)
+#define DMA_INTE0_Offset               0x404                   // Interrupt Enables for IRQ 0
+#define DMA_INTF0_Offset               0x408                   // Force Interrupts
+#define DMA_INTS0_Offset               0x40c                   // Interrupt Status for IRQ 0
+#define DMA_INTE1_Offset               0x414                   // Interrupt Enables for IRQ 1
+#define DMA_INTF1_Offset               0x418                   // Force Interrupts for IRQ 1
+#define DMA_INTS1_Offset               0x41c                   // Interrupt Status (masked) for IRQ 1
+#define DMA_PACING_TIMER_Offset(n)     (0x420 + 4 * (n))       // Pacing (X/Y) Fractional Timer 0-3 (TIMER0-3 in the datasheet, renamed because TIMER is the timer register block macro)
+#define DMA_MULTI_CHAN_TRIGGER_Offset  0x430                   // Trigger one or more channels simultaneously
+#define DMA_SNIFF_CTRL_Offset          0x434                   // Sniffer Control
+#define DMA_SNIFF_DATA_Offset          0x438                   // Data accumulator for sniff hardware
+#define DMA_FIFO_LEVELS_Offset         0x440                   // Debug RAF, WAF, TDF levels
+#define DMA_CHAN_ABORT_Offset          0x444                   // Abort an in-progress transfer sequence on one or more channels
+#define DMA_N_CHANNELS_Offset          0x448                   // Number of Channels
+#define DMA_CH_DBG_Offset(n)           (0x800 + 0x40 * (n))    // DMA Channel n debug registers
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// offsets inside the DMA_channel_t sub-block, add to DMA_CH_Offset(n)
+#define DMA_CH_READ_ADDR_Offset             0x00    // DMA Channel n Read Address pointer
+#define DMA_CH_WRITE_ADDR_Offset            0x04    // DMA Channel n Write Address pointer
+#define DMA_CH_TRANS_COUNT_Offset           0x08    // DMA Channel n Transfer Count
+#define DMA_CH_CTRL_TRIG_Offset             0x0c    // DMA Channel n Control and Status
+#define DMA_CH_AL1_CTRL_Offset              0x10    // Alias for channel n CTRL register
+#define DMA_CH_AL1_READ_ADDR_Offset         0x14    // Alias for channel n READ_ADDR register
+#define DMA_CH_AL1_WRITE_ADDR_Offset        0x18    // Alias for channel n WRITE_ADDR register
+#define DMA_CH_AL1_TRANS_COUNT_TRIG_Offset  0x1c    // Alias for channel n TRANS_COUNT register. This is a trigger register (0xc). Writing a nonzero value will reload the channel counter and start the channel.
+#define DMA_CH_AL2_CTRL_Offset              0x20    // Alias for channel n CTRL register
+#define DMA_CH_AL2_TRANS_COUNT_Offset       0x24    // Alias for channel n TRANS_COUNT register
+#define DMA_CH_AL2_READ_ADDR_Offset         0x28    // Alias for channel n READ_ADDR register
+#define DMA_CH_AL2_WRITE_ADDR_TRIG_Offset   0x2c    // Alias for channel n WRITE_ADDR register. This is a trigger register (0xc). Writing a nonzero value will reload the channel counter and start the channel.
+#define DMA_CH_AL3_CTRL_Offset              0x30    // Alias for channel n CTRL register
+#define DMA_CH_AL3_WRITE_ADDR_Offset        0x34    // Alias for channel n WRITE_ADDR register
+#define DMA_CH_AL3_TRANS_COUNT_Offset       0x38    // Alias for channel n TRANS_COUNT register
+#define DMA_CH_AL3_READ_ADDR_TRIG_Offset    0x3c    // Alias for channel n READ_ADDR register. This is a trigger register (0xc). Writing a nonzero value will reload the channel counter and start the channel.
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// offsets inside the DMA_channel_debug_t sub-block, add to DMA_CH_DBG_Offset(n)
+#define DMA_CH_DBG_CTDREQ_Offset  0x00    // Read: get channel DREQ counter (how many accesses the DMA expects it can perform on the peripheral without overflow/underflow). Write any value: clears the counter
+#define DMA_CH_DBG_TCR_Offset     0x04    // Read to get channel TRANS_COUNT reload value, i.e. the length of the next transfer
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// the offsets for assembly must match the structs
+#ifndef __ASSEMBLER__
+_Static_assert(offsetof(DMA_t, CH[0])                        == DMA_CH_Offset(0),                   "DMA_CH_Offset");
+_Static_assert(offsetof(DMA_t, CH[11])                       == DMA_CH_Offset(11),                  "DMA_CH_Offset");
+_Static_assert(offsetof(DMA_t, INTR)                         == DMA_INTR_Offset,                    "DMA_INTR_Offset");
+_Static_assert(offsetof(DMA_t, INTE0)                        == DMA_INTE0_Offset,                   "DMA_INTE0_Offset");
+_Static_assert(offsetof(DMA_t, INTF0)                        == DMA_INTF0_Offset,                   "DMA_INTF0_Offset");
+_Static_assert(offsetof(DMA_t, INTS0)                        == DMA_INTS0_Offset,                   "DMA_INTS0_Offset");
+_Static_assert(offsetof(DMA_t, INTE1)                        == DMA_INTE1_Offset,                   "DMA_INTE1_Offset");
+_Static_assert(offsetof(DMA_t, INTF1)                        == DMA_INTF1_Offset,                   "DMA_INTF1_Offset");
+_Static_assert(offsetof(DMA_t, INTS1)                        == DMA_INTS1_Offset,                   "DMA_INTS1_Offset");
+_Static_assert(offsetof(DMA_t, PACING_TIMER[0])              == DMA_PACING_TIMER_Offset(0),         "DMA_PACING_TIMER_Offset");
+_Static_assert(offsetof(DMA_t, PACING_TIMER[3])              == DMA_PACING_TIMER_Offset(3),         "DMA_PACING_TIMER_Offset");
+_Static_assert(offsetof(DMA_t, MULTI_CHAN_TRIGGER)           == DMA_MULTI_CHAN_TRIGGER_Offset,      "DMA_MULTI_CHAN_TRIGGER_Offset");
+_Static_assert(offsetof(DMA_t, SNIFF_CTRL)                   == DMA_SNIFF_CTRL_Offset,              "DMA_SNIFF_CTRL_Offset");
+_Static_assert(offsetof(DMA_t, SNIFF_DATA)                   == DMA_SNIFF_DATA_Offset,              "DMA_SNIFF_DATA_Offset");
+_Static_assert(offsetof(DMA_t, FIFO_LEVELS)                  == DMA_FIFO_LEVELS_Offset,             "DMA_FIFO_LEVELS_Offset");
+_Static_assert(offsetof(DMA_t, CHAN_ABORT)                   == DMA_CHAN_ABORT_Offset,              "DMA_CHAN_ABORT_Offset");
+_Static_assert(offsetof(DMA_t, N_CHANNELS)                   == DMA_N_CHANNELS_Offset,              "DMA_N_CHANNELS_Offset");
+_Static_assert(offsetof(DMA_t, CH_DBG[0])                    == DMA_CH_DBG_Offset(0),               "DMA_CH_DBG_Offset");
+_Static_assert(offsetof(DMA_t, CH_DBG[11])                   == DMA_CH_DBG_Offset(11),              "DMA_CH_DBG_Offset");
+_Static_assert(offsetof(DMA_channel_t, READ_ADDR)            == DMA_CH_READ_ADDR_Offset,            "DMA_CH_READ_ADDR_Offset");
+_Static_assert(offsetof(DMA_channel_t, WRITE_ADDR)           == DMA_CH_WRITE_ADDR_Offset,           "DMA_CH_WRITE_ADDR_Offset");
+_Static_assert(offsetof(DMA_channel_t, TRANS_COUNT)          == DMA_CH_TRANS_COUNT_Offset,          "DMA_CH_TRANS_COUNT_Offset");
+_Static_assert(offsetof(DMA_channel_t, CTRL_TRIG)            == DMA_CH_CTRL_TRIG_Offset,            "DMA_CH_CTRL_TRIG_Offset");
+_Static_assert(offsetof(DMA_channel_t, AL1_CTRL)             == DMA_CH_AL1_CTRL_Offset,             "DMA_CH_AL1_CTRL_Offset");
+_Static_assert(offsetof(DMA_channel_t, AL1_READ_ADDR)        == DMA_CH_AL1_READ_ADDR_Offset,        "DMA_CH_AL1_READ_ADDR_Offset");
+_Static_assert(offsetof(DMA_channel_t, AL1_WRITE_ADDR)       == DMA_CH_AL1_WRITE_ADDR_Offset,       "DMA_CH_AL1_WRITE_ADDR_Offset");
+_Static_assert(offsetof(DMA_channel_t, AL1_TRANS_COUNT_TRIG) == DMA_CH_AL1_TRANS_COUNT_TRIG_Offset, "DMA_CH_AL1_TRANS_COUNT_TRIG_Offset");
+_Static_assert(offsetof(DMA_channel_t, AL2_CTRL)             == DMA_CH_AL2_CTRL_Offset,             "DMA_CH_AL2_CTRL_Offset");
+_Static_assert(offsetof(DMA_channel_t, AL2_TRANS_COUNT)      == DMA_CH_AL2_TRANS_COUNT_Offset,      "DMA_CH_AL2_TRANS_COUNT_Offset");
+_Static_assert(offsetof(DMA_channel_t, AL2_READ_ADDR)        == DMA_CH_AL2_READ_ADDR_Offset,        "DMA_CH_AL2_READ_ADDR_Offset");
+_Static_assert(offsetof(DMA_channel_t, AL2_WRITE_ADDR_TRIG)  == DMA_CH_AL2_WRITE_ADDR_TRIG_Offset,  "DMA_CH_AL2_WRITE_ADDR_TRIG_Offset");
+_Static_assert(offsetof(DMA_channel_t, AL3_CTRL)             == DMA_CH_AL3_CTRL_Offset,             "DMA_CH_AL3_CTRL_Offset");
+_Static_assert(offsetof(DMA_channel_t, AL3_WRITE_ADDR)       == DMA_CH_AL3_WRITE_ADDR_Offset,       "DMA_CH_AL3_WRITE_ADDR_Offset");
+_Static_assert(offsetof(DMA_channel_t, AL3_TRANS_COUNT)      == DMA_CH_AL3_TRANS_COUNT_Offset,      "DMA_CH_AL3_TRANS_COUNT_Offset");
+_Static_assert(offsetof(DMA_channel_t, AL3_READ_ADDR_TRIG)   == DMA_CH_AL3_READ_ADDR_TRIG_Offset,   "DMA_CH_AL3_READ_ADDR_TRIG_Offset");
+_Static_assert(offsetof(DMA_channel_debug_t, DBG_CTDREQ)     == DMA_CH_DBG_CTDREQ_Offset,           "DMA_CH_DBG_CTDREQ_Offset");
+_Static_assert(offsetof(DMA_channel_debug_t, DBG_TCR)        == DMA_CH_DBG_TCR_Offset,              "DMA_CH_DBG_TCR_Offset");
+#endif /* __ASSEMBLER__ */
+
+//---- REGISTER FIELD DEFINITIONS --------------------------------------------------------------------------------------------------------------------------------
 
 // DMA channel registers: READ_ADDR and WRITE_ADDR
 #define DMA_ADDR_Pos                 0
@@ -220,6 +310,6 @@ typedef struct {
 #define DMA_DBG_CTDREQ_Pos            0
 #define DMA_DBG_CTDREQ_Msk            0x0000003f
 
-//================================================================================================================================================================
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 #endif /* _REG_DMA_H_ */

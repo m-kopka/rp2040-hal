@@ -14,8 +14,9 @@
 
 #include "registers/address_map.h"
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---- REGISTER BLOCK --------------------------------------------------------------------------------------------------------------------------------------------
 
+#ifndef __ASSEMBLER__
 typedef struct {
 
     reg_t CS;              // Control and Status
@@ -25,10 +26,29 @@ typedef struct {
 
 } PLL_t;
 
-#define PLL_SYS ((PLL_t*)PLL_SYS_BASE)       // PLL_SYS register block
-#define PLL_USB ((PLL_t*)PLL_USB_BASE)       // PLL_USB register block
+#define PLL_SYS ((PLL_t*)PLL_SYS_Base)       // PLL_SYS register block
+#define PLL_USB ((PLL_t*)PLL_USB_Base)       // PLL_USB register block
+#endif /* __ASSEMBLER__ */
 
-//==== REGISTER BIT DEFINITIONS ==================================================================================================================================
+//---- REGISTER OFFSETS ------------------------------------------------------------------------------------------------------------------------------------------
+
+// offsets from PLL_SYS_Base or PLL_USB_Base
+#define PLL_CS_Offset         0x00    // Control and Status
+#define PLL_PWR_Offset        0x04    // Controls the PLL power modes.
+#define PLL_FBDIV_INT_Offset  0x08    // Feedback divisor
+#define PLL_PRIM_Offset       0x0c    // Controls the PLL post dividers for the primary output
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// the offsets for assembly must match the structs
+#ifndef __ASSEMBLER__
+_Static_assert(offsetof(PLL_t, CS)        == PLL_CS_Offset,        "PLL_CS_Offset");
+_Static_assert(offsetof(PLL_t, PWR)       == PLL_PWR_Offset,       "PLL_PWR_Offset");
+_Static_assert(offsetof(PLL_t, FBDIV_INT) == PLL_FBDIV_INT_Offset, "PLL_FBDIV_INT_Offset");
+_Static_assert(offsetof(PLL_t, PRIM)      == PLL_PRIM_Offset,      "PLL_PRIM_Offset");
+#endif /* __ASSEMBLER__ */
+
+//---- REGISTER FIELD DEFINITIONS --------------------------------------------------------------------------------------------------------------------------------
 
 // PLL: CS register
 // Control and Status
@@ -39,7 +59,7 @@ typedef struct {
 #define PLL_CS_REFDIV_Pos   0
 #define PLL_CS_REFDIV_Msk   0x0000003f
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // PLL: PWR register
 // Controls the PLL power modes.
@@ -49,14 +69,14 @@ typedef struct {
 #define PLL_PWR_DSMPD       _BIT(2)         // PLL DSM powerdown. Nothing is achieved by setting this low.
 #define PLL_PWR_PD          _BIT(0)         // PLL powerdown. To save power set high when PLL output not required.
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // PLL: FBDIV_INT register
 // Feedback divisor (note: this PLL does not support fractional division), valid range 16 - 320
 #define PLL_FBDIV_INT_Pos   0
 #define PLL_FBDIV_INT_Msk   0x00000fff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // PLL: PRIM register
 /* Controls the PLL post dividers for the primary output (note: this PLL does not have a secondary output)
@@ -71,6 +91,6 @@ typedef struct {
 #define PLL_PRIM_POSTDIV2_Pos       12
 #define PLL_PRIM_POSTDIV2_Msk       0x00007000
 
-//================================================================================================================================================================
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 #endif /* _REG_PLL_H_ */

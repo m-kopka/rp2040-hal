@@ -10,8 +10,9 @@
 
 #include "registers/address_map.h"
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---- REGISTER BLOCK --------------------------------------------------------------------------------------------------------------------------------------------
 
+#ifndef __ASSEMBLER__
 typedef struct {
 
     reg_t PROC0_NMI_MASK;          // Processor core 0 NMI source mask. Set a bit high to enable NMI from that IRQ
@@ -24,14 +25,39 @@ typedef struct {
 
 } SYSCFG_t;
 
-#define SYSCFG ((SYSCFG_t*)SYSCFG_BASE)      // SYSCFG register block
+#define SYSCFG ((SYSCFG_t*)SYSCFG_Base)      // SYSCFG register block
+#endif /* __ASSEMBLER__ */
 
-//==== REGISTER BIT DEFINITIONS ==================================================================================================================================
+//---- REGISTER OFFSETS ------------------------------------------------------------------------------------------------------------------------------------------
+
+// offsets from SYSCFG_Base
+#define SYSCFG_PROC0_NMI_MASK_Offset          0x00    // Processor core 0 NMI source mask. Set a bit high to enable NMI from that IRQ
+#define SYSCFG_PROC1_NMI_MASK_Offset          0x04    // Processor core 1 NMI source mask. Set a bit high to enable NMI from that IRQ
+#define SYSCFG_PROC_CONFIG_Offset             0x08    // Configuration for processors
+#define SYSCFG_PROC_IN_SYNC_BYPASS_Offset     0x0c    // GPIO0 - GPIO29: if 1, bypass the input synchronizer between the GPIO and the GPIO input register in the SIO
+#define SYSCFG_PROC_IN_SYNC_BYPASS_HI_Offset  0x10    // QSPI GPIOs: if 1, bypass the input synchronizer between the GPIO and the GPIO input register in the SIO
+#define SYSCFG_DBGFORCE_Offset                0x14    // Directly control the SWD debug port of either processor
+#define SYSCFG_MEMPOWERDOWN_Offset            0x18    // Control power downs to memories. Set high to power down memories. Use with extreme caution
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// the offsets for assembly must match the structs
+#ifndef __ASSEMBLER__
+_Static_assert(offsetof(SYSCFG_t, PROC0_NMI_MASK)         == SYSCFG_PROC0_NMI_MASK_Offset,         "SYSCFG_PROC0_NMI_MASK_Offset");
+_Static_assert(offsetof(SYSCFG_t, PROC1_NMI_MASK)         == SYSCFG_PROC1_NMI_MASK_Offset,         "SYSCFG_PROC1_NMI_MASK_Offset");
+_Static_assert(offsetof(SYSCFG_t, PROC_CONFIG)            == SYSCFG_PROC_CONFIG_Offset,            "SYSCFG_PROC_CONFIG_Offset");
+_Static_assert(offsetof(SYSCFG_t, PROC_IN_SYNC_BYPASS)    == SYSCFG_PROC_IN_SYNC_BYPASS_Offset,    "SYSCFG_PROC_IN_SYNC_BYPASS_Offset");
+_Static_assert(offsetof(SYSCFG_t, PROC_IN_SYNC_BYPASS_HI) == SYSCFG_PROC_IN_SYNC_BYPASS_HI_Offset, "SYSCFG_PROC_IN_SYNC_BYPASS_HI_Offset");
+_Static_assert(offsetof(SYSCFG_t, DBGFORCE)               == SYSCFG_DBGFORCE_Offset,               "SYSCFG_DBGFORCE_Offset");
+_Static_assert(offsetof(SYSCFG_t, MEMPOWERDOWN)           == SYSCFG_MEMPOWERDOWN_Offset,           "SYSCFG_MEMPOWERDOWN_Offset");
+#endif /* __ASSEMBLER__ */
+
+//---- REGISTER FIELD DEFINITIONS --------------------------------------------------------------------------------------------------------------------------------
 
 // SYSCFG: PROC0_NMI_MASK and PROC1_NMI_MASK registers
 // one bit per IRQ number (bit n → IRQn n), set to route the IRQ to the NMI of that core
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // SYSCFG: PROC_CONFIG register
 // Configuration for processors
@@ -47,12 +73,12 @@ typedef struct {
 #define SYSCFG_PROC_CONFIG_PROC1_HALTED    _BIT( 1)    // Indication that proc1 has halted
 #define SYSCFG_PROC_CONFIG_PROC0_HALTED    _BIT( 0)    // Indication that proc0 has halted
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // SYSCFG: PROC_IN_SYNC_BYPASS and PROC_IN_SYNC_BYPASS_HI registers
 // same bit layout as SIO GPIO_IN (SIO_GPIO_Msk) and GPIO_HI_IN (SIO_GPIO_HI_*). The input synchronizers should generally be left enabled
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // SYSCFG: DBGFORCE register
 // Directly control the SWD debug port of either processor
@@ -66,7 +92,7 @@ typedef struct {
 #define SYSCFG_DBGFORCE_PROC0_SWDI      _BIT(1)    // Directly drive processor 0 SWDIO input, if PROC0_ATTACH is set
 #define SYSCFG_DBGFORCE_PROC0_SWDO      _BIT(0)    // Observe the value of processor 0 SWDIO output
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // SYSCFG: MEMPOWERDOWN register
 // Control power downs to memories. Set high to power down memories. Use with extreme caution
@@ -80,6 +106,6 @@ typedef struct {
 #define SYSCFG_MEMPOWERDOWN_SRAM1    _BIT(1)    // power down SRAM1
 #define SYSCFG_MEMPOWERDOWN_SRAM0    _BIT(0)    // power down SRAM0
 
-//================================================================================================================================================================
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 #endif /* _REG_SYSCFG_H_ */

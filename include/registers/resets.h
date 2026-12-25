@@ -17,8 +17,9 @@
 
 #include "registers/address_map.h"
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---- REGISTER BLOCK --------------------------------------------------------------------------------------------------------------------------------------------
 
+#ifndef __ASSEMBLER__
 typedef struct {
 
     reg_t RESET;           // Reset control. If a bit is set it means the peripheral is in reset. 0 means the peripheral’s reset is deasserted.
@@ -27,9 +28,26 @@ typedef struct {
 
 } RESETS_t;
 
-#define RESETS ((RESETS_t*)RESETS_BASE)       // RESETS register block
+#define RESETS ((RESETS_t*)RESETS_Base)       // RESETS register block
+#endif /* __ASSEMBLER__ */
 
-//==== REGISTER BIT DEFINITIONS ==================================================================================================================================
+//---- REGISTER OFFSETS ------------------------------------------------------------------------------------------------------------------------------------------
+
+// offsets from RESETS_Base
+#define RESETS_RESET_Offset       0x00    // Reset control. If a bit is set it means the peripheral is in reset. 0 means the peripheral’s reset is deasserted.
+#define RESETS_WDSEL_Offset       0x04    // Watchdog select. If a bit is set then the watchdog will reset this peripheral when the watchdog fires.
+#define RESETS_RESET_DONE_Offset  0x08    // Reset done. If a bit is set then a reset done signal has been returned by the peripheral. This indicates that the peripheral’s registers are ready to be accessed.
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// the offsets for assembly must match the structs
+#ifndef __ASSEMBLER__
+_Static_assert(offsetof(RESETS_t, RESET)      == RESETS_RESET_Offset,      "RESETS_RESET_Offset");
+_Static_assert(offsetof(RESETS_t, WDSEL)      == RESETS_WDSEL_Offset,      "RESETS_WDSEL_Offset");
+_Static_assert(offsetof(RESETS_t, RESET_DONE) == RESETS_RESET_DONE_Offset, "RESETS_RESET_DONE_Offset");
+#endif /* __ASSEMBLER__ */
+
+//---- REGISTER FIELD DEFINITIONS --------------------------------------------------------------------------------------------------------------------------------
 
 #define RESETS_USBCTRL      _BIT(24)
 #define RESETS_UART1        _BIT(23)
@@ -59,6 +77,6 @@ typedef struct {
 
 #define RESETS_ALL          0x01ffffff      // all blocks (the RESET register value after power-on)
 
-//================================================================================================================================================================
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 #endif /* _REG_RESETS_H_ */

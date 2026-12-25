@@ -8,8 +8,9 @@
 
 #include "registers/address_map.h"
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---- REGISTER BLOCK --------------------------------------------------------------------------------------------------------------------------------------------
 
+#ifndef __ASSEMBLER__
 typedef struct {
 
     reg_t CS;          // ADC Control and Status
@@ -24,9 +25,38 @@ typedef struct {
 
 } ADC_t;
 
-#define ADC ((ADC_t*)ADC_BASE)      // ADC register block
+#define ADC ((ADC_t*)ADC_Base)      // ADC register block
+#endif /* __ASSEMBLER__ */
 
-//==== REGISTER BIT DEFINITIONS ==================================================================================================================================
+//---- REGISTER OFFSETS ------------------------------------------------------------------------------------------------------------------------------------------
+
+// offsets from ADC_Base
+#define ADC_CS_Offset      0x00    // ADC Control and Status
+#define ADC_RESULT_Offset  0x04    // Result of most recent ADC conversion
+#define ADC_FCS_Offset     0x08    // FIFO control and status
+#define ADC_FIFO_Offset    0x0c    // Conversion result FIFO
+#define ADC_DIV_Offset     0x10    // Clock divider. If non-zero, CS_START_MANY will start conversions at regular intervals rather than back-to-back.
+#define ADC_INTR_Offset    0x14    // Raw Interrupts
+#define ADC_INTE_Offset    0x18    // Interrupt Enable
+#define ADC_INTF_Offset    0x1c    // Interrupt Force
+#define ADC_INTS_Offset    0x20    // Interrupt status after masking & forcing
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// the offsets for assembly must match the structs
+#ifndef __ASSEMBLER__
+_Static_assert(offsetof(ADC_t, CS)     == ADC_CS_Offset,     "ADC_CS_Offset");
+_Static_assert(offsetof(ADC_t, RESULT) == ADC_RESULT_Offset, "ADC_RESULT_Offset");
+_Static_assert(offsetof(ADC_t, FCS)    == ADC_FCS_Offset,    "ADC_FCS_Offset");
+_Static_assert(offsetof(ADC_t, FIFO)   == ADC_FIFO_Offset,   "ADC_FIFO_Offset");
+_Static_assert(offsetof(ADC_t, DIV)    == ADC_DIV_Offset,    "ADC_DIV_Offset");
+_Static_assert(offsetof(ADC_t, INTR)   == ADC_INTR_Offset,   "ADC_INTR_Offset");
+_Static_assert(offsetof(ADC_t, INTE)   == ADC_INTE_Offset,   "ADC_INTE_Offset");
+_Static_assert(offsetof(ADC_t, INTF)   == ADC_INTF_Offset,   "ADC_INTF_Offset");
+_Static_assert(offsetof(ADC_t, INTS)   == ADC_INTS_Offset,   "ADC_INTS_Offset");
+#endif /* __ASSEMBLER__ */
+
+//---- REGISTER FIELD DEFINITIONS --------------------------------------------------------------------------------------------------------------------------------
 
 // ADC: CS register
 // ADC Control and Status
@@ -61,14 +91,14 @@ typedef struct {
 #define ADC_CS_TS_EN            _BIT( 1)    // Power on temperature sensor. 1 - enabled. 0 - disabled.
 #define ADC_CS_EN               _BIT( 0)    // Power on ADC and enable its clock. 1 - enabled. 0 - disabled.
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // ADC: RESULT register
 // Result of most recent ADC conversion
 #define ADC_RESULT_Pos          0
 #define ADC_RESULT_Msk          0x00000fff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // ADC: FCS register
 // FIFO control and status
@@ -90,7 +120,7 @@ typedef struct {
 #define ADC_FCS_SHIFT       _BIT( 1)    // If 1: FIFO results are right-shifted to be one byte in size. Enables DMA to byte buffers.
 #define ADC_FCS_EN          _BIT( 0)    // If 1: write result to the FIFO after each conversion.
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // ADC: FIFO register
 // Conversion result FIFO
@@ -99,7 +129,7 @@ typedef struct {
 #define ADC_FIFO_VAL_Pos        0
 #define ADC_FIFO_VAL_Msk        0x00000fff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // ADC: DIV register
 /* Clock divider. If non-zero, CS_START_MANY will start conversions at regular intervals rather than back-to-back.
@@ -115,11 +145,11 @@ typedef struct {
 #define ADC_DIV_FRAC_Pos        0
 #define ADC_DIV_FRAC_Msk        0x000000ff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // ADC: INTR,INTE,INTF and INTS registers
 #define ADC_INT_FIFO        _BIT(0)     // Triggered when the sample FIFO reaches a certain level. This level can be programmed via the FCS_THRESH field.
 
-//================================================================================================================================================================
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 #endif /* _REG_ADC_H_ */

@@ -8,17 +8,31 @@
 
 #include "registers/address_map.h"
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---- REGISTER BLOCK --------------------------------------------------------------------------------------------------------------------------------------------
 
+#ifndef __ASSEMBLER__
 typedef struct {
 
     reg_t PLATFORM;                // Indicates the type of platform in use
 
 } TBMAN_t;
 
-#define TBMAN ((TBMAN_t*)TBMAN_BASE)     // TBMAN register block
+#define TBMAN ((TBMAN_t*)TBMAN_Base)     // TBMAN register block
+#endif /* __ASSEMBLER__ */
 
-//==== REGISTER BIT DEFINITIONS ==================================================================================================================================
+//---- REGISTER OFFSETS ------------------------------------------------------------------------------------------------------------------------------------------
+
+// offsets from TBMAN_Base
+#define TBMAN_PLATFORM_Offset  0x00    // Indicates the type of platform in use
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// the offsets for assembly must match the structs
+#ifndef __ASSEMBLER__
+_Static_assert(offsetof(TBMAN_t, PLATFORM) == TBMAN_PLATFORM_Offset, "TBMAN_PLATFORM_Offset");
+#endif /* __ASSEMBLER__ */
+
+//---- REGISTER FIELD DEFINITIONS --------------------------------------------------------------------------------------------------------------------------------
 
 // TBMAN: PLATFORM register
 // Indicates the type of platform in use
@@ -26,6 +40,6 @@ typedef struct {
 #define TBMAN_PLATFORM_FPGA    _BIT(1)    // Indicates the platform is an FPGA
 #define TBMAN_PLATFORM_ASIC    _BIT(0)    // Indicates the platform is an ASIC
 
-//================================================================================================================================================================
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 #endif /* _REG_TBMAN_H_ */

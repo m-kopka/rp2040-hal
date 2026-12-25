@@ -4,12 +4,17 @@
 /*
  *  RP2040 Register definitions
  *  Martin Kopka 2022
+ *
+ *  Assembly-safe: a .S file can include this header (GCC defines __ASSEMBLER__ when preprocessing it) and gets the base addresses,
+ *  register offsets, bit definitions and the CMSIS configuration; the types, the CMSIS core header and the utility macros are C only
 */
 
 //---- HEADERS ---------------------------------------------------------------------------------------------------------------------------------------------------
 
+#ifndef __ASSEMBLER__
 #include <stdint.h>
 #include <stdbool.h>
+#endif
 
 //---- REGISTER DEFINITIONS --------------------------------------------------------------------------------------------------------------------------------------
 
@@ -42,6 +47,9 @@
 #include "registers/io_qspi.h"
 #include "registers/pads_qspi.h"
 #include "registers/tbman.h"
+
+// the remaining defines are C-only
+#ifndef __ASSEMBLER__
 
 //---- CMSIS CONFIG ----------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -153,7 +161,7 @@ typedef enum {
 
 //- - RP2040 ONLY - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-/* atomic variants using the register block aliases at +0x1000 (XOR), +0x2000 (set) and +0x3000 (clear) of every peripheral
+/* atomic variants using the register block aliases at REG_ALIAS_XOR_Offset, REG_ALIAS_SET_Offset and REG_ALIAS_CLR_Offset of every peripheral (registers/address_map.h)
  * the bus performs the operation in a single write, an interrupt or the other core cannot tear it (no software read-modify-write)
  * CAUTION: not available for SIO (it has its own _SET / _CLR / _XOR registers) and for Cortex-M0+ internal registers (NVIC, SysTick, SCB)
  * CAUTION: on UART, SPI, I2C and SSI the alias is implemented by a read-modify-write at the peripheral (+2 cycles) - never use them on FIFO
@@ -161,13 +169,13 @@ typedef enum {
  * CAUTION: write_masked_atomic() only protects the bits outside of the mask, two writers changing the same field still race */
 
 // set bits in a register atomically
-#define set_bits_atomic(address, mask) (*(reg_t*)((uintptr_t)&(address) + 0x2000u) = ((uint32_t)(mask)))
+#define set_bits_atomic(address, mask) (*(reg_t*)((uintptr_t)&(address) + REG_ALIAS_SET_Offset) = ((uint32_t)(mask)))
 
 // clear bits in a register atomically
-#define clear_bits_atomic(address, mask) (*(reg_t*)((uintptr_t)&(address) + 0x3000u) = ((uint32_t)(mask)))
+#define clear_bits_atomic(address, mask) (*(reg_t*)((uintptr_t)&(address) + REG_ALIAS_CLR_Offset) = ((uint32_t)(mask)))
 
 // xor bits in a register atomically
-#define xor_bits_atomic(address, mask) (*(reg_t*)((uintptr_t)&(address) + 0x1000u) = ((uint32_t)(mask)))
+#define xor_bits_atomic(address, mask) (*(reg_t*)((uintptr_t)&(address) + REG_ALIAS_XOR_Offset) = ((uint32_t)(mask)))
 
 // writes a value to the bits selected by mask, the other bits are updated atomically (single read, then XOR alias write)
 #define write_masked_atomic(address, value, mask) xor_bits_atomic(address, ((address) ^ ((uint32_t)(value))) & ((uint32_t)(mask)))
@@ -184,6 +192,8 @@ typedef enum {
 
 #define force_inline inline __attribute__((always_inline))          // forces the compiler to inline a function
 #define SRAM_FUNC __attribute__((section(".sram_text"), noinline))  // places a function to SRAM
+
+#endif /* __ASSEMBLER__ */
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 

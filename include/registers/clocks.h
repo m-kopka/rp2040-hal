@@ -12,10 +12,11 @@
 
 #include "registers/address_map.h"
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---- REGISTER BLOCK --------------------------------------------------------------------------------------------------------------------------------------------
 
 #define CLK_COUNT 10
 
+#ifndef __ASSEMBLER__
 enum clock_instance {
 
     clk_gpout0,     // GPIO Muxing 0. Clock output to GPIO. Can be used to clock external devices or debug on chip clocks with a logic analyser or oscilloscope.
@@ -84,9 +85,85 @@ typedef struct {
 
 } CLOCKS_t;
 
-#define CLOCKS ((CLOCKS_t*)CLOCKS_BASE)       // CLOCKS register block
+#define CLOCKS ((CLOCKS_t*)CLOCKS_Base)       // CLOCKS register block
+#endif /* __ASSEMBLER__ */
 
-//==== REGISTER BIT DEFINITIONS ==================================================================================================================================
+//---- REGISTER OFFSETS ------------------------------------------------------------------------------------------------------------------------------------------
+
+// offsets from CLOCKS_Base
+#define CLOCKS_CLK_Offset(n)     (0x00 + 0x0c * (n))    // clock generators, index with enum clock_instance (clk_peri has no DIV register)
+#define CLOCKS_RESUS_Offset      0x78
+#define CLOCKS_FC0_Offset        0x80
+#define CLOCKS_WAKE_EN0_Offset   0xa0                   // enable clock in wake mode
+#define CLOCKS_WAKE_EN1_Offset   0xa4                   // enable clock in wake mode
+#define CLOCKS_SLEEP_EN0_Offset  0xa8                   // enable clock in sleep mode
+#define CLOCKS_SLEEP_EN1_Offset  0xac                   // enable clock in sleep mode
+#define CLOCKS_ENABLED0_Offset   0xb0                   // indicates the state of the clock enable
+#define CLOCKS_ENABLED1_Offset   0xb4                   // indicates the state of the clock enable
+#define CLOCKS_INTR_Offset       0xb8                   // Raw Interrupts
+#define CLOCKS_INTE_Offset       0xbc                   // Interrupt Enable
+#define CLOCKS_INTF_Offset       0xc0                   // Interrupt Force
+#define CLOCKS_INTS_Offset       0xc4                   // Interrupt status after masking & forcing
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// offsets inside the CLOCKS_CLOCK_t sub-block, add to CLOCKS_CLK_Offset(n)
+#define CLOCKS_CLK_CTRL_Offset      0x00    // Clock control, can be changed on-the-fly (except for auxsrc)
+#define CLOCKS_CLK_DIV_Offset       0x04    // Clock divisor, can be changed on-the-fly
+#define CLOCKS_CLK_SELECTED_Offset  0x08    // Indicates which SRC is currently selected by the glitchless mux (one-hot).
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// offsets inside the CLOCKS_RESUS_t sub-block, add to CLOCKS_RESUS_Offset
+#define CLOCKS_RESUS_CTRL_Offset    0x00
+#define CLOCKS_RESUS_STATUS_Offset  0x04
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// offsets inside the CLOCKS_FC_t sub-block, add to CLOCKS_FC0_Offset
+#define CLOCKS_FC0_REF_KHZ_Offset   0x00    // Reference clock frequency in kHz
+#define CLOCKS_FC0_MIN_KHZ_Offset   0x04    // Minimum pass frequency in kHz. This is optional. Set to 0 if you are not using the pass/fail flags
+#define CLOCKS_FC0_MAX_KHZ_Offset   0x08    // Maximum pass frequency in kHz. This is optional. Set to 0x1ffffff if you are not using the pass/fail flags
+#define CLOCKS_FC0_DELAY_Offset     0x0c    // Delays the start of frequency counting to allow the mux to settle Delay is measured in multiples of the reference clock period
+#define CLOCKS_FC0_INTERVAL_Offset  0x10    // The test interval is 0.98us * 2**interval, but let’s call it 1us * 2**interval
+#define CLOCKS_FC0_SRC_Offset       0x14    // Clock sent to frequency counter, set to 0 when not required Writing to this register initiates the frequency count
+#define CLOCKS_FC0_STATUS_Offset    0x18    // Frequency counter status
+#define CLOCKS_FC0_RESULT_Offset    0x1c    // Result of frequency measurement, only valid when status_done=1
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// the offsets for assembly must match the structs
+#ifndef __ASSEMBLER__
+_Static_assert(offsetof(CLOCKS_t, CLK[0])             == CLOCKS_CLK_Offset(0),             "CLOCKS_CLK_Offset");
+_Static_assert(offsetof(CLOCKS_t, CLK[CLK_COUNT - 1]) == CLOCKS_CLK_Offset(CLK_COUNT - 1), "CLOCKS_CLK_Offset");
+_Static_assert(offsetof(CLOCKS_t, RESUS)              == CLOCKS_RESUS_Offset,              "CLOCKS_RESUS_Offset");
+_Static_assert(offsetof(CLOCKS_t, FC0)                == CLOCKS_FC0_Offset,                "CLOCKS_FC0_Offset");
+_Static_assert(offsetof(CLOCKS_t, WAKE_EN0)           == CLOCKS_WAKE_EN0_Offset,           "CLOCKS_WAKE_EN0_Offset");
+_Static_assert(offsetof(CLOCKS_t, WAKE_EN1)           == CLOCKS_WAKE_EN1_Offset,           "CLOCKS_WAKE_EN1_Offset");
+_Static_assert(offsetof(CLOCKS_t, SLEEP_EN0)          == CLOCKS_SLEEP_EN0_Offset,          "CLOCKS_SLEEP_EN0_Offset");
+_Static_assert(offsetof(CLOCKS_t, SLEEP_EN1)          == CLOCKS_SLEEP_EN1_Offset,          "CLOCKS_SLEEP_EN1_Offset");
+_Static_assert(offsetof(CLOCKS_t, ENABLED0)           == CLOCKS_ENABLED0_Offset,           "CLOCKS_ENABLED0_Offset");
+_Static_assert(offsetof(CLOCKS_t, ENABLED1)           == CLOCKS_ENABLED1_Offset,           "CLOCKS_ENABLED1_Offset");
+_Static_assert(offsetof(CLOCKS_t, INTR)               == CLOCKS_INTR_Offset,               "CLOCKS_INTR_Offset");
+_Static_assert(offsetof(CLOCKS_t, INTE)               == CLOCKS_INTE_Offset,               "CLOCKS_INTE_Offset");
+_Static_assert(offsetof(CLOCKS_t, INTF)               == CLOCKS_INTF_Offset,               "CLOCKS_INTF_Offset");
+_Static_assert(offsetof(CLOCKS_t, INTS)               == CLOCKS_INTS_Offset,               "CLOCKS_INTS_Offset");
+_Static_assert(offsetof(CLOCKS_CLOCK_t, CTRL)         == CLOCKS_CLK_CTRL_Offset,           "CLOCKS_CLK_CTRL_Offset");
+_Static_assert(offsetof(CLOCKS_CLOCK_t, DIV)          == CLOCKS_CLK_DIV_Offset,            "CLOCKS_CLK_DIV_Offset");
+_Static_assert(offsetof(CLOCKS_CLOCK_t, SELECTED)     == CLOCKS_CLK_SELECTED_Offset,       "CLOCKS_CLK_SELECTED_Offset");
+_Static_assert(offsetof(CLOCKS_RESUS_t, CTRL)         == CLOCKS_RESUS_CTRL_Offset,         "CLOCKS_RESUS_CTRL_Offset");
+_Static_assert(offsetof(CLOCKS_RESUS_t, STATUS)       == CLOCKS_RESUS_STATUS_Offset,       "CLOCKS_RESUS_STATUS_Offset");
+_Static_assert(offsetof(CLOCKS_FC_t, REF_KHZ)         == CLOCKS_FC0_REF_KHZ_Offset,        "CLOCKS_FC0_REF_KHZ_Offset");
+_Static_assert(offsetof(CLOCKS_FC_t, MIN_KHZ)         == CLOCKS_FC0_MIN_KHZ_Offset,        "CLOCKS_FC0_MIN_KHZ_Offset");
+_Static_assert(offsetof(CLOCKS_FC_t, MAX_KHZ)         == CLOCKS_FC0_MAX_KHZ_Offset,        "CLOCKS_FC0_MAX_KHZ_Offset");
+_Static_assert(offsetof(CLOCKS_FC_t, DELAY)           == CLOCKS_FC0_DELAY_Offset,          "CLOCKS_FC0_DELAY_Offset");
+_Static_assert(offsetof(CLOCKS_FC_t, INTERVAL)        == CLOCKS_FC0_INTERVAL_Offset,       "CLOCKS_FC0_INTERVAL_Offset");
+_Static_assert(offsetof(CLOCKS_FC_t, SRC)             == CLOCKS_FC0_SRC_Offset,            "CLOCKS_FC0_SRC_Offset");
+_Static_assert(offsetof(CLOCKS_FC_t, STATUS)          == CLOCKS_FC0_STATUS_Offset,         "CLOCKS_FC0_STATUS_Offset");
+_Static_assert(offsetof(CLOCKS_FC_t, RESULT)          == CLOCKS_FC0_RESULT_Offset,         "CLOCKS_FC0_RESULT_Offset");
+#endif /* __ASSEMBLER__ */
+
+//---- REGISTER FIELD DEFINITIONS --------------------------------------------------------------------------------------------------------------------------------
 
 // CLOCKS: CLK_CTRL register
 // Clock control, can be changed on-the-fly (except for auxsrc)
@@ -134,7 +211,7 @@ typedef struct {
 #define CLK_CTRL_SRC_Val_CLK_REF            (0x0 << CLK_CTRL_SRC_Pos)    // clk_sys
 #define CLK_CTRL_SRC_Val_CLKSRC_CLK_SYS_AUX (0x1 << CLK_CTRL_SRC_Pos)    // clk_sys
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // CLOCKS: CLK_DIV register
 // Clock divisor, can be changed on-the-fly
@@ -148,7 +225,7 @@ typedef struct {
 #define CLK_DIV_FRAC_Pos       0
 #define CLK_DIV_FRAC_Msk       0x000000ff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // CLOCKS: RESUS_CTRL register
 #define CLK_SYS_RESUS_CTRL_CLEAR    _BIT(16)        // For clearing the resus after the fault that triggered it has been corrected
@@ -159,40 +236,40 @@ typedef struct {
 #define CLK_SYS_RESUS_CTRL_TIMEOUT_Pos      0
 #define CLK_SYS_RESUS_CTRL_TIMEOUT_Msk      0x000000ff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // CLOCKS: RESUS_STATUS register
 #define CLK_SYS_RESUS_STATUS_RESUSSED   _BIT(0)     // Clock has been resuscitated, correct the error then send ctrl_clear = 1
 
-//================================================================================================================================================================
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // CLOCKS: FC0_REF_KHZ register
 // Reference clock frequency in kHz
 #define FC0_REF_KHZ_Pos         0
 #define FC0_REF_KHZ_Msk         0x000fffff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // CLOCKS: FC0_MIN_KHZ and FC0_MAX_KHZ registers
 // Minimum / maximum pass frequency in kHz. This is optional. Set MIN to 0 and MAX to 0x1ffffff if you are not using the pass/fail flags
 #define FC0_MIN_MAX_KHZ_Pos     0
 #define FC0_MIN_MAX_KHZ_Msk     0x01ffffff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // CLOCKS: FC0_DELAY register
 // Delays the start of frequency counting to allow the mux to settle. Delay is measured in multiples of the reference clock period
 #define FC0_DELAY_Pos           0
 #define FC0_DELAY_Msk           0x00000007
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // CLOCKS: FC0_INTERVAL register
 // The test interval is 0.98us * 2**interval, but let's call it 1us * 2**interval. The default gives a test interval of 250us
 #define FC0_INTERVAL_Pos        0
 #define FC0_INTERVAL_Msk        0x0000000f
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // CLOCKS: FC0_SRC register
 // Clock sent to frequency counter, set to 0 when not required Writing to this register initiates the frequency count
@@ -213,7 +290,7 @@ typedef struct {
 #define FC0_SRC_Val_CLK_ADC                     (0x0c)
 #define FC0_SRC_Val_CLK_RTC                     (0x0d)
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // CLOCKS: FC0_STATUS register
 // Frequency counter status
@@ -226,7 +303,7 @@ typedef struct {
 #define FC0_STATUS_DONE         _BIT( 4)        // Test complete
 #define FC0_STATUS_PASS         _BIT( 0)        // Test passed
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // CLOCKS: FC0_RESULT register
 // Result of frequency measurement, only valid when status_done=1
@@ -237,7 +314,7 @@ typedef struct {
 #define FC0_RESULT_FRAC_Pos     0
 #define FC0_RESULT_FRAC_Msk     0x0000001f
 
-//================================================================================================================================================================
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // CLOCKS: WAKE_EN0, SLEEP_EN0 and ENABLED0 registers
 // enable clock in wake mode / enable clock in sleep mode / indicates the state of the clock enable
@@ -291,11 +368,11 @@ typedef struct {
 #define EN1_CLK_SYS_SRAM5               _BIT( 1)
 #define EN1_CLK_SYS_SRAM4               _BIT( 0)
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // CLOCKS: INTR, INTE, INTF and INTS registers
 #define INT_CLK_SYS_RESUS       _BIT(0)     // clk_sys resus interrupt
 
-//================================================================================================================================================================
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 #endif /* _REG_CLOCKS_H_ */

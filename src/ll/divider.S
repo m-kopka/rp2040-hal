@@ -11,19 +11,13 @@
  *  CAUTION: division by zero is not trapped (__aeabi_idiv0 is not called), the result is whatever the hardware returns
 */
 
+//---- HEADERS ---------------------------------------------------------------------------------------------------------------------------------------------------
+
+#include "rp2040.h"     // assembly-safe: SIO_Base and the SIO_DIV_x_Offset register offsets
+
 .syntax unified
 .cpu cortex-m0plus
 .thumb
-
-//---- CONSTANTS -------------------------------------------------------------------------------------------------------------------------------------------------
-
-.equ SIO_BASE,                      0xd0000000
-.equ SIO_DIV_UDIVIDEND_OFFSET,      0x060
-.equ SIO_DIV_UDIVISOR_OFFSET,       0x064
-.equ SIO_DIV_SDIVIDEND_OFFSET,      0x068
-.equ SIO_DIV_SDIVISOR_OFFSET,       0x06c
-.equ SIO_DIV_QUOTIENT_OFFSET,       0x070
-.equ SIO_DIV_REMAINDER_OFFSET,      0x074
 
 //---- MACROS ----------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -53,14 +47,14 @@ __aeabi_uidivmod:
 
     mrs r2, primask                             // save interrupt mask state
     cpsid i                                     // disable interrupts
-    ldr r3, =(SIO_BASE)
-    str r0, [r3, #SIO_DIV_UDIVIDEND_OFFSET]
-    str r1, [r3, #SIO_DIV_UDIVISOR_OFFSET]      // starts the calculation
+    ldr r3, =(SIO_Base)
+    str r0, [r3, #SIO_DIV_UDIVIDEND_Offset]
+    str r1, [r3, #SIO_DIV_UDIVISOR_Offset]      // starts the calculation
 
     _div_wait_8_cycles
 
-    ldr r1, [r3, #SIO_DIV_REMAINDER_OFFSET]
-    ldr r0, [r3, #SIO_DIV_QUOTIENT_OFFSET]      // read the quotient last, clears DIV_CSR.DIRTY
+    ldr r1, [r3, #SIO_DIV_REMAINDER_Offset]
+    ldr r0, [r3, #SIO_DIV_QUOTIENT_Offset]      // read the quotient last, clears DIV_CSR.DIRTY
     msr primask, r2                             // restore interrupt mask state
     bx lr
 
@@ -84,14 +78,14 @@ __aeabi_idivmod:
 
     mrs r2, primask                             // save interrupt mask state
     cpsid i                                     // disable interrupts
-    ldr r3, =(SIO_BASE)
-    str r0, [r3, #SIO_DIV_SDIVIDEND_OFFSET]
-    str r1, [r3, #SIO_DIV_SDIVISOR_OFFSET]      // starts the calculation
+    ldr r3, =(SIO_Base)
+    str r0, [r3, #SIO_DIV_SDIVIDEND_Offset]
+    str r1, [r3, #SIO_DIV_SDIVISOR_Offset]      // starts the calculation
 
     _div_wait_8_cycles
 
-    ldr r1, [r3, #SIO_DIV_REMAINDER_OFFSET]
-    ldr r0, [r3, #SIO_DIV_QUOTIENT_OFFSET]      // read the quotient last, clears DIV_CSR.DIRTY
+    ldr r1, [r3, #SIO_DIV_REMAINDER_Offset]
+    ldr r0, [r3, #SIO_DIV_QUOTIENT_Offset]      // read the quotient last, clears DIV_CSR.DIRTY
     msr primask, r2                             // restore interrupt mask state
     bx lr
 

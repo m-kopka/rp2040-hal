@@ -14,7 +14,7 @@
 
 #include "registers/address_map.h"
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---- REGISTER BLOCK --------------------------------------------------------------------------------------------------------------------------------------------
 
 #define PIO_SM_COUNT            4       // number of state machines per PIO block
 #define PIO_INSTR_MEM_SIZE      32      // number of instruction slots per PIO block
@@ -22,6 +22,7 @@
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
+#ifndef __ASSEMBLER__
 // state machine registers
 typedef struct {
 
@@ -68,10 +69,84 @@ typedef struct {
 
 } PIO_t;
 
-#define PIO0 ((PIO_t*)PIO0_BASE)        // PIO0 register block
-#define PIO1 ((PIO_t*)PIO1_BASE)        // PIO1 register block
+#define PIO0 ((PIO_t*)PIO0_Base)        // PIO0 register block
+#define PIO1 ((PIO_t*)PIO1_Base)        // PIO1 register block
+#endif /* __ASSEMBLER__ */
 
-//==== REGISTER BIT DEFINITIONS ==================================================================================================================================
+//---- REGISTER OFFSETS ------------------------------------------------------------------------------------------------------------------------------------------
+
+// offsets from PIO0_Base or PIO1_Base
+#define PIO_CTRL_Offset               0x000                   // PIO control register
+#define PIO_FSTAT_Offset              0x004                   // FIFO status register
+#define PIO_FDEBUG_Offset             0x008                   // FIFO debug register
+#define PIO_FLEVEL_Offset             0x00c                   // FIFO levels
+#define PIO_TXF_Offset(n)             (0x010 + 4 * (n))       // Direct write access to the TX FIFO for this state machine. Each write pushes one word to the FIFO.
+#define PIO_RXF_Offset(n)             (0x020 + 4 * (n))       // Direct read access to the RX FIFO for this state machine. Each read pops one word from the FIFO.
+#define PIO_IRQ_Offset                0x030                   // State machine IRQ flags register. Write 1 to clear.
+#define PIO_IRQ_FORCE_Offset          0x034                   // Writing a 1 to each of these bits will forcibly assert the corresponding IRQ flag
+#define PIO_INPUT_SYNC_BYPASS_Offset  0x038                   // Bypass the 2-flipflop input synchronizer of each GPIO (bit n = GPIO n). 0 → sync enabled (default)
+#define PIO_DBG_PADOUT_Offset         0x03c                   // Read to sample the pad output values PIO is currently driving to the GPIOs
+#define PIO_DBG_PADOE_Offset          0x040                   // Read to sample the pad output enables (direction) PIO is currently driving to the GPIOs
+#define PIO_DBG_CFGINFO_Offset        0x044                   // The PIO hardware has some free parameters that may vary between chip products
+#define PIO_INSTR_MEM_Offset(n)       (0x048 + 4 * (n))       // Write-only access to instruction memory
+#define PIO_SM_Offset(n)              (0x0c8 + 0x18 * (n))    // State machine registers
+#define PIO_INTR_Offset               0x128                   // Raw Interrupts
+#define PIO_INT_Offset(n)             (0x12c + 0x0c * (n))    // Interrupt control for PIOx_IRQ_0 and PIOx_IRQ_1
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// offsets inside the PIO_SM_t sub-block, add to PIO_SM_Offset(n)
+#define PIO_SM_CLKDIV_Offset     0x00    // Clock divisor register for state machine n. Frequency = clock freq / (CLKDIV_INT + CLKDIV_FRAC / 256)
+#define PIO_SM_EXECCTRL_Offset   0x04    // Execution/behavioural settings for state machine n
+#define PIO_SM_SHIFTCTRL_Offset  0x08    // Control behaviour of the input/output shift registers for state machine n
+#define PIO_SM_ADDR_Offset       0x0c    // Current instruction address of state machine n
+#define PIO_SM_INSTR_Offset      0x10    // Read to see the instruction currently addressed by the program counter. Write to execute an instruction immediately (including jumps) and then resume execution.
+#define PIO_SM_PINCTRL_Offset    0x14    // State machine pin control
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// offsets inside the PIO_INT_t sub-block, add to PIO_INT_Offset(n)
+#define PIO_INT_INTE_Offset  0x00    // Interrupt Enable
+#define PIO_INT_INTF_Offset  0x04    // Interrupt Force
+#define PIO_INT_INTS_Offset  0x08    // Interrupt status after masking & forcing
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// the offsets for assembly must match the structs
+#ifndef __ASSEMBLER__
+_Static_assert(offsetof(PIO_t, CTRL)                              == PIO_CTRL_Offset,                              "PIO_CTRL_Offset");
+_Static_assert(offsetof(PIO_t, FSTAT)                             == PIO_FSTAT_Offset,                             "PIO_FSTAT_Offset");
+_Static_assert(offsetof(PIO_t, FDEBUG)                            == PIO_FDEBUG_Offset,                            "PIO_FDEBUG_Offset");
+_Static_assert(offsetof(PIO_t, FLEVEL)                            == PIO_FLEVEL_Offset,                            "PIO_FLEVEL_Offset");
+_Static_assert(offsetof(PIO_t, TXF[0])                            == PIO_TXF_Offset(0),                            "PIO_TXF_Offset");
+_Static_assert(offsetof(PIO_t, TXF[PIO_SM_COUNT - 1])             == PIO_TXF_Offset(PIO_SM_COUNT - 1),             "PIO_TXF_Offset");
+_Static_assert(offsetof(PIO_t, RXF[0])                            == PIO_RXF_Offset(0),                            "PIO_RXF_Offset");
+_Static_assert(offsetof(PIO_t, RXF[PIO_SM_COUNT - 1])             == PIO_RXF_Offset(PIO_SM_COUNT - 1),             "PIO_RXF_Offset");
+_Static_assert(offsetof(PIO_t, IRQ)                               == PIO_IRQ_Offset,                               "PIO_IRQ_Offset");
+_Static_assert(offsetof(PIO_t, IRQ_FORCE)                         == PIO_IRQ_FORCE_Offset,                         "PIO_IRQ_FORCE_Offset");
+_Static_assert(offsetof(PIO_t, INPUT_SYNC_BYPASS)                 == PIO_INPUT_SYNC_BYPASS_Offset,                 "PIO_INPUT_SYNC_BYPASS_Offset");
+_Static_assert(offsetof(PIO_t, DBG_PADOUT)                        == PIO_DBG_PADOUT_Offset,                        "PIO_DBG_PADOUT_Offset");
+_Static_assert(offsetof(PIO_t, DBG_PADOE)                         == PIO_DBG_PADOE_Offset,                         "PIO_DBG_PADOE_Offset");
+_Static_assert(offsetof(PIO_t, DBG_CFGINFO)                       == PIO_DBG_CFGINFO_Offset,                       "PIO_DBG_CFGINFO_Offset");
+_Static_assert(offsetof(PIO_t, INSTR_MEM[0])                      == PIO_INSTR_MEM_Offset(0),                      "PIO_INSTR_MEM_Offset");
+_Static_assert(offsetof(PIO_t, INSTR_MEM[PIO_INSTR_MEM_SIZE - 1]) == PIO_INSTR_MEM_Offset(PIO_INSTR_MEM_SIZE - 1), "PIO_INSTR_MEM_Offset");
+_Static_assert(offsetof(PIO_t, SM[0])                             == PIO_SM_Offset(0),                             "PIO_SM_Offset");
+_Static_assert(offsetof(PIO_t, SM[PIO_SM_COUNT - 1])              == PIO_SM_Offset(PIO_SM_COUNT - 1),              "PIO_SM_Offset");
+_Static_assert(offsetof(PIO_t, INTR)                              == PIO_INTR_Offset,                              "PIO_INTR_Offset");
+_Static_assert(offsetof(PIO_t, INT[0])                            == PIO_INT_Offset(0),                            "PIO_INT_Offset");
+_Static_assert(offsetof(PIO_t, INT[1])                            == PIO_INT_Offset(1),                            "PIO_INT_Offset");
+_Static_assert(offsetof(PIO_SM_t, CLKDIV)                         == PIO_SM_CLKDIV_Offset,                         "PIO_SM_CLKDIV_Offset");
+_Static_assert(offsetof(PIO_SM_t, EXECCTRL)                       == PIO_SM_EXECCTRL_Offset,                       "PIO_SM_EXECCTRL_Offset");
+_Static_assert(offsetof(PIO_SM_t, SHIFTCTRL)                      == PIO_SM_SHIFTCTRL_Offset,                      "PIO_SM_SHIFTCTRL_Offset");
+_Static_assert(offsetof(PIO_SM_t, ADDR)                           == PIO_SM_ADDR_Offset,                           "PIO_SM_ADDR_Offset");
+_Static_assert(offsetof(PIO_SM_t, INSTR)                          == PIO_SM_INSTR_Offset,                          "PIO_SM_INSTR_Offset");
+_Static_assert(offsetof(PIO_SM_t, PINCTRL)                        == PIO_SM_PINCTRL_Offset,                        "PIO_SM_PINCTRL_Offset");
+_Static_assert(offsetof(PIO_INT_t, INTE)                          == PIO_INT_INTE_Offset,                          "PIO_INT_INTE_Offset");
+_Static_assert(offsetof(PIO_INT_t, INTF)                          == PIO_INT_INTF_Offset,                          "PIO_INT_INTF_Offset");
+_Static_assert(offsetof(PIO_INT_t, INTS)                          == PIO_INT_INTS_Offset,                          "PIO_INT_INTS_Offset");
+#endif /* __ASSEMBLER__ */
+
+//---- REGISTER FIELD DEFINITIONS --------------------------------------------------------------------------------------------------------------------------------
 
 // PIO: CTRL register
 // PIO control register
@@ -89,7 +164,7 @@ typedef struct {
 #define PIO_CTRL_SM_ENABLE_Pos     0
 #define PIO_CTRL_SM_ENABLE_Msk     0x0000000f
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // PIO: FSTAT register
 // FIFO status register
@@ -111,7 +186,7 @@ typedef struct {
 #define PIO_FSTAT_RXFULL_Pos     0
 #define PIO_FSTAT_RXFULL_Msk     0x0000000f
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // PIO: FDEBUG register
 // FIFO debug register
@@ -133,7 +208,7 @@ typedef struct {
 #define PIO_FDEBUG_RXSTALL_Pos     0
 #define PIO_FDEBUG_RXSTALL_Msk     0x0000000f
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // PIO: FLEVEL register
 // FIFO levels
@@ -170,7 +245,7 @@ typedef struct {
 #define PIO_FLEVEL_TX0_Pos     0
 #define PIO_FLEVEL_TX0_Msk     0x0000000f
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // PIO: IRQ and IRQ_FORCE registers
 // State machine IRQ flags 0-7. IRQ: write 1 to clear, IRQ_FORCE: write 1 to set. Flags 0-3 are routed to the system interrupt lines
@@ -178,7 +253,7 @@ typedef struct {
 #define PIO_IRQ_Pos     0
 #define PIO_IRQ_Msk     0x000000ff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // PIO: DBG_CFGINFO register
 // The PIO hardware has some free parameters that may vary between chip products. These should be provided in the chip datasheet, but are also exposed here
@@ -195,7 +270,7 @@ typedef struct {
 #define PIO_DBG_CFGINFO_FIFO_DEPTH_Pos     0
 #define PIO_DBG_CFGINFO_FIFO_DEPTH_Msk     0x0000003f
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // PIO: INSTR_MEM registers
 // Write-only access to instruction memory
@@ -203,7 +278,7 @@ typedef struct {
 #define PIO_INSTR_MEM_Pos     0
 #define PIO_INSTR_MEM_Msk     0x0000ffff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // PIO: SMx_CLKDIV register
 // Clock divisor register for state machine n. Frequency = clock freq / (CLKDIV_INT + CLKDIV_FRAC / 256)
@@ -216,7 +291,7 @@ typedef struct {
 #define PIO_SM_CLKDIV_FRAC_Pos     8
 #define PIO_SM_CLKDIV_FRAC_Msk     0x0000ff00
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // PIO: SMx_EXECCTRL register
 // Execution/behavioural settings for state machine n
@@ -250,7 +325,7 @@ typedef struct {
 #define PIO_SM_EXECCTRL_STATUS_N_Pos     0
 #define PIO_SM_EXECCTRL_STATUS_N_Msk     0x0000000f
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // PIO: SMx_SHIFTCTRL register
 // Control behaviour of the input/output shift registers for state machine n
@@ -271,7 +346,7 @@ typedef struct {
 #define PIO_SM_SHIFTCTRL_AUTOPULL        _BIT(17)    // Pull automatically when the output shift register is emptied, i.e. on or following an OUT instruction which causes the output shift counter to reach or exceed
 #define PIO_SM_SHIFTCTRL_AUTOPUSH        _BIT(16)    // Push automatically when the input shift register is filled, i.e. on an IN instruction which causes the input shift counter to reach or exceed PUSH_THRESH
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // PIO: SMx_ADDR register
 // Current instruction address of state machine n
@@ -279,7 +354,7 @@ typedef struct {
 #define PIO_SM_ADDR_Pos     0
 #define PIO_SM_ADDR_Msk     0x0000001f
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // PIO: SMx_INSTR register
 // Read the instruction currently addressed by the program counter, write to execute an instruction immediately
@@ -287,7 +362,7 @@ typedef struct {
 #define PIO_SM_INSTR_Pos     0
 #define PIO_SM_INSTR_Msk     0x0000ffff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // PIO: SMx_PINCTRL register
 // State machine pin control
@@ -320,7 +395,7 @@ typedef struct {
 #define PIO_SM_PINCTRL_OUT_BASE_Pos     0
 #define PIO_SM_PINCTRL_OUT_BASE_Msk     0x0000001f
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // PIO: INTR, IRQx_INTE, IRQx_INTF and IRQx_INTS registers
 
@@ -337,6 +412,6 @@ typedef struct {
 #define PIO_INT_SM1_RXNEMPTY    _BIT( 1)    // RX FIFO of state machine 1 is not empty
 #define PIO_INT_SM0_RXNEMPTY    _BIT( 0)    // RX FIFO of state machine 0 is not empty
 
-//================================================================================================================================================================
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 #endif /* _REG_PIO_H_ */

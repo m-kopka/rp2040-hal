@@ -15,14 +15,15 @@
 
 #include "registers/address_map.h"
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---- REGISTER BLOCK --------------------------------------------------------------------------------------------------------------------------------------------
 
 #define USB_NUM_ENDPOINTS       16          // number of endpoints (EP0 - EP15)
 #define USB_DPRAM_SIZE          4096        // size of the dual-port SRAM [B]
-#define USB_DPRAM_DATA_OFFSET   0x180       // first free data buffer offset in the DPSRAM (after the EP0 buffers)
+#define USB_DPRAM_DATA_Offset   0x180       // first free data buffer offset in the DPSRAM (after the EP0 buffers)
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
+#ifndef __ASSEMBLER__
 // endpoint control registers in the DPSRAM (one pair per endpoint, EP1 - EP15)
 typedef struct {
 
@@ -52,7 +53,7 @@ typedef struct {
     USB_EP_BUF_CTRL_t EP_BUF_CTRL[USB_NUM_ENDPOINTS];       // buffer control, index 0 is EP0
     volatile uint8_t EP0_BUF_0[64];                         // EP0 buffer 0 (shared between IN and OUT)
     volatile uint8_t EP0_BUF_1[64];                         // optional EP0 buffer 1 (when SIE_CTRL_EP0_DOUBLE_BUF is set)
-    volatile uint8_t DATA[USB_DPRAM_SIZE - USB_DPRAM_DATA_OFFSET];  // data buffers, must be 64 byte aligned
+    volatile uint8_t DATA[USB_DPRAM_SIZE - USB_DPRAM_DATA_Offset];  // data buffers, must be 64 byte aligned
 
 } USB_DPRAM_t;
 
@@ -89,10 +90,105 @@ typedef struct {
 
 } USB_t;
 
-#define USB_DPRAM ((USB_DPRAM_t*)USBCTRL_DPRAM_BASE)        // USB dual-port SRAM
-#define USB ((USB_t*)USBCTRL_REGS_BASE)                     // USB controller register block
+#define USB_DPRAM ((USB_DPRAM_t*)USBCTRL_DPRAM_Base)        // USB dual-port SRAM
+#define USB ((USB_t*)USBCTRL_REGS_Base)                     // USB controller register block
+#endif /* __ASSEMBLER__ */
 
-//==== REGISTER BIT DEFINITIONS ==================================================================================================================================
+//---- REGISTER OFFSETS ------------------------------------------------------------------------------------------------------------------------------------------
+
+// offsets from USBCTRL_DPRAM_Base
+#define USB_DPRAM_SETUP_PACKET_LOW_Offset   0x000                // Bytes 0-3 of the SETUP packet from the host
+#define USB_DPRAM_SETUP_PACKET_HIGH_Offset  0x004                // Bytes 4-7 of the SETUP packet from the host
+#define USB_DPRAM_EP_CTRL_Offset(n)         (0x008 + 8 * (n))    // endpoint control, CAUTION: index 0 is EP1 (EP0 has no endpoint control register)
+#define USB_DPRAM_EP_BUF_CTRL_Offset(n)     (0x080 + 8 * (n))    // buffer control, index 0 is EP0
+#define USB_DPRAM_EP0_BUF_0_Offset          0x100                // EP0 buffer 0 (shared between IN and OUT)
+#define USB_DPRAM_EP0_BUF_1_Offset          0x140                // optional EP0 buffer 1 (when SIE_CTRL_EP0_DOUBLE_BUF is set)
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// offsets from USBCTRL_REGS_Base
+#define USB_ADDR_ENDP_Offset               0x00                // Device address and endpoint control
+#define USB_ADDR_ENDP_INT_Offset(n)        (0x04 + 4 * (n))    // Interrupt endpoint 1 - 15 address and endpoint. Only valid for HOST mode. CAUTION: index 0 is interrupt endpoint 1
+#define USB_MAIN_CTRL_Offset               0x40                // Main control register
+#define USB_SOF_WR_Offset                  0x44                // Set the SOF (Start of Frame) frame number in the host controller
+#define USB_SOF_RD_Offset                  0x48                // Read the last SOF (Start of Frame) frame number seen
+#define USB_SIE_CTRL_Offset                0x4c                // SIE control register
+#define USB_SIE_STATUS_Offset              0x50                // SIE status register
+#define USB_INT_EP_CTRL_Offset             0x54                // interrupt endpoint control register
+#define USB_BUFF_STATUS_Offset             0x58                // Buffer status register. A bit set here indicates that a buffer has completed on the endpoint (if the buffer interrupt is enabled)
+#define USB_BUFF_CPU_SHOULD_HANDLE_Offset  0x5c                // Which of the double buffers should be handled. Only valid if using an interrupt per buffer
+#define USB_EP_ABORT_Offset                0x60                // Device only: Can be set to ignore the buffer control register for this endpoint in case you would like to revoke a buffer
+#define USB_EP_ABORT_DONE_Offset           0x64                // Device only: Used in conjunction with EP_ABORT. Set once an endpoint is idle so it is safe to modify the buffer control register
+#define USB_EP_STALL_ARM_Offset            0x68                // Device: must be set in conjunction with the STALL bit in the buffer control register to send a STALL on EP0
+#define USB_NAK_POLL_Offset                0x6c                // Used by the host controller. Sets the wait time in microseconds before trying again if the device replies with a NAK
+#define USB_EP_STATUS_STALL_NAK_Offset     0x70                // Device: bits are set when the IRQ_ON_NAK or IRQ_ON_STALL bits are set
+#define USB_USB_MUXING_Offset              0x74                // Where to connect the USB controller. Should be to_phy by default
+#define USB_USB_PWR_Offset                 0x78                // Overrides for the power signals in the event that the VBUS signals are not hooked up to GPIO
+#define USB_USBPHY_DIRECT_Offset           0x7c                // Direct control of the USB phy. Use in conjunction with USBPHY_DIRECT_OVERRIDE to enable each override bit
+#define USB_USBPHY_DIRECT_OVERRIDE_Offset  0x80                // Override enable for each control in USBPHY_DIRECT
+#define USB_USBPHY_TRIM_Offset             0x84                // Used to adjust trim values of USB phy pull down resistors
+#define USB_INTR_Offset                    0x8c                // Raw Interrupts
+#define USB_INTE_Offset                    0x90                // Interrupt Enable
+#define USB_INTF_Offset                    0x94                // Interrupt Force
+#define USB_INTS_Offset                    0x98                // Interrupt status after masking & forcing
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// offsets inside the USB_EP_CTRL_t sub-block, add to USB_DPRAM_EP_CTRL_Offset(n)
+#define USB_DPRAM_EP_CTRL_IN_Offset   0x00    // IN endpoint control (device mode) / interrupt endpoint control (host mode)
+#define USB_DPRAM_EP_CTRL_OUT_Offset  0x04    // OUT endpoint control (device mode) / spare (host mode)
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// offsets inside the USB_EP_BUF_CTRL_t sub-block, add to USB_DPRAM_EP_BUF_CTRL_Offset(n)
+#define USB_DPRAM_EP_BUF_CTRL_IN_Offset   0x00    // IN buffer control (device mode) / interrupt endpoint buffer control (host mode)
+#define USB_DPRAM_EP_BUF_CTRL_OUT_Offset  0x04    // OUT buffer control (device mode) / spare (host mode)
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// the offsets for assembly must match the structs
+#ifndef __ASSEMBLER__
+_Static_assert(offsetof(USB_DPRAM_t, SETUP_PACKET_LOW)                     == USB_DPRAM_SETUP_PACKET_LOW_Offset,                     "USB_DPRAM_SETUP_PACKET_LOW_Offset");
+_Static_assert(offsetof(USB_DPRAM_t, SETUP_PACKET_HIGH)                    == USB_DPRAM_SETUP_PACKET_HIGH_Offset,                    "USB_DPRAM_SETUP_PACKET_HIGH_Offset");
+_Static_assert(offsetof(USB_DPRAM_t, EP_CTRL[0])                           == USB_DPRAM_EP_CTRL_Offset(0),                           "USB_DPRAM_EP_CTRL_Offset");
+_Static_assert(offsetof(USB_DPRAM_t, EP_CTRL[(USB_NUM_ENDPOINTS - 1) - 1]) == USB_DPRAM_EP_CTRL_Offset((USB_NUM_ENDPOINTS - 1) - 1), "USB_DPRAM_EP_CTRL_Offset");
+_Static_assert(offsetof(USB_DPRAM_t, EP_BUF_CTRL[0])                       == USB_DPRAM_EP_BUF_CTRL_Offset(0),                       "USB_DPRAM_EP_BUF_CTRL_Offset");
+_Static_assert(offsetof(USB_DPRAM_t, EP_BUF_CTRL[USB_NUM_ENDPOINTS - 1])   == USB_DPRAM_EP_BUF_CTRL_Offset(USB_NUM_ENDPOINTS - 1),   "USB_DPRAM_EP_BUF_CTRL_Offset");
+_Static_assert(offsetof(USB_DPRAM_t, EP0_BUF_0)                            == USB_DPRAM_EP0_BUF_0_Offset,                            "USB_DPRAM_EP0_BUF_0_Offset");
+_Static_assert(offsetof(USB_DPRAM_t, EP0_BUF_1)                            == USB_DPRAM_EP0_BUF_1_Offset,                            "USB_DPRAM_EP0_BUF_1_Offset");
+_Static_assert(offsetof(USB_DPRAM_t, DATA)                                 == USB_DPRAM_DATA_Offset,                                 "USB_DPRAM_DATA_Offset");
+_Static_assert(offsetof(USB_t, ADDR_ENDP)                                  == USB_ADDR_ENDP_Offset,                                  "USB_ADDR_ENDP_Offset");
+_Static_assert(offsetof(USB_t, ADDR_ENDP_INT[0])                           == USB_ADDR_ENDP_INT_Offset(0),                           "USB_ADDR_ENDP_INT_Offset");
+_Static_assert(offsetof(USB_t, ADDR_ENDP_INT[14])                          == USB_ADDR_ENDP_INT_Offset(14),                          "USB_ADDR_ENDP_INT_Offset");
+_Static_assert(offsetof(USB_t, MAIN_CTRL)                                  == USB_MAIN_CTRL_Offset,                                  "USB_MAIN_CTRL_Offset");
+_Static_assert(offsetof(USB_t, SOF_WR)                                     == USB_SOF_WR_Offset,                                     "USB_SOF_WR_Offset");
+_Static_assert(offsetof(USB_t, SOF_RD)                                     == USB_SOF_RD_Offset,                                     "USB_SOF_RD_Offset");
+_Static_assert(offsetof(USB_t, SIE_CTRL)                                   == USB_SIE_CTRL_Offset,                                   "USB_SIE_CTRL_Offset");
+_Static_assert(offsetof(USB_t, SIE_STATUS)                                 == USB_SIE_STATUS_Offset,                                 "USB_SIE_STATUS_Offset");
+_Static_assert(offsetof(USB_t, INT_EP_CTRL)                                == USB_INT_EP_CTRL_Offset,                                "USB_INT_EP_CTRL_Offset");
+_Static_assert(offsetof(USB_t, BUFF_STATUS)                                == USB_BUFF_STATUS_Offset,                                "USB_BUFF_STATUS_Offset");
+_Static_assert(offsetof(USB_t, BUFF_CPU_SHOULD_HANDLE)                     == USB_BUFF_CPU_SHOULD_HANDLE_Offset,                     "USB_BUFF_CPU_SHOULD_HANDLE_Offset");
+_Static_assert(offsetof(USB_t, EP_ABORT)                                   == USB_EP_ABORT_Offset,                                   "USB_EP_ABORT_Offset");
+_Static_assert(offsetof(USB_t, EP_ABORT_DONE)                              == USB_EP_ABORT_DONE_Offset,                              "USB_EP_ABORT_DONE_Offset");
+_Static_assert(offsetof(USB_t, EP_STALL_ARM)                               == USB_EP_STALL_ARM_Offset,                               "USB_EP_STALL_ARM_Offset");
+_Static_assert(offsetof(USB_t, NAK_POLL)                                   == USB_NAK_POLL_Offset,                                   "USB_NAK_POLL_Offset");
+_Static_assert(offsetof(USB_t, EP_STATUS_STALL_NAK)                        == USB_EP_STATUS_STALL_NAK_Offset,                        "USB_EP_STATUS_STALL_NAK_Offset");
+_Static_assert(offsetof(USB_t, USB_MUXING)                                 == USB_USB_MUXING_Offset,                                 "USB_USB_MUXING_Offset");
+_Static_assert(offsetof(USB_t, USB_PWR)                                    == USB_USB_PWR_Offset,                                    "USB_USB_PWR_Offset");
+_Static_assert(offsetof(USB_t, USBPHY_DIRECT)                              == USB_USBPHY_DIRECT_Offset,                              "USB_USBPHY_DIRECT_Offset");
+_Static_assert(offsetof(USB_t, USBPHY_DIRECT_OVERRIDE)                     == USB_USBPHY_DIRECT_OVERRIDE_Offset,                     "USB_USBPHY_DIRECT_OVERRIDE_Offset");
+_Static_assert(offsetof(USB_t, USBPHY_TRIM)                                == USB_USBPHY_TRIM_Offset,                                "USB_USBPHY_TRIM_Offset");
+_Static_assert(offsetof(USB_t, INTR)                                       == USB_INTR_Offset,                                       "USB_INTR_Offset");
+_Static_assert(offsetof(USB_t, INTE)                                       == USB_INTE_Offset,                                       "USB_INTE_Offset");
+_Static_assert(offsetof(USB_t, INTF)                                       == USB_INTF_Offset,                                       "USB_INTF_Offset");
+_Static_assert(offsetof(USB_t, INTS)                                       == USB_INTS_Offset,                                       "USB_INTS_Offset");
+_Static_assert(offsetof(USB_EP_CTRL_t, IN)                                 == USB_DPRAM_EP_CTRL_IN_Offset,                           "USB_DPRAM_EP_CTRL_IN_Offset");
+_Static_assert(offsetof(USB_EP_CTRL_t, OUT)                                == USB_DPRAM_EP_CTRL_OUT_Offset,                          "USB_DPRAM_EP_CTRL_OUT_Offset");
+_Static_assert(offsetof(USB_EP_BUF_CTRL_t, IN)                             == USB_DPRAM_EP_BUF_CTRL_IN_Offset,                       "USB_DPRAM_EP_BUF_CTRL_IN_Offset");
+_Static_assert(offsetof(USB_EP_BUF_CTRL_t, OUT)                            == USB_DPRAM_EP_BUF_CTRL_OUT_Offset,                      "USB_DPRAM_EP_BUF_CTRL_OUT_Offset");
+#endif /* __ASSEMBLER__ */
+
+//---- REGISTER FIELD DEFINITIONS --------------------------------------------------------------------------------------------------------------------------------
 
 // USB DPRAM: SETUP_PACKET_LOW register
 // Bytes 0-3 of the SETUP packet from the host
@@ -109,7 +205,7 @@ typedef struct {
 #define USB_SETUP_PACKET_LOW_BMREQUESTTYPE_Pos     0
 #define USB_SETUP_PACKET_LOW_BMREQUESTTYPE_Msk     0x000000ff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // USB DPRAM: SETUP_PACKET_HIGH register
 // Bytes 4-7 of the setup packet from the host
@@ -122,7 +218,7 @@ typedef struct {
 #define USB_SETUP_PACKET_HIGH_WINDEX_Pos     0
 #define USB_SETUP_PACKET_HIGH_WINDEX_Msk     0x0000ffff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // USB DPRAM: EPx_IN_CONTROL and EPx_OUT_CONTROL registers
 // Endpoint control
@@ -151,7 +247,7 @@ typedef struct {
 #define USB_EP_CTRL_BUFFER_ADDRESS_Pos     0
 #define USB_EP_CTRL_BUFFER_ADDRESS_Msk     0x0000ffff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // USB DPRAM: EPx_IN_BUFFER_CONTROL and EPx_OUT_BUFFER_CONTROL registers
 // Buffer control for both buffers of an endpoint
@@ -187,7 +283,7 @@ typedef struct {
 #define USB_BUF_CTRL_LENGTH_0_Pos     0
 #define USB_BUF_CTRL_LENGTH_0_Msk     0x000003ff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // USB: ADDR_ENDP register
 // Device address and endpoint control
@@ -200,7 +296,7 @@ typedef struct {
 #define USB_ADDR_ENDP_ADDRESS_Pos     0
 #define USB_ADDR_ENDP_ADDRESS_Msk     0x0000007f
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // USB: ADDR_ENDP1 - ADDR_ENDP15 registers
 // Interrupt endpoint 1 - 15. Only valid for HOST mode
@@ -216,7 +312,7 @@ typedef struct {
 #define USB_ADDR_ENDP_INT_ADDRESS_Pos     0
 #define USB_ADDR_ENDP_INT_ADDRESS_Msk     0x0000007f
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // USB: MAIN_CTRL register
 // Main control register
@@ -225,7 +321,7 @@ typedef struct {
 #define USB_MAIN_CTRL_HOST_NDEVICE     _BIT( 1)    // Device mode = 0, Host mode = 1
 #define USB_MAIN_CTRL_CONTROLLER_EN    _BIT( 0)    // Enable controller
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // USB: SOF_WR register
 // Set the SOF (Start of Frame) frame number in the host controller. The SOF packet is sent every 1ms and the host will increment the frame number by 1 each time
@@ -233,7 +329,7 @@ typedef struct {
 #define USB_SOF_WR_COUNT_Pos     0
 #define USB_SOF_WR_COUNT_Msk     0x000007ff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // USB: SOF_RD register
 // Read the last SOF (Start of Frame) frame number seen. In device mode the last SOF received from the host. In host mode the last SOF sent by the host
@@ -241,7 +337,7 @@ typedef struct {
 #define USB_SOF_RD_COUNT_Pos     0
 #define USB_SOF_RD_COUNT_Msk     0x000007ff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // USB: SIE_CTRL register
 // SIE control register
@@ -271,7 +367,7 @@ typedef struct {
 #define USB_SIE_CTRL_SEND_SETUP        _BIT( 1)    // Host: Send Setup packet
 #define USB_SIE_CTRL_START_TRANS       _BIT( 0)    // Host: Start transaction
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // USB: SIE_STATUS register
 // SIE status register
@@ -299,7 +395,7 @@ typedef struct {
 
 #define USB_SIE_STATUS_VBUS_DETECTED    _BIT( 0)    // Device: VBUS Detected
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // Host: device speed. Write 1s to clear
 #define USB_SIE_STATUS_SPEED_Pos                    8
@@ -308,7 +404,7 @@ typedef struct {
 #define USB_SIE_STATUS_SPEED_Val_LS                 (0x1 << USB_SIE_STATUS_SPEED_Pos)
 #define USB_SIE_STATUS_SPEED_Val_FS                 (0x2 << USB_SIE_STATUS_SPEED_Pos)
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // USB: INT_EP_CTRL register
 // interrupt endpoint control register
@@ -317,7 +413,7 @@ typedef struct {
 #define USB_INT_EP_CTRL_INT_EP_ACTIVE_Pos     1
 #define USB_INT_EP_CTRL_INT_EP_ACTIVE_Msk     0x0000fffe
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // USB: BUFF_STATUS, BUFF_CPU_SHOULD_HANDLE, EP_ABORT, EP_ABORT_DONE, EP_STALL_ARM and EP_STATUS_STALL_NAK registers
 // one bit per endpoint and direction: bit 2n → EPn IN, bit 2n+1 → EPn OUT (EP_STALL_ARM only has the EP0 bits)
@@ -326,7 +422,7 @@ typedef struct {
 #define USB_EP_IN(ep)       _BIT(2 * (ep))          // IN bit of endpoint ep (0 - 15)
 #define USB_EP_OUT(ep)      _BIT(2 * (ep) + 1)      // OUT bit of endpoint ep (0 - 15)
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // USB: NAK_POLL register
 // Used by the host controller. Sets the wait time in microseconds before trying again if the device replies with a NAK
@@ -339,7 +435,7 @@ typedef struct {
 #define USB_NAK_POLL_DELAY_LS_Pos     0
 #define USB_NAK_POLL_DELAY_LS_Msk     0x000003ff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // USB: USB_MUXING register
 // Where to connect the USB controller. Should be to_phy by default
@@ -350,7 +446,7 @@ typedef struct {
 #define USB_USB_MUXING_TO_EXTPHY         _BIT(1)    // connect the controller to an external PHY
 #define USB_USB_MUXING_TO_PHY            _BIT(0)    // connect the controller to the internal USB PHY
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // USB: USB_PWR register
 // Overrides for the power signals in the event that the VBUS signals are not hooked up to GPIO
@@ -362,7 +458,7 @@ typedef struct {
 #define USB_USB_PWR_VBUS_EN_OVERRIDE_EN        _BIT(1)    // Enable the VBUS_EN override
 #define USB_USB_PWR_VBUS_EN                    _BIT(0)    // VBUS enable override value
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // USB: USBPHY_DIRECT register
 // This register allows for direct control of the USB phy. Use in conjunction with usbphy_direct_override register to enable each override bit
@@ -389,7 +485,7 @@ typedef struct {
 #define USB_USBPHY_DIRECT_DP_PULLUP_EN       _BIT( 1)    // DP pull up enable
 #define USB_USBPHY_DIRECT_DP_PULLUP_HISEL    _BIT( 0)    // Enable the second DP pull up resistor. 0 - Pull = Rpu2; 1 - Pull = Rpu1 + Rpu2
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // USB: USBPHY_DIRECT_OVERRIDE register
 // Override enable for each control in usbphy_direct
@@ -409,7 +505,7 @@ typedef struct {
 #define USB_USBPHY_DIRECT_OVERRIDE_DM_PULLUP_HISEL_OVERRIDE_EN    _BIT( 1)
 #define USB_USBPHY_DIRECT_OVERRIDE_DP_PULLUP_HISEL_OVERRIDE_EN    _BIT( 0)
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // USB: USBPHY_TRIM register
 // Used to adjust trim values of USB phy pull down resistors
@@ -422,7 +518,7 @@ typedef struct {
 #define USB_USBPHY_TRIM_DP_PULLDN_TRIM_Pos     0
 #define USB_USBPHY_TRIM_DP_PULLDN_TRIM_Msk     0x0000001f
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // USB: INTR, INTE, INTF and INTS registers
 
@@ -447,6 +543,6 @@ typedef struct {
 #define USB_INT_HOST_RESUME             _BIT( 1)    // Host: raised when a device wakes up the host. Cleared by writing to SIE_STATUS.RESUME
 #define USB_INT_HOST_CONN_DIS           _BIT( 0)    // Host: raised when a device is connected or disconnected (i.e. when SIE_STATUS.SPEED changes). Cleared by writing to SIE_STATUS.SPEED
 
-//================================================================================================================================================================
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 #endif /* _REG_USB_H_ */

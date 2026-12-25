@@ -83,38 +83,38 @@ static force_inline uint32_t resets_peripheral_to_block(const void *peripheral) 
 
     static const uint32_t apb_resets[] = {
 
-        [(SYSINFO_BASE - APB_BASE) >> 14]    = RESETS_SYSINFO,
-        [(SYSCFG_BASE - APB_BASE) >> 14]     = RESETS_SYSCFG,
-        [(IO_BANK0_BASE - APB_BASE) >> 14]   = RESETS_IO_BANK0,
-        [(IO_QSPI_BASE - APB_BASE) >> 14]    = RESETS_IO_QSPI,
-        [(PADS_BANK0_BASE - APB_BASE) >> 14] = RESETS_PADS_BANK0,
-        [(PADS_QSPI_BASE - APB_BASE) >> 14]  = RESETS_PADS_QSPI,
-        [(PLL_SYS_BASE - APB_BASE) >> 14]    = RESETS_PLL_SYS,
-        [(PLL_USB_BASE - APB_BASE) >> 14]    = RESETS_PLL_USB,
-        [(BUSCTRL_BASE - APB_BASE) >> 14]    = RESETS_BUSCTRL,
-        [(UART0_BASE - APB_BASE) >> 14]      = RESETS_UART0,
-        [(UART1_BASE - APB_BASE) >> 14]      = RESETS_UART1,
-        [(SPI0_BASE - APB_BASE) >> 14]       = RESETS_SPI0,
-        [(SPI1_BASE - APB_BASE) >> 14]       = RESETS_SPI1,
-        [(I2C0_BASE - APB_BASE) >> 14]       = RESETS_I2C0,
-        [(I2C1_BASE - APB_BASE) >> 14]       = RESETS_I2C1,
-        [(ADC_BASE - APB_BASE) >> 14]        = RESETS_ADC,
-        [(PWM_BASE - APB_BASE) >> 14]        = RESETS_PWM,
-        [(TIMER_BASE - APB_BASE) >> 14]      = RESETS_TIMER,
-        [(RTC_BASE - APB_BASE) >> 14]        = RESETS_RTC,
-        [(TBMAN_BASE - APB_BASE) >> 14]      = RESETS_TBMAN,
+        [(SYSINFO_Base - APB_Base) >> 14]    = RESETS_SYSINFO,
+        [(SYSCFG_Base - APB_Base) >> 14]     = RESETS_SYSCFG,
+        [(IO_BANK0_Base - APB_Base) >> 14]   = RESETS_IO_BANK0,
+        [(IO_QSPI_Base - APB_Base) >> 14]    = RESETS_IO_QSPI,
+        [(PADS_BANK0_Base - APB_Base) >> 14] = RESETS_PADS_BANK0,
+        [(PADS_QSPI_Base - APB_Base) >> 14]  = RESETS_PADS_QSPI,
+        [(PLL_SYS_Base - APB_Base) >> 14]    = RESETS_PLL_SYS,
+        [(PLL_USB_Base - APB_Base) >> 14]    = RESETS_PLL_USB,
+        [(BUSCTRL_Base - APB_Base) >> 14]    = RESETS_BUSCTRL,
+        [(UART0_Base - APB_Base) >> 14]      = RESETS_UART0,
+        [(UART1_Base - APB_Base) >> 14]      = RESETS_UART1,
+        [(SPI0_Base - APB_Base) >> 14]       = RESETS_SPI0,
+        [(SPI1_Base - APB_Base) >> 14]       = RESETS_SPI1,
+        [(I2C0_Base - APB_Base) >> 14]       = RESETS_I2C0,
+        [(I2C1_Base - APB_Base) >> 14]       = RESETS_I2C1,
+        [(ADC_Base - APB_Base) >> 14]        = RESETS_ADC,
+        [(PWM_Base - APB_Base) >> 14]        = RESETS_PWM,
+        [(TIMER_Base - APB_Base) >> 14]      = RESETS_TIMER,
+        [(RTC_Base - APB_Base) >> 14]        = RESETS_RTC,
+        [(TBMAN_Base - APB_Base) >> 14]      = RESETS_TBMAN,
     };
 
     static const uint32_t ahb_resets[] = {
 
-        [(DMA_BASE - AHB_BASE) >> 20]     = RESETS_DMA,
-        [(USBCTRL_BASE - AHB_BASE) >> 20] = RESETS_USBCTRL,
-        [(PIO0_BASE - AHB_BASE) >> 20]    = RESETS_PIO0,
-        [(PIO1_BASE - AHB_BASE) >> 20]    = RESETS_PIO1,
+        [(DMA_Base - AHB_Base) >> 20]     = RESETS_DMA,
+        [(USBCTRL_Base - AHB_Base) >> 20] = RESETS_USBCTRL,
+        [(PIO0_Base - AHB_Base) >> 20]    = RESETS_PIO0,
+        [(PIO1_Base - AHB_Base) >> 20]    = RESETS_PIO1,
     };
 
-    uintptr_t apb_offset = (uintptr_t)peripheral - APB_BASE;    // wraps to a large number for addresses below APB_BASE
-    uintptr_t ahb_offset = (uintptr_t)peripheral - AHB_BASE;    // wraps to a large number for addresses below AHB_BASE
+    uintptr_t apb_offset = (uintptr_t)peripheral - APB_Base;    // wraps to a large number for addresses below APB_Base
+    uintptr_t ahb_offset = (uintptr_t)peripheral - AHB_Base;    // wraps to a large number for addresses below AHB_Base
 
     if      (apb_offset < (countof(apb_resets) << 14)) return (apb_resets[apb_offset >> 14]);
     else if (ahb_offset < (countof(ahb_resets) << 20)) return (ahb_resets[ahb_offset >> 20]);

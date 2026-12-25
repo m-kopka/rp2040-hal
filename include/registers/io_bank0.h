@@ -8,10 +8,11 @@
 
 #include "registers/address_map.h"
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---- REGISTER BLOCK --------------------------------------------------------------------------------------------------------------------------------------------
 
 #define IO_BANK0_GPIO_COUNT 30
 
+#ifndef __ASSEMBLER__
 typedef struct {
 
     reg_t STATUS;      // GPIO status
@@ -37,9 +38,53 @@ typedef struct {
 
 } IO_BANK0_t;
 
-#define IO_BANK0 ((IO_BANK0_t*)IO_BANK0_BASE)       // IO_BANK0 register block
+#define IO_BANK0 ((IO_BANK0_t*)IO_BANK0_Base)       // IO_BANK0 register block
+#endif /* __ASSEMBLER__ */
 
-//==== REGISTER BIT DEFINITIONS ==================================================================================================================================
+//---- REGISTER OFFSETS ------------------------------------------------------------------------------------------------------------------------------------------
+
+// offsets from IO_BANK0_Base
+#define IO_BANK0_GPIO_Offset(n)  (0x000 + 8 * (n))    // GPIO status and control
+#define IO_BANK0_INTR_Offset(n)  (0x0f0 + 4 * (n))    // Raw Interrupts
+#define IO_BANK0_PROC0_Offset    0x100                // Interrupts for proc0
+#define IO_BANK0_PROC1_Offset    0x130                // Interrupts for proc1
+#define IO_BANK0_DORMANT_Offset  0x160                // Interrupts for dormant_wake
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// offsets inside the IO_BANK0_GPIO_t sub-block, add to IO_BANK0_GPIO_Offset(n)
+#define IO_BANK0_GPIO_STATUS_Offset  0x00    // GPIO status
+#define IO_BANK0_GPIO_CTRL_Offset    0x04    // GPIO control including function select and overrides.
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// offsets inside the IO_BANK0_INT_t sub-block, add to IO_BANK0_PROC0_Offset, IO_BANK0_PROC1_Offset, IO_BANK0_DORMANT_Offset
+#define IO_BANK0_INT_INTE_Offset(n)  (0x00 + 4 * (n))    // Interrupt Enable
+#define IO_BANK0_INT_INTF_Offset(n)  (0x10 + 4 * (n))    // Interrupt Force
+#define IO_BANK0_INT_INTS_Offset(n)  (0x20 + 4 * (n))    // Interrupt status after masking & forcing
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// the offsets for assembly must match the structs
+#ifndef __ASSEMBLER__
+_Static_assert(offsetof(IO_BANK0_t, GPIO[0])                       == IO_BANK0_GPIO_Offset(0),                       "IO_BANK0_GPIO_Offset");
+_Static_assert(offsetof(IO_BANK0_t, GPIO[IO_BANK0_GPIO_COUNT - 1]) == IO_BANK0_GPIO_Offset(IO_BANK0_GPIO_COUNT - 1), "IO_BANK0_GPIO_Offset");
+_Static_assert(offsetof(IO_BANK0_t, INTR[0])                       == IO_BANK0_INTR_Offset(0),                       "IO_BANK0_INTR_Offset");
+_Static_assert(offsetof(IO_BANK0_t, INTR[3])                       == IO_BANK0_INTR_Offset(3),                       "IO_BANK0_INTR_Offset");
+_Static_assert(offsetof(IO_BANK0_t, PROC0)                         == IO_BANK0_PROC0_Offset,                         "IO_BANK0_PROC0_Offset");
+_Static_assert(offsetof(IO_BANK0_t, PROC1)                         == IO_BANK0_PROC1_Offset,                         "IO_BANK0_PROC1_Offset");
+_Static_assert(offsetof(IO_BANK0_t, DORMANT)                       == IO_BANK0_DORMANT_Offset,                       "IO_BANK0_DORMANT_Offset");
+_Static_assert(offsetof(IO_BANK0_GPIO_t, STATUS)                   == IO_BANK0_GPIO_STATUS_Offset,                   "IO_BANK0_GPIO_STATUS_Offset");
+_Static_assert(offsetof(IO_BANK0_GPIO_t, CTRL)                     == IO_BANK0_GPIO_CTRL_Offset,                     "IO_BANK0_GPIO_CTRL_Offset");
+_Static_assert(offsetof(IO_BANK0_INT_t, INTE[0])                   == IO_BANK0_INT_INTE_Offset(0),                   "IO_BANK0_INT_INTE_Offset");
+_Static_assert(offsetof(IO_BANK0_INT_t, INTE[3])                   == IO_BANK0_INT_INTE_Offset(3),                   "IO_BANK0_INT_INTE_Offset");
+_Static_assert(offsetof(IO_BANK0_INT_t, INTF[0])                   == IO_BANK0_INT_INTF_Offset(0),                   "IO_BANK0_INT_INTF_Offset");
+_Static_assert(offsetof(IO_BANK0_INT_t, INTF[3])                   == IO_BANK0_INT_INTF_Offset(3),                   "IO_BANK0_INT_INTF_Offset");
+_Static_assert(offsetof(IO_BANK0_INT_t, INTS[0])                   == IO_BANK0_INT_INTS_Offset(0),                   "IO_BANK0_INT_INTS_Offset");
+_Static_assert(offsetof(IO_BANK0_INT_t, INTS[3])                   == IO_BANK0_INT_INTS_Offset(3),                   "IO_BANK0_INT_INTS_Offset");
+#endif /* __ASSEMBLER__ */
+
+//---- REGISTER FIELD DEFINITIONS --------------------------------------------------------------------------------------------------------------------------------
 
 // IO_BANK0: GPIO_STATUS register
 // GPIO status
@@ -52,7 +97,7 @@ typedef struct {
 #define IO_BANK0_GPIO_STATUS_OUTTOPAD        _BIT( 9)        // output signal to pad after register override is applied
 #define IO_BANK0_GPIO_STATUS_OUTFROMPERI     _BIT( 8)        // output signal from selected peripheral, before register override is applied
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // IO_BANK0: GPIO_CTRL register
 // GPIO control including function select and overrides.
@@ -104,7 +149,7 @@ typedef struct {
 #define IO_BANK0_GPIO_CTRL_FUNCSEL_Val_USB  0x09
 #define IO_BANK0_GPIO_CTRL_FUNCSEL_Val_NULL 0x1f
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // IO_BANK0: INTR0-3, PROCx_INTE0-3, PROCx_INTF0-3, PROCx_INTS0-3, DORMANT_WAKE_INTE0-3, DORMANT_WAKE_INTF0-3 and DORMANT_WAKE_INTS0-3 registers
 // 4 bits per GPIO, 8 GPIOs per register. The EDGE bits latch and are cleared by writing 1 to INTRx, the LEVEL bits follow the pin
@@ -259,6 +304,6 @@ typedef struct {
 #define IO_BANK0_3_GPIO24_LEVEL_HIGH     _BIT( 1)
 #define IO_BANK0_3_GPIO24_LEVEL_LOW      _BIT( 0)
 
-//================================================================================================================================================================
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 #endif /* _REG_IO_BANK0_H_ */

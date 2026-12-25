@@ -12,8 +12,9 @@
 
 #include "registers/address_map.h"
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---- REGISTER BLOCK --------------------------------------------------------------------------------------------------------------------------------------------
 
+#ifndef __ASSEMBLER__
 typedef struct {
 
     reg_t CTRL;                 // Ring Oscillator control
@@ -28,9 +29,38 @@ typedef struct {
 
 } ROSC_t;
 
-#define ROSC ((ROSC_t*)ROSC_BASE)       // ROSC register block
+#define ROSC ((ROSC_t*)ROSC_Base)       // ROSC register block
+#endif /* __ASSEMBLER__ */
 
-//==== REGISTER BIT DEFINITIONS ==================================================================================================================================
+//---- REGISTER OFFSETS ------------------------------------------------------------------------------------------------------------------------------------------
+
+// offsets from ROSC_Base
+#define ROSC_CTRL_Offset       0x00    // Ring Oscillator control
+#define ROSC_FREQA_Offset      0x04    // Ring Oscillator frequency control A
+#define ROSC_FREQB_Offset      0x08    // Ring Oscillator frequency control B
+#define ROSC_DORMANT_Offset    0x0c    // Ring Oscillator pause control
+#define ROSC_DIV_Offset        0x10    // Controls the output divider
+#define ROSC_PHASE_Offset      0x14    // Controls the phase shifted output
+#define ROSC_STATUS_Offset     0x18    // Ring Oscillator Status
+#define ROSC_RANDOMBIT_Offset  0x1c    // Returns a 1 bit random value
+#define ROSC_COUNT_Offset      0x20    // A down counter running at the ROSC frequency which counts to zero and stops.
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// the offsets for assembly must match the structs
+#ifndef __ASSEMBLER__
+_Static_assert(offsetof(ROSC_t, CTRL)      == ROSC_CTRL_Offset,      "ROSC_CTRL_Offset");
+_Static_assert(offsetof(ROSC_t, FREQA)     == ROSC_FREQA_Offset,     "ROSC_FREQA_Offset");
+_Static_assert(offsetof(ROSC_t, FREQB)     == ROSC_FREQB_Offset,     "ROSC_FREQB_Offset");
+_Static_assert(offsetof(ROSC_t, DORMANT)   == ROSC_DORMANT_Offset,   "ROSC_DORMANT_Offset");
+_Static_assert(offsetof(ROSC_t, DIV)       == ROSC_DIV_Offset,       "ROSC_DIV_Offset");
+_Static_assert(offsetof(ROSC_t, PHASE)     == ROSC_PHASE_Offset,     "ROSC_PHASE_Offset");
+_Static_assert(offsetof(ROSC_t, STATUS)    == ROSC_STATUS_Offset,    "ROSC_STATUS_Offset");
+_Static_assert(offsetof(ROSC_t, RANDOMBIT) == ROSC_RANDOMBIT_Offset, "ROSC_RANDOMBIT_Offset");
+_Static_assert(offsetof(ROSC_t, COUNT)     == ROSC_COUNT_Offset,     "ROSC_COUNT_Offset");
+#endif /* __ASSEMBLER__ */
+
+//---- REGISTER FIELD DEFINITIONS --------------------------------------------------------------------------------------------------------------------------------
 
 // ROSC: CTRL register
 // Ring Oscillator Control
@@ -55,7 +85,7 @@ typedef struct {
 #define ROSC_CTRL_FREQ_RANGE_Val_HIGH       (0xfa7 << ROSC_CTRL_FREQ_RANGE_Pos)
 #define ROSC_CTRL_FREQ_RANGE_Val_TOOHIGH    (0xfa6 << ROSC_CTRL_FREQ_RANGE_Pos)
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // ROSC: FREQA and FREQB registers
 /* The FREQA & FREQB registers control the frequency by controlling the drive strength of each stage
@@ -84,7 +114,7 @@ typedef struct {
 #define ROSC_FREQ_DS0_DS4_Pos               0
 #define ROSC_FREQ_DS0_DS4_Msk               0x00000007
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // ROSC: DORMANT register
 // Ring Oscillator pause control. On power-up this field is initialised to WAKE, an invalid write will also select WAKE
@@ -92,7 +122,7 @@ typedef struct {
 #define ROSC_DORMANT_Val_DORMANT            0x636f6d61
 #define ROSC_DORMANT_Val_WAKE               0x77616b65
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // ROSC: DIV register
 // Controls the output divider. Set to 0xaa0 + div where div = 0 divides by 32, div = 1-31 divides by div, any other value sets div=31. This register resets to div=16.
@@ -100,7 +130,7 @@ typedef struct {
 #define ROSC_DIV_Msk                        0x00000fff
 #define ROSC_DIV_Val_PASS                   (0xaa0 << ROSC_DIV_Pos)
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // ROSC: PHASE register
 // Controls the phase shifted output
@@ -117,7 +147,7 @@ typedef struct {
 #define ROSC_PHASE_SHIFT_Pos                0
 #define ROSC_PHASE_SHIFT_Msk                0x00000003
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // ROSC: STATUS register
 // Ring Oscillator Status
@@ -126,19 +156,19 @@ typedef struct {
 #define ROSC_STATUS_DIV_RUNNING     _BIT(16)    // post-divider is running, this resets to 0 but transitions to 1 during chip startup
 #define ROSC_STATUS_ENABLED         _BIT(12)    // Oscillator is enabled but not necessarily running and stable, this resets to 0 but transitions to 1 during chip startup
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // ROSC: RANDOMBIT register
 // This just reads the state of the oscillator output so randomness is compromised if the ring oscillator is stopped or run at a harmonic of the bus frequency
 #define ROSC_RANDOMBIT              _BIT(0)
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // ROSC: COUNT register
 // A down counter running at the ROSC frequency which counts to zero and stops. To start the counter write a non-zero value. Can be used for short software pauses when setting up time sensitive hardware.
 #define ROSC_COUNT_Pos                      0
 #define ROSC_COUNT_Msk                      0x000000ff
 
-//================================================================================================================================================================
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 #endif /* _REG_ROSC_H_ */

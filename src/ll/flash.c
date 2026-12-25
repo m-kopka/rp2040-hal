@@ -66,7 +66,7 @@ bool SRAM_FUNC flash_range_erase(uint32_t flash_offset, uint32_t count) {
 bool SRAM_FUNC flash_range_program(uint32_t flash_offset, const uint8_t *data, uint32_t count) {
 
     if (((flash_offset % FLASH_PAGE_SIZE) != 0) || ((count % FLASH_PAGE_SIZE) != 0) || (count == 0)) return (false);
-    if (((uintptr_t)data >> 28) == (XIP_BASE >> 28)) return (false);   // the data cannot be read from flash while XIP is disabled
+    if (((uintptr_t)data >> 28) == (XIP_Base >> 28)) return (false);   // the data cannot be read from flash while XIP is disabled
 
     // everything that reads flash happens before XIP is disabled
     const bootrom_functions_t *rom = bootrom_get_functions();
@@ -97,7 +97,7 @@ static void __copy_boot2_to_ram(void) {
 
     if (boot2_ram_copy_valid) return;
 
-    const volatile uint32_t *copy_from = (uint32_t *)XIP_BASE;
+    const volatile uint32_t *copy_from = (uint32_t *)XIP_Base;
     for (int i = 0; i < BOOT2_SIZE_WORDS; i++) boot2_ram_copy[i] = copy_from[i];
 
     asm volatile ("" : : : "memory");

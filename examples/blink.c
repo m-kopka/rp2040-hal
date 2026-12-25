@@ -18,7 +18,7 @@
 #define F_XOSC_HZ   12000000    // crystal oscillator frequency [Hz]
 #define F_CORE_HZ   100000000   // core clock frequency [Hz]
 
-#define BUILTIN_LED_GPIO 25
+#define LED_GPIO 25
 
 //---- FUNCTIONS -------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -35,11 +35,11 @@ int main(void) {
     timebase_start_tick();                                  // start the timebase (used by delay_ms())
 
     gpio_init_peripheral();                             // take the IO_BANK0 block out of reset
-    gpio_set_dir(BUILTIN_LED_GPIO, GPIO_DIR_OUTPUT);
+    gpio_set_dir(LED_GPIO, GPIO_DIR_OUTPUT);
 
     while (1) {
 
-        gpio_toggle(BUILTIN_LED_GPIO);
+        gpio_toggle(LED_GPIO);
         delay_ms(500);
     }
 }

@@ -49,7 +49,14 @@ The application sits on top. It provides `hw_config.h` (pins, peripheral choices
 
 ## 3. Register access
 
+- Naming: the UPPER_SNAKE part of a definition is the name, and a mixed-case suffix states which property of it is meant: `_Base` (address), `_End` (end address of a memory region), `_Offset` (register offset), `_Pos`, `_Msk` and `_Val_`. Examples: `WATCHDOG_Base`, `SRAM_End`, `WATCHDOG_TICK_Offset`, `WATCHDOG_TICK_CYCLES_Pos`. Third-party headers (CMSIS: `SCB_BASE`, `NVIC_BASE`) keep their own names and are never edited.
 - Bit fields follow one naming scheme. A multi-bit field has `FIELD_Pos` and `FIELD_Msk`. Its named values are `FIELD_Val_NAME`, always shifted into position. A single-bit field is a plain `NAME` defined as `_BIT(n)`.
+- Assembly safety: the chip header and every register header shall be includable from `.S` files. GCC defines `__ASSEMBLER__` when it preprocesses them.
+  - C-only content (types, register block structs, instance pointer macros, the CMSIS core header, utility macros, `static inline` functions) is inside `#ifndef __ASSEMBLER__`.
+  - Every define outside the guard expands to a plain integer expression, with no casts and no type suffixes. Where C needs an unsigned constant, `_u(x)` adds the suffix in C only (`_BIT(n)` is `(_u(1) << (n))`).
+  - Each register header has a REGISTER BLOCK section (the struct, first, for easy lookup) and a REGISTER OFFSETS section with one `<BLOCK>_<REG>_Offset` define per register, relative to `<BLOCK>_Base`. A register array gets a function-like macro (`WATCHDOG_SCRATCH_Offset(n)`). A repeated sub-block gets `<BLOCK>_<SUB>_Offset(n)` for its position and `<BLOCK>_<SUB>_<REG>_Offset` for the register inside it, added together in the instruction.
+  - The C side checks every offset against the struct with `_Static_assert(offsetof(...) == ..._Offset, ...)` (the first and last element of an array), so a wrong offset or a reordered struct breaks the build.
+  - Usage: `ldr r0, =WATCHDOG_Base` then `ldr r1, [r0, #WATCHDOG_TICK_Offset]`.
 - Register writes use the chip header macros and never hand-written shifts at the call site. The data argument comes first and the field or mask last:
   - `set_bits` / `clear_bits` / `bit_is_set` / `bit_is_clear`;
   - `write_masked(reg, value, mask)`;

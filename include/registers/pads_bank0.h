@@ -8,10 +8,11 @@
 
 #include "registers/address_map.h"
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---- REGISTER BLOCK --------------------------------------------------------------------------------------------------------------------------------------------
 
 #define IO_BANK0_GPIO_COUNT 30
 
+#ifndef __ASSEMBLER__
 typedef struct {
 
     reg_t VOLTAGE_SELECT;               // Voltage select. Per bank control
@@ -21,15 +22,35 @@ typedef struct {
 
 } PADS_BANK0_t;
 
-#define PADS_BANK0 ((PADS_BANK0_t*)PADS_BANK0_BASE)       // PADS_BANK0 register block
+#define PADS_BANK0 ((PADS_BANK0_t*)PADS_BANK0_Base)       // PADS_BANK0 register block
+#endif /* __ASSEMBLER__ */
 
-//==== REGISTER BIT DEFINITIONS ==================================================================================================================================
+//---- REGISTER OFFSETS ------------------------------------------------------------------------------------------------------------------------------------------
+
+// offsets from PADS_BANK0_Base
+#define PADS_BANK0_VOLTAGE_SELECT_Offset  0x00                // Voltage select. Per bank control
+#define PADS_BANK0_GPIO_Offset(n)         (0x04 + 4 * (n))    // Pad control register
+#define PADS_BANK0_SWCLK_Offset           0x7c                // Pad control register (same bit definitions as GPIO)
+#define PADS_BANK0_SWD_Offset             0x80                // Pad control register (same bit definitions as GPIO)
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// the offsets for assembly must match the structs
+#ifndef __ASSEMBLER__
+_Static_assert(offsetof(PADS_BANK0_t, VOLTAGE_SELECT)                == PADS_BANK0_VOLTAGE_SELECT_Offset,                "PADS_BANK0_VOLTAGE_SELECT_Offset");
+_Static_assert(offsetof(PADS_BANK0_t, GPIO[0])                       == PADS_BANK0_GPIO_Offset(0),                       "PADS_BANK0_GPIO_Offset");
+_Static_assert(offsetof(PADS_BANK0_t, GPIO[IO_BANK0_GPIO_COUNT - 1]) == PADS_BANK0_GPIO_Offset(IO_BANK0_GPIO_COUNT - 1), "PADS_BANK0_GPIO_Offset");
+_Static_assert(offsetof(PADS_BANK0_t, SWCLK)                         == PADS_BANK0_SWCLK_Offset,                         "PADS_BANK0_SWCLK_Offset");
+_Static_assert(offsetof(PADS_BANK0_t, SWD)                           == PADS_BANK0_SWD_Offset,                           "PADS_BANK0_SWD_Offset");
+#endif /* __ASSEMBLER__ */
+
+//---- REGISTER FIELD DEFINITIONS --------------------------------------------------------------------------------------------------------------------------------
 
 // PADS_BANK0: VOLTAGE_SELECT register
 // Voltage select. Per bank control
 #define PADS_BANK0_VOLTAGE_SELECT_1V8   _BIT(0)     // 0 = 3v3 (DVDD >= 2V5), 1 = 1v8 (DVDD <= 1V8)
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // PADS_BANK0: GPIOx, SWCLK and SWD registers
 // Pad control register
@@ -49,6 +70,6 @@ typedef struct {
 #define PADS_BANK0_GPIO_SCHMITT     _BIT(1)     // Enable schmitt trigger
 #define PADS_BANK0_GPIO_SLEWFAST    _BIT(0)     // Slew rate control. 1 = Fast, 0 = Slow
 
-//================================================================================================================================================================
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 #endif /* _REG_PADS_BANK0_H_ */

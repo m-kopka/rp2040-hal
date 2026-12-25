@@ -8,8 +8,9 @@
 
 #include "registers/address_map.h"
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---- REGISTER BLOCK --------------------------------------------------------------------------------------------------------------------------------------------
 
+#ifndef __ASSEMBLER__
 typedef struct {
 
     reg_t VREG;         // Voltage regulator control and status
@@ -18,9 +19,26 @@ typedef struct {
 
 } VREG_t;
 
-#define VREG_AND_CHIP_RESET ((VREG_t*)VREG_AND_CHIP_RESET_BASE)       // VREG_AND_CHIP_RESET register block (not named VREG, that would clash with the VREG register member)
+#define VREG_AND_CHIP_RESET ((VREG_t*)VREG_AND_CHIP_RESET_Base)       // VREG_AND_CHIP_RESET register block (not named VREG, that would clash with the VREG register member)
+#endif /* __ASSEMBLER__ */
 
-//==== REGISTER BIT DEFINITIONS ==================================================================================================================================
+//---- REGISTER OFFSETS ------------------------------------------------------------------------------------------------------------------------------------------
+
+// offsets from VREG_AND_CHIP_RESET_Base
+#define VREG_VREG_Offset        0x00    // Voltage regulator control and status
+#define VREG_BOD_Offset         0x04    // Brown-out detection control
+#define VREG_CHIP_RESET_Offset  0x08    // Chip reset control and status
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// the offsets for assembly must match the structs
+#ifndef __ASSEMBLER__
+_Static_assert(offsetof(VREG_t, VREG)       == VREG_VREG_Offset,       "VREG_VREG_Offset");
+_Static_assert(offsetof(VREG_t, BOD)        == VREG_BOD_Offset,        "VREG_BOD_Offset");
+_Static_assert(offsetof(VREG_t, CHIP_RESET) == VREG_CHIP_RESET_Offset, "VREG_CHIP_RESET_Offset");
+#endif /* __ASSEMBLER__ */
+
+//---- REGISTER FIELD DEFINITIONS --------------------------------------------------------------------------------------------------------------------------------
 
 // VREG: VREG register
 // Voltage regulator control and status
@@ -55,7 +73,7 @@ typedef struct {
 #define VREG_VREG_HIZ           _BIT(1)     // high impedance mode select 0=not in high impedance mode, 1=in high impedance mode
 #define VREG_VREG_EN            _BIT(0)     // enable 0=not enabled, 1=enabled
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // VREG: BOD register
 // Brown-out detection control
@@ -98,7 +116,7 @@ typedef struct {
 
 #define VREG_BOD_EN             _BIT(0)     // enable 0=not enabled, 1=enabled
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // VREG: CHIP_RESET register
 // Chip reset control and status
@@ -107,6 +125,6 @@ typedef struct {
 #define VREG_CHIP_RESET_HAD_RUN             _BIT(16)    // Last reset was from the RUN pin
 #define VREG_CHIP_RESET_HAD_POR             _BIT( 8)    // Last reset was from the power-on reset or brown-out detection blocks
 
-//================================================================================================================================================================
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 #endif /* _REG_VREG_H_ */

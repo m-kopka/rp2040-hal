@@ -8,8 +8,9 @@
 
 #include "registers/address_map.h"
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---- REGISTER BLOCK --------------------------------------------------------------------------------------------------------------------------------------------
 
+#ifndef __ASSEMBLER__
 typedef struct {
 
     reg_t DR;                  // Data Register
@@ -34,10 +35,55 @@ typedef struct {
 
 } UART_t;
 
-#define UART0 ((UART_t*)UART0_BASE)       // UART0 register block
-#define UART1 ((UART_t*)UART1_BASE)       // UART1 register block
+#define UART0 ((UART_t*)UART0_Base)       // UART0 register block
+#define UART1 ((UART_t*)UART1_Base)       // UART1 register block
+#endif /* __ASSEMBLER__ */
 
-//==== REGISTER BIT DEFINITIONS ==================================================================================================================================
+//---- REGISTER OFFSETS ------------------------------------------------------------------------------------------------------------------------------------------
+
+// offsets from UART0_Base or UART1_Base
+#define UART_DR_Offset           0x000                // Data Register
+#define UART_RSR_Offset          0x004                // Receive Status Register / Error Clear Register
+#define UART_FR_Offset           0x018                // Flag Register
+#define UART_ILPR_Offset         0x020                // IrDA Low-Power Counter Register
+#define UART_IBRD_Offset         0x024                // Integer Baud Rate Register
+#define UART_FBRD_Offset         0x028                // Fractional Baud Rate Register
+#define UART_LCR_H_Offset        0x02c                // Line Control Register
+#define UART_CR_Offset           0x030                // Control Register
+#define UART_IFLS_Offset         0x034                // Interrupt FIFO Level Select Register
+#define UART_IMSC_Offset         0x038                // Interrupt Mask Set/Clear Register
+#define UART_RIS_Offset          0x03c                // Raw Interrupt Status Register
+#define UART_MIS_Offset          0x040                // Masked Interrupt Status Register
+#define UART_ICR_Offset          0x044                // Interrupt Clear Register
+#define UART_DMACR_Offset        0x048                // DMA Control Register
+#define UART_PERIPHID_Offset(n)  (0xfe0 + 4 * (n))    // Peripheral identification registers 0-3 (read-only)
+#define UART_PCELLID_Offset(n)   (0xff0 + 4 * (n))    // PrimeCell identification registers 0-3 (read-only)
+
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// the offsets for assembly must match the structs
+#ifndef __ASSEMBLER__
+_Static_assert(offsetof(UART_t, DR)          == UART_DR_Offset,          "UART_DR_Offset");
+_Static_assert(offsetof(UART_t, RSR)         == UART_RSR_Offset,         "UART_RSR_Offset");
+_Static_assert(offsetof(UART_t, FR)          == UART_FR_Offset,          "UART_FR_Offset");
+_Static_assert(offsetof(UART_t, ILPR)        == UART_ILPR_Offset,        "UART_ILPR_Offset");
+_Static_assert(offsetof(UART_t, IBRD)        == UART_IBRD_Offset,        "UART_IBRD_Offset");
+_Static_assert(offsetof(UART_t, FBRD)        == UART_FBRD_Offset,        "UART_FBRD_Offset");
+_Static_assert(offsetof(UART_t, LCR_H)       == UART_LCR_H_Offset,       "UART_LCR_H_Offset");
+_Static_assert(offsetof(UART_t, CR)          == UART_CR_Offset,          "UART_CR_Offset");
+_Static_assert(offsetof(UART_t, IFLS)        == UART_IFLS_Offset,        "UART_IFLS_Offset");
+_Static_assert(offsetof(UART_t, IMSC)        == UART_IMSC_Offset,        "UART_IMSC_Offset");
+_Static_assert(offsetof(UART_t, RIS)         == UART_RIS_Offset,         "UART_RIS_Offset");
+_Static_assert(offsetof(UART_t, MIS)         == UART_MIS_Offset,         "UART_MIS_Offset");
+_Static_assert(offsetof(UART_t, ICR)         == UART_ICR_Offset,         "UART_ICR_Offset");
+_Static_assert(offsetof(UART_t, DMACR)       == UART_DMACR_Offset,       "UART_DMACR_Offset");
+_Static_assert(offsetof(UART_t, PERIPHID[0]) == UART_PERIPHID_Offset(0), "UART_PERIPHID_Offset");
+_Static_assert(offsetof(UART_t, PERIPHID[3]) == UART_PERIPHID_Offset(3), "UART_PERIPHID_Offset");
+_Static_assert(offsetof(UART_t, PCELLID[0])  == UART_PCELLID_Offset(0),  "UART_PCELLID_Offset");
+_Static_assert(offsetof(UART_t, PCELLID[3])  == UART_PCELLID_Offset(3),  "UART_PCELLID_Offset");
+#endif /* __ASSEMBLER__ */
+
+//---- REGISTER FIELD DEFINITIONS --------------------------------------------------------------------------------------------------------------------------------
 
 // UART: DR register
 // Data Register
@@ -51,7 +97,7 @@ typedef struct {
 #define UART_DR_DATA_Pos    0
 #define UART_DR_DATA_Msk    0x000000ff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // UART: RSR register
 // Receive Status Register/Error Clear Register
@@ -61,7 +107,7 @@ typedef struct {
 #define UART_RSR_PE     _BIT(1)     // Parity error
 #define UART_RSR_FE     _BIT(0)     // Framing error
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // UART: FR register
 // Flag Register
@@ -76,28 +122,28 @@ typedef struct {
 #define UART_FR_DSR     _BIT(1)     // Data set read
 #define UART_FR_CTS     _BIT(0)     // Clear to send
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // UART: ILPR register
 // IrDA Low-Power Counter Register
 #define UART_ILPR_ILPDVSR_Pos       0
 #define UART_ILPR_ILPDVSR_Msk       0x000000ff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // UART: IBRD register
 // Integer Baud Rate Register. Baud rate divisor = UARTCLK / (16 * baud rate) = IBRD + FBRD / 64
 #define UART_IBRD_BAUD_DIVINT_Pos       0
 #define UART_IBRD_BAUD_DIVINT_Msk       0x0000ffff
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // UART: FBRD register
 // Fractional Baud Rate Register. CAUTION: IBRD and FBRD are only latched into the UART by a write to LCR_H
 #define UART_FBRD_BAUD_DIVFRAC_Pos      0
 #define UART_FBRD_BAUD_DIVFRAC_Msk      0x0000003f
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // UART: LCR_H register
 // Line Control Register
@@ -118,7 +164,7 @@ typedef struct {
 #define UART_LCR_H_PEN      _BIT(1)     // Parity enable
 #define UART_LCR_H_BRK      _BIT(0)     // Send break
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // UART: CR register
 // Control Register
@@ -136,7 +182,7 @@ typedef struct {
 #define UART_CR_SIREN       _BIT( 1)    // SIR enable
 #define UART_CR_UARTEN      _BIT( 0)    // UART enable
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // UART: IFLS register
 // Interrupt FIFO Level Select Register
@@ -149,7 +195,7 @@ typedef struct {
 #define UART_IFLS_TXIFLSEL_Pos      0
 #define UART_IFLS_TXIFLSEL_Msk      0x00000007
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // UART: IMSC register
 // Interrupt Mask Set/Clear Register
@@ -166,7 +212,7 @@ typedef struct {
 #define UART_IMSC_CTSMIM    _BIT( 1)    // nUARTCTS modem interrupt mask
 #define UART_IMSC_RIMIM     _BIT( 0)    // nUARTRI modem interrupt mask
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // UART: RIS register
 // Raw Interrupt Status Register
@@ -183,7 +229,7 @@ typedef struct {
 #define UART_RIS_CTSRMIS        _BIT( 1)    // nUARTCTS modem interrupt status
 #define UART_RIS_RIRMIS         _BIT( 0)    // UARTRI modem interrupt status
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // UART: MIS register
 // Masked Interrupt Status Register
@@ -200,7 +246,7 @@ typedef struct {
 #define UART_MIS_CTSMMIS        _BIT( 1)    // nUARTCTS modem masked interrupt status
 #define UART_MIS_RIMMIS         _BIT( 0)    // nUARTRI modem masked interrupt status
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // UART: ICR register
 // Interrupt Clear Register
@@ -217,7 +263,7 @@ typedef struct {
 #define UART_ICR_CTSMIC        _BIT( 1)    // nUARTCTS modem interrupt clear
 #define UART_ICR_RIMIC         _BIT( 0)    // nUARTRI modem interrupt clear
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // UART: DMACR register
 // DMA Control Register
@@ -226,6 +272,6 @@ typedef struct {
 #define UART_DMACR_TXDMAE       _BIT(1)     // Transmit DMA enable
 #define UART_DMACR_RXDMAE       _BIT(0)     // Receive DMA enable
 
-//================================================================================================================================================================
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 #endif /* _REG_UART_H_ */
