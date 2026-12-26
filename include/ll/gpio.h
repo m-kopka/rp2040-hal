@@ -138,7 +138,7 @@ static inline void gpio_toggle(uint8_t gpio) {
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // reads GPIO input
-static inline bool gpio_get(uint8_t gpio) {
+static inline bool gpio_read(uint8_t gpio) {
 
     return ((SIO->GPIO_IN >> gpio) & 1);
 }
