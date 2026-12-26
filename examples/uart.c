@@ -33,7 +33,7 @@ int main(void) {
 
     // configure the peripheral clock (runs UART)
     clocks_set_aux_source(clk_peri, CLOCK_AUXSRC_PERI_CLK_SYS);
-    clocks_set_enable(clk_peri, true);
+    clocks_enable(clk_peri);
 
     gpio_init_peripheral();     // take the IO_BANK0 block out of reset
 

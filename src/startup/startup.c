@@ -46,7 +46,7 @@ void Reset_Handler(void) {
     while (destination < &_bss_end) *destination++ = 0x00000000;
 
     // copy .sram_text segment from FLASH to SRAM
-    source = &_sram_text_load;
+    source      = &_sram_text_load;
     destination = &_sram_text_start;
     while (destination < &_sram_text_end) *destination++ = *source++;
 

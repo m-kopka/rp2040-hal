@@ -105,12 +105,19 @@ void clocks_update_frequencies(void);
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-// enables or disables the clock (clk_ref and clk_sys have no enable and are always running)
-static inline void clocks_set_enable(enum clock_instance clk, bool enabled) {
+// enables a clock (clk_ref and clk_sys have no enable and are always running)
+static inline void clocks_enable(enum clock_instance clk) {
 
-    if (enabled) set_bits_atomic(CLOCKS->CLK[clk].CTRL, CLK_CTRL_ENABLE);
-    else       clear_bits_atomic(CLOCKS->CLK[clk].CTRL, CLK_CTRL_ENABLE);
+    set_bits_atomic(CLOCKS->CLK[clk].CTRL, CLK_CTRL_ENABLE);
+    clocks_update_frequencies();
+}
 
+//- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// disables a clock (clk_ref and clk_sys have no enable and are always running)
+static inline void clocks_disable(enum clock_instance clk) {
+
+    clear_bits_atomic(CLOCKS->CLK[clk].CTRL, CLK_CTRL_ENABLE);
     clocks_update_frequencies();
 }
 
