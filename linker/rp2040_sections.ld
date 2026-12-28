@@ -17,10 +17,13 @@ SECTIONS {
     /* executable code and read-only data residing in FLASH */
     .text : {
 
-        __boot2_start = .;
-        KEEP(*(.boot2))     /* 256 bytes of stage 2 bootrom must be placed at flash offset 0x00 to 0xFF */
-        __boot2_end = .;
+        /* 256 bytes of stage 2 bootrom must be placed at flash offset 0x00 to 0xFF */
+        /* an application linked behind a bootloader places boot2 in its own section at flash offset 0 and defines the symbols there */
+        PROVIDE(__boot2_start = .);
+        KEEP(*(.boot2))
+        PROVIDE(__boot2_end = .);
 
+        _vector_table = .;  /* Reset_Handler points VTOR here */
         KEEP(*(.vector_table))
         *(.text*)
         *(.rodata*)
@@ -30,7 +33,8 @@ SECTIONS {
 
     ASSERT(__boot2_end - __boot2_start > 0, "boot2 is missing")
     ASSERT(__boot2_end - __boot2_start == 256, "boot2 must be exactly 256 bytes")
-    ASSERT(ADDR(.text) == ORIGIN(FLASH), "boot2 must start at the beginning of flash")
+    ASSERT(__boot2_start == 0x10000000, "boot2 must start at the beginning of flash")
+    ASSERT((_vector_table & 0xff) == 0, "the vector table must be 256-byte aligned (VTOR)")
 
     /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -*/
 
@@ -85,7 +89,8 @@ SECTIONS {
 
     } > SRAM AT> FLASH
 
-    _stack_top = ORIGIN(SRAM) + LENGTH(SRAM);   /* initial main stack pointer, used by the vector table */
+    _stack_top = ORIGIN(SRAM) + LENGTH(SRAM);                   /* initial main stack pointer, used by the vector table */
+    _flash_end = LOADADDR(.sram_text) + SIZEOF(.sram_text);     /* end of the FLASH content (the last load image) */
 
     /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -*/
 }

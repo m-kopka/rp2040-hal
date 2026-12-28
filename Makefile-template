@@ -137,11 +137,11 @@ $(BUILD_DIR)/%.o: %.S
 	@$(call MKDIR,$(@D))
 	$(CC) $(foreach D,$(INC_DIRS),-I$(D)) $(CFLAGS) -c $< -o $@
 
-# link object files to ELF file
-$(TARGET).elf: $(OFILES)
+# link object files to ELF file (relinked also when a linker script changes)
+$(TARGET).elf: $(OFILES) $(wildcard $(LINKER_SCRIPT) $(HAL_LINKER_PATH)/*.ld)
 	@$(call MKDIR,$(@D))
-	$(CC) $(LDFLAGS) $^ $(LDLIBFLAGS) -o $@
-	$(OBJCOPY) -O binary -j .text -j .sram_text -j .data $@ $(TARGET).bin
+	$(CC) $(LDFLAGS) $(OFILES) $(LDLIBFLAGS) -o $@
+	$(OBJCOPY) -O binary --gap-fill 0xff $@ $(TARGET).bin
 	$(OBJDUMP) -d $@ > $(TARGET).dis
 	$(NM) -C -S --size-sort $@ > $(TARGET).sym
 

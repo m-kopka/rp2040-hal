@@ -23,6 +23,8 @@ extern uint32_t _data_end;          //   end address of .data segment in SRAM
 extern uint32_t _bss_start;         // start address of .bss segment in SRAM
 extern uint32_t _bss_end;           //   end address of .bss segment in SRAM
 
+extern uint32_t _vector_table;      // start address of the vector table in FLASH
+
 //---- FUNCTIONS -------------------------------------------------------------------------------------------------------------------------------------------------
 
 extern int main(void);
@@ -33,6 +35,10 @@ static void __reset_chip(void);
 // entry point executed by the CPU after reset
 __attribute__((optimize("no-tree-loop-distribute-patterns")))   // do not optimize this into calls to memcpy() and memset(). Application may overload those to who knows what, and the startup suddenly fails
 void Reset_Handler(void) {
+
+    // use this program's vector table: boot2 leaves VTOR at flash offset 0x100, where an application linked behind a bootloader
+    // has only the stack pointer and the reset vector
+    SCB->VTOR = (uint32_t)&_vector_table;
 
     __reset_chip();     // chip-level power-on state, a core reset (debugger, NVIC_SystemReset()) does not restore it
 
