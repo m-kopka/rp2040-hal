@@ -74,8 +74,8 @@ SECTIONS {
     /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -*/
 
     /* code executed from SRAM must be loaded from FLASH at startup */
-    .sram_text :
-    {
+    .sram_text : {
+
         . = ALIGN(4);
         _sram_text_start = .;   /* start address of .sram_text in SRAM */
         *(.sram_text*)
@@ -83,7 +83,7 @@ SECTIONS {
         _sram_text_end = .;                     /* end address of .sram_text in SRAM */
         _sram_text_load = LOADADDR(.sram_text); /* load address of .sram_text in FLASH */
 
-    }> SRAM AT> FLASH
+    } > SRAM AT> FLASH
 
     _stack_top = ORIGIN(SRAM) + LENGTH(SRAM);   /* initial main stack pointer, used by the vector table */
 
