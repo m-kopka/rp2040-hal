@@ -188,6 +188,10 @@ typedef enum {
 // evaluates to a number of elements of a given array
 #define countof(array) (sizeof(array) / sizeof((array)[0]))
 
+// converts a macro to a string literal with its value, e.g. STRINGIFY(FW_VERSION) is "1" for #define FW_VERSION 1
+#define STRINGIFY(macro)    __STRINGIFY(macro)
+#define __STRINGIFY(value)  #value      // the second level is needed to expand the macro first
+
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 #define force_inline inline __attribute__((always_inline))          // forces the compiler to inline a function
