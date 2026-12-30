@@ -33,6 +33,14 @@
 #define XIP_SSI_Base                ((XIP_Base) + 0x08000000)
 #define FLASH_Base                  XIP_Base
 
+// the size of the external flash is defined by the linker script (_flash_size), a custom linker script must define it as well
+// not a compile-time constant (no #if, no _Static_assert); in assembly, use the symbol directly: ldr r0, =_flash_size
+#ifndef __ASSEMBLER__
+extern uint32_t _flash_size;        // the value is the address of the symbol
+#define FLASH_Size                  ((uint32_t)&_flash_size)        // size of the entire flash memory [B]
+#define FLASH_End                   ((FLASH_Base) + FLASH_Size)     // first address after the flash memory
+#endif
+
 //---- SRAM ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // SRAM. SRAM0-3 striped
